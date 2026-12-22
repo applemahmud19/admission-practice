@@ -1,0 +1,40 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AdmitGo অ্যাডমিন</title><link rel="icon" href="favicon.ico">
+<style>body{margin:0;padding:16px;background:#0c101c;color:#e8ecf5;font:15px/1.6 system-ui,sans-serif;max-width:820px;margin-inline:auto}
+input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #39436a;background:#171d30;color:inherit;margin:4px 0}
+details{background:#171d30;border-radius:12px;padding:10px 14px;margin:8px 0;overflow-x:auto}summary{cursor:pointer}td,th{padding:3px 14px 3px 0;text-align:left}small{color:#9aa4bf}</style></head><body>
+<h1>AdmitGo অ্যাডমিন</h1>
+<div id="login"><input id="m" type="email" placeholder="অ্যাডমিন ইমেইল"> <input id="p" type="password" placeholder="পাসওয়ার্ড"> <button id="go">লগইন</button></div>
+<p id="msg" role="status"></p><input id="q" type="search" placeholder="নাম বা ইমেইল খুঁজুন" hidden><div id="list"></div>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+const N={bn:'বাংলা',eng:'ইংরেজি',gk:'সাধারণ জ্ঞান',ict:'ICT',math:'গণিত',iq:'IQ'};
+const J=s=>{try{return JSON.parse(s)||{}}catch(e){return{}}},D=d=>d?new Date(d).toLocaleString('bn-BD'):'নেই';
+let users=[];
+async function api(path,body,token){
+  const r=await fetch(SB_URL+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',...(token&&{Authorization:'Bearer '+token})},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.message||j.msg||j.error_description||r.status);return j;
+}
+function table(head,rows){const t=el('table');[head,...rows].forEach((r,i)=>{const tr=el('tr');r.forEach(c=>tr.append(el(i?'td':'th',c)));t.append(tr)});return t}
+function show(){
+  const q=$('q').value.toLowerCase();$('list').replaceChildren();
+  users.filter(u=>((u.name||'')+u.email).toLowerCase().includes(q)).forEach(u=>{
+    const days=Object.entries(J(u.daily).days||{}).sort().reverse();
+    let n=0,ok=0;days.forEach(([,v])=>{n+=+v.n||0;ok+=+v.ok||0});
+    const d=el('details');
+    d.append(el('summary',(u.name||'নাম নেই')+' · '+u.email+' · মোট '+n+' টি উত্তর, সঠিক '+(n?Math.round(ok/n*100):0)+'%'),
+      el('small','যোগ দিয়েছে: '+D(u.joined)+' | শেষ লগইন: '+D(u.last_login)+' | শেষ সিঙ্ক: '+D(u.last_sync)),
+      table(['বিষয়','শেষ করেছে','মোট'],Object.entries(J(u.cards)).map(([k,v])=>[N[k]||k,+v[0]||0,+v[1]||0])),
+      table(['তারিখ (শেষ ১৪ দিন)','উত্তর','সঠিক'],days.slice(0,14).map(([k,v])=>[k,+v.n||0,+v.ok||0])));
+    $('list').append(d)});
+}
+$('go').onclick=async()=>{
+  $('msg').textContent='অপেক্ষা করুন...';
+  try{
+    const s=await api('/auth/v1/token?grant_type=password',{email:$('m').value.trim(),password:$('p').value});
+    users=await api('/rest/v1/rpc/admin_users',{},s.access_token);
+    $('login').hidden=true;$('q').hidden=false;$('msg').textContent='মোট ইউজার: '+users.length;show();
+  }catch(e){$('msg').textContent='হয়নি: '+e.message}
+};
+$('q').oninput=show;
+</script></body></html>
