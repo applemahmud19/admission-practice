@@ -5,7 +5,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // আগে cache থেকে দেখাও (offline), পেছনে নতুন ভার্সন আছে কিনা দেখো
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('admin'))return;
   const key=e.request.mode==='navigate'?'./':e.request;
   const cached=caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
   const fresh=(async()=>{
