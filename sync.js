@@ -1,4 +1,5 @@
 (()=>{
+const start=()=>{
 const LS=localStorage, URL_=(window.SB_URL||'').replace(/\/+$/,''), KEY=window.SB_KEY||'';
 const get=k=>{try{return JSON.parse(LS.getItem(k))}catch(e){return null}};
 const put=(k,v)=>LS.setItem(k,JSON.stringify(v));
@@ -8,7 +9,7 @@ const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>
 
 const card=document.createElement('div');card.className='stc';
 card.style.cssText='margin:0 auto 16px;max-width:520px;width:100%;text-align:center';
-const page=document.getElementById('stp');if(!page)return;page.appendChild(card);
+const page=document.getElementById('stp');if(page)page.appendChild(card);
 const css='width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #8886;background:transparent;color:inherit;font:inherit';
 let note='';
 function draw(){
@@ -21,10 +22,10 @@ function render(){
   if(!URL_||!KEY){card.innerHTML='<h2>অ্যাকাউন্ট</h2><p>config.js এ Supabase URL ও key বসানো হয়নি।</p>';return}
   card.innerHTML='<h2>অ্যাকাউন্ট</h2>'+(s
     ?'<p id="acWho"></p><input id="acName" placeholder="আপনার নাম" style="'+css+'"><button class="ex-b" id="acSave">নাম সেভ</button> <button class="ex-b" id="acSync">এখনই সিঙ্ক</button> <button class="ex-b" id="acOut">লগআউট</button>'
-    :'<input id="acName" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)" style="'+css+'"><input id="acMail" type="email" placeholder="ইমেইল" autocomplete="username" style="'+css+'"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" style="'+css+'"><button class="ex-b" id="acIn">লগইন</button> <button class="ex-b" id="acUp">নতুন অ্যাকাউন্ট</button>')
+    :'<input id="acName" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)" style="'+css+'"><input id="acMail" type="text" autocapitalize="none" placeholder="Username" autocomplete="username" style="'+css+'"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" style="'+css+'"><button class="ex-b" id="acIn">লগইন</button> <button class="ex-b" id="acUp">নতুন অ্যাকাউন্ট</button>')
     +'<p id="acMsg" role="status"></p>';
   card.querySelector('#acMsg').textContent=note;
-  if(s){card.querySelector('#acWho').textContent=(s.name?s.name+' · ':'')+s.email;
+  if(s){card.querySelector('#acWho').textContent=(s.name?s.name+' · ':'')+s.email.replace('@users.admitgo.app','');
     card.querySelector('#acName').value=s.name||'';
     card.querySelector('#acSave').onclick=async()=>{const name=card.querySelector('#acName').value.trim();
       if(!await sync())return;
@@ -48,10 +49,12 @@ async function api(path,opt={},token){
 const keep=(j)=>put('sync_auth',{token:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,uid:j.user.id,email:j.user.email,name:(j.user.user_metadata||{}).name||''});
 
 async function sign(path,box=card){
-  const email=box.querySelector('#acMail').value.trim(),password=box.querySelector('#acPass').value;
+  const id=box.querySelector('#acMail').value.trim().toLowerCase(),password=box.querySelector('#acPass').value;
   const say=m=>{note=m;draw();const g=box!==card&&box.querySelector('#gMsg');if(g)g.textContent=m};
+  if(!id.includes('@')&&!/^[a-z0-9._-]{3,30}$/.test(id))return say('Username এ ইংরেজি অক্ষর বা সংখ্যা দিন (কমপক্ষে ৩টি, ফাঁকা ছাড়া)');
+  const email=id.includes('@')?id:id+'@users.admitgo.app';
   try{
-    const j=await api('/auth/v1/'+path,{method:'POST',body:JSON.stringify({email,password,data:{name:(box.querySelector('#acName')||{}).value||''}})});
+    const j=await api('/auth/v1/'+path,{method:'POST',body:JSON.stringify({email,password,data:{name:(box.querySelector('#acName')||{}).value||id.split('@')[0]}})});
     if(!j.access_token)return say('ইমেইল কনফার্ম করে তারপর লগইন করুন');
     const last=LS.getItem('sync_uid');
     if(last&&last!==j.user.id){
@@ -99,22 +102,23 @@ async function sync(){
 draw();sync();
 
 // প্রথমবার খুললে অ্যাকাউন্ট খুলতে বলা
-if(URL_&&KEY&&!get('sync_auth')&&!LS.getItem('sync_skip')){
+if(URL_&&KEY&&!get('sync_auth')&&navigator.onLine){
   const w=document.createElement('div');
   w.setAttribute('role','dialog');w.setAttribute('aria-label','অ্যাকাউন্ট');
   w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0c101c;color:#e8ecf5;display:flex;overflow:auto;padding:24px';
   const btn='width:100%;margin:6px 0;padding:13px;border-radius:12px;border:0;font:inherit;cursor:pointer';
   w.innerHTML='<div style="margin:auto;width:100%;max-width:360px;text-align:center"><img src="icon-192.png" alt="" width="84" height="84" style="border-radius:20px"><h2>AdmitGo</h2><p>অ্যাকাউন্ট খুলুন, আপনার প্রোগ্রেস সেভ থাকবে</p>'
-   +'<input id="acName" placeholder="আপনার নাম" style="'+css+'"><input id="acMail" type="email" placeholder="ইমেইল" autocomplete="username" style="'+css+'"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" style="'+css+'">'
+   +'<input id="acMail" type="text" autocapitalize="none" placeholder="Username" autocomplete="username" style="'+css+'"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" style="'+css+'">'
    +'<button id="gUp" style="'+btn+';background:#2fb56a;color:#06210f;font-weight:700">নতুন অ্যাকাউন্ট খুলুন</button><button id="gIn" style="'+btn+';background:#232b45;color:#e8ecf5">লগইন করুন</button>'
-   +'<p id="gMsg" role="status"></p><button id="gSkip" style="'+btn+';background:transparent;color:#9aa4bf">পরে করব</button></div>';
+   +'<p id="gMsg" role="status"></p></div>';
   document.body.appendChild(w);
   w.querySelector('#gUp').onclick=()=>sign('signup',w);
   w.querySelector('#gIn').onclick=()=>sign('token?grant_type=password',w);
-  w.querySelector('#gSkip').onclick=()=>{LS.setItem('sync_skip','1');w.remove()};
 }
 addEventListener('online',sync);
 addEventListener('hashchange',()=>idle()&&sync());
 document.addEventListener('visibilitychange',sync);
 setInterval(()=>{if(!document.hidden)sync()},60000);
+};
+document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();
