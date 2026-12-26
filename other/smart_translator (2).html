@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f1f4fb" id="themeColorMeta">
+<title>Smart Translator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#f1f4fb;
+ --white:#ffffff;
+ --ink:#172236;
+ --muted:#6f7b91;
+ --blue:#2563eb;
+ --line:#e3e8f2;
+ --soft:#edf3ff;
+ --card-border:#e6ecf6;
+ --card-shadow:0 12px 32px rgba(28,53,104,0.06);
+ --mode-bg:#f2f5fb;
+ --mode-text:#5b677e;
+ --mode-active-bg:#ffffff;
+ --mode-active-shadow:0 2px 8px rgba(24,49,95,0.09);
+ --label:#5c6880;
+ --pill-text:#1f52bd;
+ --arrow:#6f7d96;
+ --panel-bg:#ffffff;
+ --panel-divider:#ecf0f6;
+ --panel-sub:#8f9bb0;
+ --output-bg:#f8faff;
+ --placeholder:#9aa5b8;
+ --icon-text:#66738a;
+ --icon-hover-bg:#eef3fc;
+ --counter:#8e9ab0;
+ --status-text:#237a57;
+ --status-bg:#e6f6ee;
+ --status-dot:#22a06b;
+ --copied-text:#1f7a50;
+ --copied-bg:#e5f6ed;
+ --error-bg:#fef0ef;
+ --error-text:#b43a34;
+ --footer:#94a0b4;
+ --toggle-bg:#ffffff;
+ --toggle-border:#dfe6f2;
+ --toggle-text:#44526c;
+ --toggle-hover:#eef3fb;
+ --sug-bg:#f3f7ff;
+ --sug-card:#ffffff;
+ --sug-border:#dbe5f7;
+ --sug-badge-bg:#e4edff;
+ --sug-badge-text:#1d4fb8;
+ --scroll:#cbd5e1;
+}
+[data-theme="dark"]{
+ --bg:#0c1220;
+ --white:#131c2e;
+ --ink:#edf2fc;
+ --muted:#8e9db7;
+ --blue:#5b93ff;
+ --line:#233048;
+ --soft:#1b2c4c;
+ --card-border:#1f2b42;
+ --card-shadow:0 16px 42px rgba(0,0,0,0.42);
+ --mode-bg:#0e1626;
+ --mode-text:#93a2bc;
+ --mode-active-bg:#1e2b44;
+ --mode-active-shadow:0 4px 12px rgba(0,0,0,0.32);
+ --label:#9fb0cf;
+ --pill-text:#8ab4ff;
+ --arrow:#7b8ba8;
+ --panel-bg:#0f1728;
+ --panel-divider:#202c44;
+ --panel-sub:#72829e;
+ --output-bg:#0d1524;
+ --placeholder:#5c6c88;
+ --icon-text:#9aa8c2;
+ --icon-hover-bg:#1d2a42;
+ --counter:#7989a6;
+ --status-text:#6ee7a8;
+ --status-bg:#122e25;
+ --status-dot:#34d399;
+ --copied-text:#6ee7a8;
+ --copied-bg:#122e25;
+ --error-bg:#381a1c;
+ --error-text:#fca5a5;
+ --footer:#64748f;
+ --toggle-bg:#192338;
+ --toggle-border:#283652;
+ --toggle-text:#dce6fa;
+ --toggle-hover:#22304c;
+ --sug-bg:#111c32;
+ --sug-card:#17243d;
+ --sug-border:#263759;
+ --sug-badge-bg:#1e3259;
+ --sug-badge-text:#8ab4ff;
+ --scroll:#334155;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+ background:var(--bg);
+ color:var(--ink);
+ font-family:"Inter","Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,sans-serif;
+ -webkit-font-smoothing:antialiased;
+ transition:background .2s ease,color .2s ease;
+}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:10px}
+
+.app{
+ height:100dvh;
+ max-width:1040px;
+ margin:0 auto;
+ padding:clamp(14px,2.4vh,24px) 22px;
+ display:flex;
+ flex-direction:column;
+ gap:clamp(10px,1.6vh,16px);
+}
+.topbar{
+ height:48px;
+ flex:none;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(145deg,#3b82f6,#1d4ed8);
+ display:grid;place-items:center;color:#fff;
+ box-shadow:0 6px 16px rgba(37,99,235,0.28);
+ flex:none;
+}
+.logo svg{width:23px;height:23px}
+.brand h1{
+ font-size:21px;
+ line-height:1.15;
+ letter-spacing:-0.3px;
+ margin:0;
+ font-weight:700;
+ color:var(--ink);
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.theme-toggle{
+ width:36px;height:36px;border-radius:50%;
+ border:1px solid var(--toggle-border);
+ background:var(--toggle-bg);
+ color:var(--toggle-text);
+ display:grid;place-items:center;padding:0;
+ transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.theme-toggle:hover{background:var(--toggle-hover);color:var(--blue)}
+.theme-toggle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .icon-sun{display:none}
+[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+.status{
+ height:36px;
+ font-size:12px;
+ font-weight:500;
+ color:var(--status-text);
+ background:var(--status-bg);
+ border-radius:999px;
+ padding:0 14px;
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ transition:background .2s ease,color .2s ease;
+}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--status-dot)}
+
+.translator{
+ background:var(--white);
+ border:1px solid var(--card-border);
+ border-radius:24px;
+ padding:clamp(16px,2.4vh,22px);
+ box-shadow:var(--card-shadow);
+ flex:1;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.mode-label{
+ font-size:13px;
+ color:var(--label);
+ font-weight:600;
+ margin:0 0 10px 2px;
+ flex:none;
+}
+.modes{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:6px;
+ background:var(--mode-bg);
+ padding:5px;
+ border-radius:14px;
+ flex:none;
+ transition:background .2s ease;
+}
+.mode{
+ height:38px;
+ border:0;
+ background:transparent;
+ color:var(--mode-text);
+ border-radius:10px;
+ padding:0 8px;
+ font-size:13px;
+ font-weight:600;
+ white-space:nowrap;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ transition:background .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.mode:hover:not(.active){color:var(--ink)}
+.mode.active{
+ background:var(--mode-active-bg);
+ color:var(--blue);
+ box-shadow:var(--mode-active-shadow);
+}
+
+.language-row{
+ display:grid;
+ grid-template-columns:1fr 40px 1fr;
+ align-items:center;
+ gap:10px;
+ margin:12px 0;
+ flex:none;
+}
+.lang-select{
+ appearance:none;
+ -webkit-appearance:none;
+ width:100%;
+ height:40px;
+ background:var(--soft);
+ color:var(--pill-text);
+ border:1px solid transparent;
+ border-radius:12px;
+ padding:0 36px 0 14px;
+ font-size:13.5px;
+ font-weight:600;
+ cursor:pointer;
+ outline:none;
+ transition:background .2s ease,color .2s ease,border-color .2s ease;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;
+ background-position:right 12px center;
+}
+[data-theme="dark"] .lang-select{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%238ab4ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.lang-select:hover,.lang-select:focus{border-color:var(--blue)}
+.lang-select option{background:var(--panel-bg);color:var(--ink)}
+.swap-btn{
+ width:38px;height:38px;border-radius:50%;
+ border:1px solid var(--toggle-border);
+ background:var(--toggle-bg);
+ color:var(--arrow);
+ display:grid;place-items:center;padding:0;
+ justify-self:center;
+ transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease;
+}
+.swap-btn:hover:not(:disabled){background:var(--icon-hover-bg);color:var(--blue);border-color:var(--blue);transform:rotate(180deg)}
+.swap-btn:disabled{opacity:.38;cursor:not-allowed}
+.swap-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.editor-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+ flex:1;
+ min-height:0;
+}
+.panel{
+ border:1px solid var(--line);
+ border-radius:16px;
+ overflow:hidden;
+ min-width:0;
+ background:var(--panel-bg);
+ display:flex;
+ flex-direction:column;
+ transition:background .2s ease,border-color .2s ease;
+}
+.panel:focus-within{border-color:rgba(37,99,235,0.45)}
+.panel-head{
+ height:42px;
+ flex:none;
+ padding:0 16px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid var(--panel-divider);
+ color:var(--mode-text);
+ font-size:13px;
+ font-weight:600;
+}
+.panel-head span:last-child{
+ font-size:10.5px;
+ font-weight:600;
+ letter-spacing:0.6px;
+ color:var(--panel-sub);
+ text-transform:uppercase;
+}
+textarea{
+ width:100%;
+ flex:1;
+ min-height:0;
+ resize:none;
+ border:0;
+ outline:0;
+ padding:16px 18px;
+ font-size:16px;
+ font-weight:400;
+ line-height:1.65;
+ color:var(--ink);
+ background:transparent;
+}
+textarea::placeholder{color:var(--placeholder)}
+.output{background:var(--output-bg)}
+.output textarea{background:var(--output-bg)}
+
+.intermediate-note{
+ display:none;
+ padding:7px 16px;
+ border-top:1px solid var(--panel-divider);
+ font-size:12.5px;
+ color:var(--muted);
+ background:var(--output-bg);
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ flex:none;
+}
+.suggestions{
+ display:none;
+ flex-direction:column;
+ gap:8px;
+ padding:10px 12px;
+ border-top:1px solid var(--panel-divider);
+ background:var(--sug-bg);
+ max-height:46%;
+ overflow-y:auto;
+ flex:none;
+}
+.sug-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ font-size:12px;
+ font-weight:600;
+ color:var(--pill-text);
+}
+.sug-head-title{display:inline-flex;align-items:center;gap:6px}
+.sug-head-title svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sug-close{
+ border:0;background:transparent;color:var(--muted);
+ width:22px;height:22px;border-radius:6px;
+ display:grid;place-items:center;font-size:16px;line-height:1;padding:0;
+}
+.sug-close:hover{background:var(--icon-hover-bg);color:var(--ink)}
+.sug-list{display:flex;flex-direction:column;gap:7px}
+.sug-card{
+ background:var(--sug-card);
+ border:1px solid var(--sug-border);
+ border-radius:11px;
+ padding:9px 11px;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
+.sug-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sug-badge{
+ font-size:10px;
+ font-weight:700;
+ text-transform:uppercase;
+ letter-spacing:0.4px;
+ background:var(--sug-badge-bg);
+ color:var(--sug-badge-text);
+ padding:3px 8px;
+ border-radius:999px;
+}
+.sug-use{
+ border:0;
+ background:transparent;
+ color:var(--blue);
+ font-size:11.5px;
+ font-weight:600;
+ padding:3px 8px;
+ border-radius:6px;
+}
+.sug-use:hover{background:var(--icon-hover-bg)}
+.sug-text{
+ font-size:13.5px;
+ line-height:1.5;
+ color:var(--ink);
+ word-break:break-word;
+}
+.sug-words{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.sug-chip{
+ font-size:11px;
+ color:var(--muted);
+ background:var(--mode-bg);
+ border-radius:6px;
+ padding:2px 7px;
+}
+
+.panel-actions{
+ height:44px;
+ flex:none;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 12px;
+ border-top:1px solid var(--panel-divider);
+}
+.mini-actions{display:flex;gap:6px;align-items:center}
+.icon-btn{
+ height:30px;
+ border:0;
+ background:transparent;
+ color:var(--icon-text);
+ border-radius:8px;
+ padding:0 10px;
+ font-size:12.5px;
+ font-weight:500;
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ white-space:nowrap;
+ transition:background .18s ease,color .18s ease;
+}
+.icon-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon-btn:hover:not(:disabled){background:var(--icon-hover-bg);color:var(--blue)}
+.icon-btn.copied{color:var(--copied-text);background:var(--copied-bg);font-weight:600}
+.icon-btn.spark{color:var(--blue);background:var(--soft);font-weight:600}
+.icon-btn.spark:hover:not(:disabled){filter:brightness(.95)}
+.icon-btn:disabled{opacity:.48;cursor:not-allowed}
+.counter{font-size:11.5px;color:var(--counter);font-weight:500}
+.counter.copied{color:var(--copied-text);font-weight:600}
+
+.bottom-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:14px;
+ margin-top:14px;
+ flex:none;
+}
+.hint{
+ font-size:12px;
+ line-height:1.4;
+ color:var(--muted);
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:4px;
+}
+.hint-inline{
+ display:inline-flex;
+ align-items:center;
+ gap:3px;
+ font-weight:600;
+ color:var(--ink);
+}
+.hint-inline svg{
+ width:13px;height:13px;
+ stroke:var(--blue);
+ fill:none;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.translate-btn{
+ height:44px;
+ min-width:152px;
+ border:0;
+ background:linear-gradient(135deg,#3476f3,#1c55c7);
+ color:#fff;
+ border-radius:12px;
+ padding:0 24px;
+ font-size:14px;
+ font-weight:600;
+ box-shadow:0 6px 16px rgba(37,99,235,0.28);
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
+}
+.translate-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,0.34)}
+.translate-btn:disabled{opacity:.65;cursor:wait}
+.translate-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.error{
+ display:none;
+ margin-top:10px;
+ padding:9px 14px;
+ border-radius:10px;
+ background:var(--error-bg);
+ color:var(--error-text);
+ font-size:12.5px;
+ font-weight:500;
+ flex:none;
+}
+.footer{
+ font-size:11.5px;
+ font-weight:500;
+ color:var(--footer);
+ text-align:center;
+ flex:none;
+}
+
+@media(max-width:680px){
+ .app{padding:10px 10px;gap:8px}
+ .topbar{height:42px}
+ .logo{width:36px;height:36px;border-radius:11px}
+ .logo svg{width:20px;height:20px}
+ .brand h1{font-size:18px}
+ .theme-toggle{width:32px;height:32px}
+ .status{height:32px;padding:0 10px;font-size:11px}
+ .translator{padding:12px;border-radius:18px}
+ .mode-label{font-size:12px;margin-bottom:7px}
+ .modes{gap:3px;padding:4px;border-radius:12px}
+ .mode{height:34px;font-size:11px;padding:0 3px;border-radius:8px}
+ .language-row{grid-template-columns:1fr 32px 1fr;gap:6px;margin:9px 0}
+ .lang-select{height:36px;font-size:12px;padding:0 28px 0 10px;background-position:right 8px center}
+ .swap-btn{width:32px;height:32px}
+ .swap-btn svg{width:14px;height:14px}
+ .editor-grid{grid-template-columns:1fr;gap:10px;overflow-y:auto}
+ .panel{min-height:175px;border-radius:14px}
+ .panel-head{height:36px;padding:0 12px;font-size:12px}
+ .panel-head span:last-child{font-size:9.5px}
+ textarea{padding:11px 12px;font-size:14.5px;line-height:1.55}
+ .intermediate-note{font-size:11px;padding:5px 12px}
+ .suggestions{padding:8px 9px;max-height:55%}
+ .sug-text{font-size:12.5px}
+ .panel-actions{height:38px;padding:0 8px}
+ .icon-btn{height:28px;font-size:11.5px;padding:0 7px}
+ .counter{font-size:10.5px}
+ .bottom-row{margin-top:10px;gap:8px}
+ .hint{font-size:10.5px;max-width:58%}
+ .translate-btn{height:40px;min-width:120px;padding:0 16px;font-size:13px}
+ .footer{font-size:10.5px}
+}
+@media(max-height:640px) and (min-width:681px){
+ .app{gap:8px;padding-top:10px;padding-bottom:10px}
+ .translator{padding:13px 16px}
+ .language-row{margin:9px 0}
+ .panel-head{height:36px}
+ .panel-actions{height:38px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16M10 3v2m7 0c-.6 4.8-4 8.8-8 11m1-7c1.4 2.5 3.7 4.6 6.5 6M4 20l4.5-9L13 20m-6.8-3h4.6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1>Smart Translator</h1>
+ </div>
+ <div class="topbar-right">
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Dark / Light mode">
+   <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+   <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+  </button>
+  <div class="status">Online ready</div>
+ </div>
+</header>
+
+<main class="translator">
+ <p class="mode-label">কুইক মোড অথবা যেকোনো ভাষা নির্বাচন করুন</p>
+ <div class="modes" role="group" aria-label="Quick translation mode">
+  <button class="mode active" data-from="bn" data-to="en">বাংলা → English</button>
+  <button class="mode" data-from="en" data-to="bn">English → বাংলা</button>
+  <button class="mode" data-from="bl" data-to="bn">Banglish → বাংলা</button>
+  <button class="mode" data-from="bl" data-to="en">Banglish → English</button>
+ </div>
+ <div class="language-row">
+  <select class="lang-select" id="sourceLangSelect" aria-label="Source language"></select>
+  <button class="swap-btn" id="swapBtn" aria-label="Swap languages" title="ভাষা অদলবদল করুন">
+   <svg viewBox="0 0 24 24"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+  </button>
+  <select class="lang-select" id="targetLangSelect" aria-label="Target language"></select>
+ </div>
+ <div class="editor-grid">
+  <section class="panel">
+   <div class="panel-head"><span>আপনার লেখা</span><span id="inputType">BANGLA TEXT</span></div>
+   <textarea id="sourceText" placeholder="এখানে বাংলা লিখুন... (Enter = অনুবাদ ও অটো-কপি)" spellcheck="false"></textarea>
+   <div class="panel-actions">
+    <div class="mini-actions">
+     <button class="icon-btn" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Clear</button>
+     <button class="icon-btn" id="pasteBtn"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3h6v2M8 10h8M8 14h8"/></svg>Paste</button>
+    </div>
+    <span class="counter" id="count">0 characters</span>
+   </div>
+  </section>
+  <section class="panel output">
+   <div class="panel-head"><span>অনুবাদ</span><span id="outputType">ENGLISH</span></div>
+   <textarea id="resultText" placeholder="অনুবাদ এখানে দেখা যাবে..." readonly></textarea>
+   <div class="intermediate-note" id="banglaNote"></div>
+   <div class="suggestions" id="suggestionsBox">
+    <div class="sug-head">
+     <span class="sug-head-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>আরও ভালো ও মার্জিত বাক্য</span>
+     <button class="sug-close" id="sugCloseBtn" aria-label="Close suggestions">×</button>
+    </div>
+    <div class="sug-list" id="sugList"></div>
+   </div>
+   <div class="panel-actions">
+    <span class="counter" id="resultCount">Ready to translate</span>
+    <div class="mini-actions">
+     <button class="icon-btn spark" id="betterBtn" title="উন্নত ও কঠিন শব্দ দিয়ে বাক্য সাজেশন দেখুন" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 19l.7 1.3L7 21l-1.3.7L5 23l-.7-1.3L3 21l1.3-.7L5 19zm14-14l.6 1.4L21 7l-1.4.6L19 9l-.6-1.4L17 7l1.4-.6L19 5z"/></svg>Better</button>
+     <button class="icon-btn" id="copyBtn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copy</button>
+    </div>
+   </div>
+  </section>
+ </div>
+ <div class="bottom-row">
+  <div class="hint">
+   <span>Enter চাপলেই অটো যতিচিহ্নসহ অনুবাদ ও কপি হবে।</span>
+   <span class="hint-inline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>Better</span>
+   <span>চেপে উন্নত বাক্য দেখুন।</span>
+  </div>
+  <button class="translate-btn" id="translateBtn">Translate <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+ </div>
+ <div class="error" id="errorBox"></div>
+</main>
+<footer class="footer">Smart Translator</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const sparkleSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 19l.7 1.3L7 21l-1.3.7L5 23l-.7-1.3L3 21l1.3-.7L5 19zm14-14l.6 1.4L21 7l-1.4.6L19 9l-.6-1.4L17 7l1.4-.6L19 5z"/></svg>';
+const arrowSvg='<svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+let fromLang='bn';
+let toLang='en';
+let copyTimer=null;
+
+const languages=[
+ {code:'bn',name:'বাংলা (Bangla)',label:'BANGLA TEXT',out:'BANGLA',placeholder:'এখানে বাংলা লিখুন... (Enter = অনুবাদ ও অটো-কপি)',src:true,tgt:true},
+ {code:'bl',name:'Banglish',label:'BANGLISH TEXT',out:'BANGLISH',placeholder:'Banglish-e likhun... (Enter = অনুবাদ ও অটো-কপি)',src:true,tgt:false},
+ {code:'en',name:'English',label:'ENGLISH TEXT',out:'ENGLISH',placeholder:'Type in English here... (Enter = Translate & Auto-copy)',src:true,tgt:true},
+ {code:'hi',name:'हिन्दी (Hindi)',label:'HINDI TEXT',out:'HINDI',placeholder:'यहाँ लिखें...',src:true,tgt:true},
+ {code:'ar',name:'العربية (Arabic)',label:'ARABIC TEXT',out:'ARABIC',placeholder:'اكتب هنا...',src:true,tgt:true},
+ {code:'ur',name:'اردو (Urdu)',label:'URDU TEXT',out:'URDU',placeholder:'یہاں لکھیں...',src:true,tgt:true},
+ {code:'es',name:'Español (Spanish)',label:'SPANISH TEXT',out:'SPANISH',placeholder:'Escribe aquí...',src:true,tgt:true},
+ {code:'fr',name:'Français (French)',label:'FRENCH TEXT',out:'FRENCH',placeholder:'Écrivez ici...',src:true,tgt:true},
+ {code:'de',name:'Deutsch (German)',label:'GERMAN TEXT',out:'GERMAN',placeholder:'Hier schreiben...',src:true,tgt:true},
+ {code:'it',name:'Italiano (Italian)',label:'ITALIAN TEXT',out:'ITALIAN',placeholder:'Scrivi qui...',src:true,tgt:true},
+ {code:'pt',name:'Português (Portuguese)',label:'PORTUGUESE TEXT',out:'PORTUGUESE',placeholder:'Escreva aqui...',src:true,tgt:true},
+ {code:'ru',name:'Русский (Russian)',label:'RUSSIAN TEXT',out:'RUSSIAN',placeholder:'Пишите здесь...',src:true,tgt:true},
+ {code:'zh-CN',name:'中文 (Chinese)',label:'CHINESE TEXT',out:'CHINESE',placeholder:'在这里输入...',src:true,tgt:true},
+ {code:'ja',name:'日本語 (Japanese)',label:'JAPANESE TEXT',out:'JAPANESE',placeholder:'ここに入力...',src:true,tgt:true},
+ {code:'ko',name:'한국어 (Korean)',label:'KOREAN TEXT',out:'KOREAN',placeholder:'여기에 입력하세요...',src:true,tgt:true},
+ {code:'tr',name:'Türkçe (Turkish)',label:'TURKISH TEXT',out:'TURKISH',placeholder:'Buraya yazın...',src:true,tgt:true},
+ {code:'id',name:'Bahasa Indonesia',label:'INDONESIAN TEXT',out:'INDONESIAN',placeholder:'Tulis di sini...',src:true,tgt:true},
+ {code:'ms',name:'Bahasa Melayu',label:'MALAY TEXT',out:'MALAY',placeholder:'Tulis di sini...',src:true,tgt:true},
+ {code:'th',name:'ไทย (Thai)',label:'THAI TEXT',out:'THAI',placeholder:'พิมพ์ที่นี่...',src:true,tgt:true},
+ {code:'vi',name:'Tiếng Việt (Vietnamese)',label:'VIETNAMESE TEXT',out:'VIETNAMESE',placeholder:'Nhập tại đây...',src:true,tgt:true}
+];
+const langMap=Object.fromEntries(languages.map(l=>[l.code,l]));
+
+const srcSel=$('sourceLangSelect');
+const tgtSel=$('targetLangSelect');
+languages.forEach(l=>{
+ if(l.src){const o=document.createElement('option');o.value=l.code;o.textContent=l.name;srcSel.appendChild(o);}
+ if(l.tgt){const o=document.createElement('option');o.value=l.code;o.textContent=l.name;tgtSel.appendChild(o);}
+});
+
+function hideNote(){
+ $('banglaNote').style.display='none';
+ $('banglaNote').textContent='';
+}
+function hideSuggestions(){
+ $('suggestionsBox').style.display='none';
+ $('sugList').innerHTML='';
+}
+function updateBetterBtn(){
+ $('betterBtn').disabled=!Boolean($('resultText').value.trim());
+}
+
+function syncUI(){
+ srcSel.value=fromLang;
+ tgtSel.value=toLang;
+ $('inputType').textContent=langMap[fromLang].label;
+ $('outputType').textContent=langMap[toLang].out;
+ $('sourceText').placeholder=langMap[fromLang].placeholder;
+ $('swapBtn').disabled=(fromLang==='bl');
+ document.querySelectorAll('.mode').forEach(b=>{
+  b.classList.toggle('active',b.dataset.from===fromLang&&b.dataset.to===toLang);
+ });
+ $('resultText').value='';
+ hideNote();
+ hideSuggestions();
+ updateBetterBtn();
+ $('errorBox').style.display='none';
+ $('resultCount').textContent='Ready to translate';
+ $('resultCount').classList.remove('copied');
+}
+
+document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{
+ fromLang=btn.dataset.from;
+ toLang=btn.dataset.to;
+ syncUI();
+}));
+
+srcSel.addEventListener('change',()=>{
+ fromLang=srcSel.value;
+ if(fromLang===toLang)toLang=(fromLang==='en'?'bn':'en');
+ syncUI();
+});
+tgtSel.addEventListener('change',()=>{
+ toLang=tgtSel.value;
+ if(fromLang===toLang)fromLang=(toLang==='en'?'bn':'en');
+ syncUI();
+});
+$('swapBtn').addEventListener('click',()=>{
+ if(fromLang==='bl')return;
+ const tmp=fromLang;fromLang=toLang;toLang=tmp;
+ syncUI();
+});
+
+function applyTheme(theme){
+ if(theme==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+  $('themeColorMeta').setAttribute('content','#0c1220');
+ }else{
+  document.documentElement.removeAttribute('data-theme');
+  $('themeColorMeta').setAttribute('content','#f1f4fb');
+ }
+}
+let savedTheme=null;
+try{savedTheme=localStorage.getItem('onubad-theme');}catch(e){}
+if(savedTheme){
+ applyTheme(savedTheme);
+}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){
+ applyTheme('dark');
+}
+$('themeToggle').onclick=()=>{
+ const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+ const next=isDark?'light':'dark';
+ applyTheme(next);
+ try{localStorage.setItem('onubad-theme',next);}catch(e){}
+};
+
+$('sourceText').addEventListener('input',()=>{$('count').textContent=$('sourceText').value.length+' characters';});
+$('clearBtn').onclick=()=>{$('sourceText').value='';$('resultText').value='';hideNote();hideSuggestions();updateBetterBtn();$('count').textContent='0 characters';$('resultCount').textContent='Ready to translate';$('resultCount').classList.remove('copied');$('errorBox').style.display='none';$('sourceText').focus();};
+$('pasteBtn').onclick=async()=>{try{$('sourceText').value=await navigator.clipboard.readText();$('sourceText').dispatchEvent(new Event('input'));}catch(e){showError('Clipboard access পাওয়া যায়নি। Ctrl+V ব্যবহার করুন।');}};
+$('sugCloseBtn').onclick=hideSuggestions;
+
+function isBanglaQuestion(s){
+ const t=s.trim();
+ if(!t)return false;
+ if(/[?？]$/.test(t))return true;
+ const bnQ=/(কী|কত|কতটুকু|কতজন|কয়টা|কয়টা|কখন|কবে|কোথায়|কোথায়|কোথা\s*থেকে|কেন|কেমন|কে|কার|কাকে|কারা|কাদের|কোন|কোনটি|কোনটা|কীভাবে|কিভাবে|কিসের|কিসে|কিনা|কি\s*না|নাকি)\b/;
+ const bnKiStart=/^কি\s+/;
+ const bnKiEnd=/\s+কি$/;
+ const bnKiCommon=/(কি\s+(কর|করো|করছ|করছেন|হয়|হয়|হল|হলো|হবে|হয়েছে|হয়েছে|বল|বলো|বলছ|চাও|চান|লাগে|লাগবে|খাবে|যাবে|আছে|নেই|পারে|পারো|জানো|জানেন|মনে\s*হয়|মনে\s*হয়|সমস্যা|খবর|ব্যাপার|হিসাব|অবস্থা))/;
+ return bnQ.test(t)||bnKiStart.test(t)||bnKiEnd.test(t)||bnKiCommon.test(t);
+}
+
+function isBanglishQuestion(s){
+ const t=s.trim().toLowerCase();
+ if(!t)return false;
+ if(/[?？]$/.test(t))return true;
+ return /\b(koto|kothay|kothai|kobe|keno|kemon|kemn|kivabe|kibhabe|koyta|koita|kiser|kar|kake|kara|kader|kokhon|kokhn|kon|konta|konti|kina|naki|ki|kee)\b/.test(t);
+}
+
+function isEnglishQuestion(s){
+ const t=s.trim();
+ if(!t)return false;
+ if(/[?？]$/.test(t))return true;
+ return /^(what|where|when|why|who|whom|whose|which|how|is|are|am|was|were|do|does|did|can|could|will|would|shall|should|have|has|had|may|might|don't|doesn't|didn't|isn't|aren't|can't|won't|wouldn't|shouldn't)\b/i.test(t);
+}
+
+function cleanSpacing(s){
+ return s
+  .replace(/[ \t]+/g,' ')
+  .replace(/\s+([,.;:!?।؟])/g,'$1')
+  .replace(/([,;:!?])(?=[A-Za-z0-9])/g,'$1 ')
+  .trim();
+}
+
+function polishBangla(text,forceQuestion){
+ return text.split('\n').map(line=>{
+  let s=cleanSpacing(line);
+  if(!s)return '';
+  const hasEnd=/[।?!.！]$/.test(s);
+  const q=forceQuestion||isBanglaQuestion(s);
+  if(q){
+   s=s.replace(/[।.]+$/,'')+(s.endsWith('?')?'':'?');
+  }else if(!hasEnd&&s.split(/\s+/).length>=2){
+   s+='।';
+  }
+  return s;
+ }).join('\n');
+}
+
+function polishEnglish(text,forceQuestion){
+ return text.split('\n').map(line=>{
+  let s=cleanSpacing(line);
+  if(!s)return '';
+  s=s.replace(/\bi\b/g,'I').replace(/\bi'([a-z]+)/g,"I'$1");
+  s=s.replace(/^([a-z])/,m=>m.toUpperCase());
+  s=s.replace(/([.!?]\s+)([a-z])/g,(_,p,c)=>p+c.toUpperCase());
+  const hasEnd=/[.?!]$/.test(s);
+  const q=forceQuestion||isEnglishQuestion(s);
+  if(q){
+   s=s.replace(/[.]+$/,'')+(s.endsWith('?')?'':'?');
+  }else if(!hasEnd&&s.split(/\s+/).length>=2){
+   s+='.';
+  }
+  return s;
+ }).join('\n');
+}
+
+function polishOther(text,forceQuestion,targetLang){
+ return text.split('\n').map(line=>{
+  let s=cleanSpacing(line);
+  if(!s)return '';
+  const isArabic=targetLang==='ar'||targetLang==='ur';
+  const qMark=isArabic?'؟':'?';
+  if(forceQuestion&&!/[?؟!।.]$/.test(s)){
+   s+=qMark;
+  }else if(forceQuestion&&/[.।]$/.test(s)){
+   s=s.replace(/[.।]+$/,qMark);
+  }
+  return s;
+ }).join('\n');
+}
+
+function polishOutput(text,lang,sourceText,srcLang){
+ const forceQ=
+  (srcLang==='bl'&&isBanglishQuestion(sourceText))||
+  (srcLang==='bn'&&isBanglaQuestion(sourceText))||
+  (srcLang==='en'&&isEnglishQuestion(sourceText))||
+  /[?？]$/.test(sourceText.trim());
+ if(lang==='bn')return polishBangla(text,forceQ);
+ if(lang==='en')return polishEnglish(text,forceQ);
+ return polishOther(text,forceQ,lang);
+}
+
+const enPhraseRules=[
+ [/\bhow old are you\??/gi,'May I inquire about your age?'],
+ [/\bwhat are you doing\??/gi,'What are you currently engaged in?'],
+ [/\bhow are you\??/gi,'How have you been faring?'],
+ [/\bi am fine\.?/gi,'I am doing remarkably well.'],
+ [/\bi am good\.?/gi,'I am doing splendidly.'],
+ [/\bthank you( very much)?\.?/gi,'I genuinely appreciate your assistance.'],
+ [/\bi am sorry\.?/gi,'I sincerely apologize for the inconvenience.'],
+ [/\bi want to\b/gi,'I would like to'],
+ [/\bi need to\b/gi,'It is imperative that I'],
+ [/\bgive me\b/gi,'kindly provide me with'],
+ [/\btell me\b/gi,'kindly inform me'],
+ [/\bcan you\b/gi,'Could you kindly'],
+ [/\bvery good\b/gi,'exceptional'],
+ [/\bvery bad\b/gi,'deplorable'],
+ [/\bvery big\b/gi,'immense'],
+ [/\bvery small\b/gi,'minute'],
+ [/\bvery happy\b/gi,'delighted'],
+ [/\bvery sad\b/gi,'sorrowful'],
+ [/\bvery important\b/gi,'crucial'],
+ [/\bvery easy\b/gi,'effortless'],
+ [/\bvery hard\b/gi,'arduous'],
+ [/\ba lot of\b/gi,'numerous'],
+ [/\bfind out\b/gi,'ascertain'],
+ [/\bmake sure\b/gi,'ensure'],
+ [/\blook at\b/gi,'examine'],
+ [/\bgo to\b/gi,'proceed to'],
+ [/\bthink about\b/gi,'contemplate']
+];
+
+const enWordUpgrades={
+ good:'remarkable',bad:'unfavorable',big:'substantial',small:'modest',
+ happy:'delighted',sad:'disheartened',fast:'swift',slow:'gradual',
+ easy:'straightforward',hard:'challenging',help:'assist',ask:'inquire',
+ tell:'inform',need:'require',get:'obtain',give:'provide',use:'utilize',
+ start:'commence',begin:'initiate',end:'conclude',buy:'purchase',
+ show:'demonstrate',try:'endeavor',fix:'resolve',make:'establish',
+ think:'believe',know:'comprehend',love:'cherish',like:'appreciate',
+ see:'observe',say:'state',talk:'converse',check:'verify',
+ change:'modify',keep:'retain',send:'dispatch',wait:'await',
+ problem:'challenge',mistake:'oversight',answer:'response',job:'occupation',
+ friend:'companion',house:'residence',money:'finances',angry:'irate',
+ tired:'exhausted',scared:'apprehensive',smart:'astute',rich:'affluent',
+ poor:'impoverished',old:'elderly',beautiful:'exquisite',important:'pivotal',
+ remove:'eliminate',match:'align',really:'genuinely',very:'extremely',
+ maybe:'perhaps',but:'however',so:'therefore'
+};
+
+const bnFormalRules=[
+ [/তোমার\b/g,'আপনার'],[/তুমি\b/g,'আপনি'],[/তোমাকে\b/g,'আপনাকে'],
+ [/করো/g,'করুন'],[/বলো/g,'বলুন'],[/দাও/g,'দিন'],[/নাও/g,'নিন'],
+ [/শোনো/g,'শুনুন'],[/দেখো/g,'দেখুন'],[/এসো/g,'আসুন'],[/যাও/g,'যান'],
+ [/ভালো/g,'উত্তম'],[/খুব/g,'অত্যন্ত'],[/দরকার/g,'প্রয়োজন'],
+ [/সাহায্য/g,'সহায়তা'],[/এখন/g,'বর্তমানে'],[/কথা/g,'বক্তব্য'],
+ [/বেশি/g,'অধিক'],[/তাড়াতাড়ি/g,'দ্রুত'],[/সমস্যা/g,'প্রতিবন্ধকতা'],
+ [/জানি না/g,'অবগত নই'],[/চাই/g,'আগ্রহী'],[/কেন/g,'কী কারণে']
+];
+
+const enPoliteMap=[
+ [/\bhow old are you\??/gi,'Would you mind sharing your age?'],
+ [/\bwhat are you doing\??/gi,'May I ask what you are working on?'],
+ [/\bgive me\b/gi,'Please share with me'],
+ [/\btell me\b/gi,'Please let me know'],
+ [/\bcan you\b/gi,'Would you be so kind as to'],
+ [/\bi want\b/gi,'I would appreciate'],
+ [/\bdon't\b/gi,'Please refrain from']
+];
+
+const enImperativeStart=/^(remove|add|open|close|send|share|check|verify|update|change|fix|make|create|delete|keep|stop|start|turn|press|click|copy|paste|write|read|show|hide|move|bring|take|put|use|try|call|meet|come|go|let)\b/i;
+
+function applyWordUpgrades(text){
+ const used=[];
+ const upgraded=text.replace(/\b([A-Za-z]+)\b/g,(m)=>{
+  const key=m.toLowerCase();
+  if(enWordUpgrades[key]){
+   const rep=enWordUpgrades[key];
+   const finalRep=(m[0]===m[0].toUpperCase())?(rep[0].toUpperCase()+rep.slice(1)):rep;
+   if(!used.some(u=>u.from===key))used.push({from:key,to:rep});
+   return finalRep;
+  }
+  return m;
+ });
+ return {text:upgraded,used};
+}
+
+function buildEnglishSuggestions(base){
+ const list=[];
+ let formal=base;
+ enPhraseRules.forEach(([re,rep])=>{formal=formal.replace(re,rep);});
+ const wordStep=applyWordUpgrades(formal);
+ formal=polishEnglish(wordStep.text,isEnglishQuestion(base));
+ if(formal.toLowerCase()!==base.toLowerCase()){
+  list.push({badge:'Formal · Advanced',text:formal,words:wordStep.used});
+ }
+ let polite=base;
+ enPoliteMap.forEach(([re,rep])=>{polite=polite.replace(re,rep);});
+ if(!/^(please|could|would|may|kindly)\b/i.test(polite.trim())&&!isEnglishQuestion(base)){
+  if(enImperativeStart.test(polite.trim())){
+   polite='Please '+polite[0].toLowerCase()+polite.slice(1);
+  }else{
+   polite='Kindly note that '+polite[0].toLowerCase()+polite.slice(1);
+  }
+ }
+ polite=polishEnglish(polite,isEnglishQuestion(base));
+ if(polite.toLowerCase()!==base.toLowerCase()&&polite.toLowerCase()!==formal.toLowerCase()){
+  list.push({badge:'Polite · Natural',text:polite,words:[]});
+ }
+ return list;
+}
+
+function buildBanglaSuggestions(base){
+ const list=[];
+ let formal=base;
+ const used=[];
+ bnFormalRules.forEach(([re,rep])=>{
+  if(re.test(formal)){
+   const sample=re.source.replace(/\\b/g,'');
+   if(sample.length<12)used.push({from:sample,to:rep});
+   formal=formal.replace(re,rep);
+  }
+ });
+ formal=polishBangla(formal,isBanglaQuestion(base));
+ if(formal!==base){
+  list.push({badge:'মার্জিত · প্রমিত',text:formal,words:used.slice(0,5)});
+ }
+ return list;
+}
+
+async function fetchDatamuseSynonyms(base){
+ const words=(base.match(/\b[A-Za-z]{4,}\b/g)||[])
+  .map(w=>w.toLowerCase())
+  .filter(w=>!['that','this','with','from','have','will','would','could','should','about','there','their','what','where','when','which','your','into','been','were','does','done','very','more','some','just','also'].includes(w));
+ const unique=[...new Set(words)].slice(0,3);
+ const pairs=[];
+ for(const w of unique){
+  try{
+   const r=await fetch('https://api.datamuse.com/words?ml='+encodeURIComponent(w)+'&max=6');
+   if(!r.ok)continue;
+   const data=await r.json();
+   const better=data.find(d=>d.word&&!d.word.includes(' ')&&d.word.toLowerCase()!==w&&d.word.length>=w.length+1&&d.score>5000);
+   if(better)pairs.push({from:w,to:better.word});
+  }catch(e){}
+ }
+ return pairs;
+}
+
+function renderSuggestions(items){
+ const box=$('suggestionsBox');
+ const listEl=$('sugList');
+ listEl.innerHTML='';
+ if(!items.length){
+  listEl.innerHTML='<div class="sug-card"><span class="sug-text" style="color:var(--muted)">এই বাক্যটি ইতিমধ্যেই বেশ ভালো ও প্রমিত!</span></div>';
+  box.style.display='flex';
+  return;
+ }
+ items.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='sug-card';
+  const top=document.createElement('div');
+  top.className='sug-top';
+  const badge=document.createElement('span');
+  badge.className='sug-badge';
+  badge.textContent=item.badge;
+  const useBtn=document.createElement('button');
+  useBtn.className='sug-use';
+  useBtn.textContent='Use & Copy';
+  useBtn.onclick=async()=>{
+   $('resultText').value=item.text;
+   $('resultCount').textContent=item.text.length+' characters';
+   await copyToClipboard(item.text,false);
+  };
+  top.appendChild(badge);
+  top.appendChild(useBtn);
+  const txt=document.createElement('div');
+  txt.className='sug-text';
+  txt.textContent=item.text;
+  card.appendChild(top);
+  card.appendChild(txt);
+  if(item.words&&item.words.length){
+   const wrap=document.createElement('div');
+   wrap.className='sug-words';
+   item.words.forEach(p=>{
+    const chip=document.createElement('span');
+    chip.className='sug-chip';
+    chip.textContent=p.from+' → '+p.to;
+    wrap.appendChild(chip);
+   });
+   card.appendChild(wrap);
+  }
+  listEl.appendChild(card);
+ });
+ box.style.display='flex';
+}
+
+$('betterBtn').onclick=async()=>{
+ const base=$('resultText').value.trim();
+ if(!base)return;
+ const btn=$('betterBtn');
+ btn.disabled=true;
+ btn.textContent='Thinking…';
+ try{
+  let suggestions=[];
+  if(toLang==='en'){
+   suggestions=buildEnglishSuggestions(base);
+   const synPairs=await fetchDatamuseSynonyms(base);
+   if(synPairs.length){
+    let vocabText=base;
+    synPairs.forEach(p=>{
+     const re=new RegExp('\\b'+p.from+'\\b','i');
+     vocabText=vocabText.replace(re,m=>(m[0]===m[0].toUpperCase())?(p.to[0].toUpperCase()+p.to.slice(1)):p.to);
+    });
+    vocabText=polishEnglish(vocabText,isEnglishQuestion(base));
+    if(!suggestions.some(s=>s.text.toLowerCase()===vocabText.toLowerCase())){
+     suggestions.push({badge:'Rich Vocabulary',text:vocabText,words:synPairs});
+    }
+   }
+  }else if(toLang==='bn'){
+   suggestions=buildBanglaSuggestions(base);
+   if(!suggestions.length){
+    const enVer=await translateText(base,'bn','en');
+    const enSugs=buildEnglishSuggestions(enVer);
+    if(enSugs.length){
+     const bnBack=polishBangla(await translateText(enSugs[0].text,'en','bn'),isBanglaQuestion(base));
+     if(bnBack!==base)suggestions.push({badge:'উন্নত ও মার্জিত',text:bnBack,words:[]});
+    }
+   }
+  }else{
+   const enVer=await translateText(base,toLang,'en');
+   const enSugs=buildEnglishSuggestions(enVer);
+   if(enSugs.length){
+    const back=polishOutput(await translateText(enSugs[0].text,'en',toLang),toLang,base,toLang);
+    if(back!==base)suggestions.push({badge:'Formal · Advanced',text:back,words:[]});
+   }
+  }
+  renderSuggestions(suggestions);
+ }catch(e){
+  renderSuggestions([]);
+ }finally{
+  btn.innerHTML=sparkleSvg+'Better';
+  updateBetterBtn();
+ }
+};
+
+async function copyToClipboard(text,isAuto){
+ if(!text)return false;
+ let copied=false;
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(text);
+   copied=true;
+  }
+ }catch(e){}
+ if(!copied){
+  const active=document.activeElement;
+  const resultEl=$('resultText');
+  resultEl.focus();
+  resultEl.select();
+  try{copied=document.execCommand('copy');}catch(e){copied=false;}
+  resultEl.setSelectionRange(0,0);
+  if(active&&active.focus)active.focus();
+ }
+ if(copied){
+  clearTimeout(copyTimer);
+  const btn=$('copyBtn');
+  btn.lastChild.textContent=isAuto?'Auto-copied':'Copied';
+  btn.classList.add('copied');
+  $('resultCount').textContent=text.length+' characters · Copied';
+  $('resultCount').classList.add('copied');
+  copyTimer=setTimeout(()=>{
+   btn.lastChild.textContent='Copy';
+   btn.classList.remove('copied');
+   if($('resultText').value){
+    $('resultCount').textContent=$('resultText').value.length+' characters';
+    $('resultCount').classList.remove('copied');
+   }
+  },1800);
+ }
+ return copied;
+}
+$('copyBtn').onclick=async()=>{await copyToClipboard($('resultText').value,false);};
+function showError(msg){$('errorBox').textContent=msg;$('errorBox').style.display='block';}
+
+// Comprehensive Bangladeshi Banglish -> Standard Bangla dictionary (1408 unique entries)
+const banglishDict={
+ ami:'আমি',
+ amra:'আমরা',
+ amr:'আমার',
+ amar:'আমার',
+ amk:'আমাকে',
+ amake:'আমাকে',
+ amader:'আমাদের',
+ amdr:'আমাদের',
+ tmi:'তুমি',
+ tumi:'তুমি',
+ tomra:'তোমরা',
+ tmr:'তোমার',
+ tomar:'তোমার',
+ tmk:'তোমাকে',
+ tomake:'তোমাকে',
+ tomader:'তোমাদের',
+ tmdr:'তোমাদের',
+ apni:'আপনি',
+ apnara:'আপনারা',
+ apnr:'আপনার',
+ apnar:'আপনার',
+ apnk:'আপনাকে',
+ apnake:'আপনাকে',
+ apnader:'আপনাদের',
+ tui:'তুই',
+ tor:'তোর',
+ toke:'তোকে',
+ tora:'তোরা',
+ toder:'তোদের',
+ se:'সে',
+ she:'সে',
+ tar:'তার',
+ take:'তাকে',
+ tara:'তারা',
+ tader:'তাদের',
+ uni:'উনি',
+ onar:'ওনার',
+ onake:'ওনাকে',
+ onara:'ওনারা',
+ ei:'এই',
+ oi:'ওই',
+ eta:'এটা',
+ ota:'ওটা',
+ eti:'এটি',
+ oti:'ওটি',
+ eita:'এইটা',
+ oita:'ওইটা',
+ egula:'এগুলো',
+ ogula:'ওগুলো',
+ egulo:'এগুলো',
+ ogulo:'ওগুলো',
+ ekhane:'এখানে',
+ okhane:'ওখানে',
+ jekhane:'যেখানে',
+ sekhane:'সেখানে',
+ shekhane:'সেখানে',
+ ekhan:'এখান',
+ okhan:'ওখান',
+ nije:'নিজে',
+ nijer:'নিজের',
+ nijera:'নিজেরা',
+ nijei:'নিজেই',
+ onno:'অন্য',
+ onnojoner:'অন্যজনের',
+ onnojon:'অন্যজন',
+ kew:'কেউ',
+ keu:'কেউ',
+ kauke:'কাউকে',
+ karo:'কারো',
+ kichui:'কিছুই',
+ kisui:'কিছুই',
+ kono:'কোনো',
+ knoo:'কোনো',
+ prottek:'প্রত্যেক',
+ proti:'প্রতি',
+ je:'যে',
+ jara:'যারা',
+ jar:'যার',
+ jake:'যাকে',
+ jader:'যাদের',
+ jemon:'যেমন',
+ temon:'তেমন',
+ ma:'মা',
+ ammu:'আম্মু',
+ maa:'মা',
+ baba:'বাবা',
+ abbu:'আব্বু',
+ dada:'দাদা',
+ dadi:'দাদি',
+ nana:'নানা',
+ nani:'নানি',
+ mama:'মামা',
+ mami:'মামি',
+ khala:'খালা',
+ khalu:'খালু',
+ fupu:'ফুপু',
+ fupa:'ফুপা',
+ chacha:'চাচা',
+ chachi:'চাচি',
+ kaka:'কাকা',
+ kaki:'কাকি',
+ bon:'বোন',
+ boner:'বনের',
+ apu:'আপু',
+ bhai:'ভাই',
+ vai:'ভাই',
+ bhaiya:'ভাইয়া',
+ vaiya:'ভাইয়া',
+ bhabi:'ভাবি',
+ vabi:'ভাবি',
+ dulabhai:'দুলাভাই',
+ swami:'স্বামী',
+ stri:'স্ত্রী',
+ bou:'বউ',
+ jamai:'জামাই',
+ bor:'বর',
+ kone:'কনে',
+ bondhu:'বন্ধু',
+ bandhob:'বান্ধব',
+ bandhobi:'বান্ধবী',
+ dost:'দোস্ত',
+ friendo:'বন্ধু',
+ manush:'মানুষ',
+ manus:'মানুষ',
+ lok:'লোক',
+ lokjon:'লোকজন',
+ chele:'ছেলে',
+ sele:'ছেলে',
+ meye:'মেয়ে',
+ baccha:'বাচ্চা',
+ bacha:'বাচ্চা',
+ shishu:'শিশু',
+ sishu:'শিশু',
+ poribar:'পরিবার',
+ sontan:'সন্তান',
+ sodosso:'সদস্য',
+ shodosho:'সদস্য',
+ neta:'নেতা',
+ kormi:'কর্মী',
+ chhatro:'ছাত্র',
+ chatro:'ছাত্র',
+ chhatri:'ছাত্রী',
+ shikkhok:'শিক্ষক',
+ sikkhok:'শিক্ষক',
+ guru:'গুরু',
+ sathi:'সাথী',
+ shathi:'সাথী',
+ pashapashi:'পাশাপাশি',
+ protibeshi:'প্রতিবেশী',
+ daktar:'ডাক্তার',
+ doctor:'ডাক্তার',
+ engineer:'ইঞ্জিনিয়ার',
+ injiniyar:'ইঞ্জিনিয়ার',
+ pulish:'পুলিশ',
+ police:'পুলিশ',
+ ukil:'উকিল',
+ krisok:'কৃষক',
+ krishok:'কৃষক',
+ sromik:'শ্রমিক',
+ shromik:'শ্রমিক',
+ byabshayi:'ব্যবসায়ী',
+ babshayi:'ব্যবসায়ী',
+ aj:'আজ',
+ ajk:'আজকে',
+ ajke:'আজকে',
+ aaj:'আজ',
+ aajk:'আজকে',
+ aajke:'আজকে',
+ kal:'কাল',
+ kalke:'কালকে',
+ agami:'আগামী',
+ agamikal:'আগামীকাল',
+ goto:'গত',
+ gto:'গত',
+ gotokal:'গতকাল',
+ porshu:'পরশু',
+ age:'আগে',
+ agote:'আগে',
+ pore:'পরে',
+ por:'পর',
+ ekhn:'এখন',
+ ekhon:'এখন',
+ akn:'এখন',
+ akhn:'এখন',
+ akhoni:'এখনই',
+ ekhoni:'এখনই',
+ sokal:'সকাল',
+ shokal:'সকাল',
+ sokale:'সকালে',
+ shokale:'সকালে',
+ dupur:'দুপুর',
+ dupure:'দুপুরে',
+ bikal:'বিকেল',
+ bikale:'বিকেলে',
+ bikel:'বিকেল',
+ sondha:'সন্ধ্যা',
+ shondha:'সন্ধ্যা',
+ sondhay:'সন্ধ্যায়',
+ rat:'রাত',
+ raat:'রাত',
+ rate:'রাতে',
+ raate:'রাতে',
+ din:'দিন',
+ diner:'দিনের',
+ dine:'দিনে',
+ soptaho:'সপ্তাহ',
+ soptaher:'সপ্তাহের',
+ mash:'মাস',
+ mashe:'মাসে',
+ bochor:'বছর',
+ bosor:'বছর',
+ bochore:'বছরে',
+ somoy:'সময়',
+ shomoy:'সময়',
+ ghonta:'ঘণ্টা',
+ minit:'মিনিট',
+ minute:'মিনিট',
+ sekend:'সেকেন্ড',
+ second:'সেকেন্ড',
+ protidin:'প্রতিদিন',
+ shobshomoy:'সবসময়',
+ sobsomoy:'সবসময়',
+ kokhono:'কখনো',
+ ekbar:'একবার',
+ duibar:'দুইবার',
+ abar:'আবার',
+ abaro:'আবারো',
+ taratari:'তাড়াতাড়ি',
+ dhire:'ধীরে',
+ aste:'আস্তে',
+ druto:'দ্রুত',
+ shighroi:'শীঘ্রই',
+ sighroi:'শীঘ্রই',
+ prothome:'প্রথমে',
+ sheshe:'শেষে',
+ seshe:'শেষে',
+ shonibar:'শনিবার',
+ sonibar:'শনিবার',
+ robibar:'রবিবার',
+ sombar:'সোমবার',
+ shombar:'সোমবার',
+ mongolbar:'মঙ্গলবার',
+ budhbar:'বুধবার',
+ brihoshpotibar:'বৃহস্পতিবার',
+ shukrobar:'শুক্রবার',
+ sukrobar:'শুক্রবার',
+ ek:'এক',
+ dui:'দুই',
+ tin:'তিন',
+ char:'চার',
+ pach:'পাঁচ',
+ panch:'পাঁচ',
+ choy:'ছয়',
+ sat:'সাত',
+ saat:'সাত',
+ aat:'আট',
+ at:'আট',
+ noy:'নয়',
+ dosh:'দোষ',
+ dos:'দশ',
+ eksho:'একশ',
+ hajar:'হাজার',
+ lakh:'লাখ',
+ lokkho:'লক্ষ্য',
+ koti:'কোটি',
+ prothom:'প্রথম',
+ ditiyo:'দ্বিতীয়',
+ tritiyo:'তৃতীয়',
+ ardhek:'অর্ধেক',
+ ar:'আর',
+ ebong:'এবং',
+ kintu:'কিন্তু',
+ kntu:'কিন্তু',
+ jodi:'যদি',
+ jodio:'যদিও',
+ tahole:'তাহলে',
+ tobe:'তবে',
+ tai:'তাই',
+ ba:'বা',
+ othoba:'অথবা',
+ jonno:'জন্য',
+ jono:'জন্য',
+ jonne:'জন্য',
+ jony:'জন্য',
+ karone:'কারণে',
+ karon:'কারণ',
+ fole:'ফলে',
+ phole:'ফলে',
+ shathe:'সাথে',
+ sathe:'সাথে',
+ sate:'সাথে',
+ sthe:'সাথে',
+ sathei:'সাথেই',
+ songe:'সঙ্গে',
+ shonge:'সঙ্গে',
+ moddhe:'মধ্যে',
+ modhe:'মধ্যে',
+ majhe:'মাঝে',
+ majhkhane:'মাঝখানে',
+ upore:'উপরে',
+ upor:'উপর',
+ niche:'নিচে',
+ nich:'নিচ',
+ samne:'সামনে',
+ shamne:'সামনে',
+ pichone:'পিছনে',
+ pichhe:'পিছে',
+ pashe:'পাশে',
+ pase:'পাশে',
+ kache:'কাছে',
+ kase:'কাছে',
+ dure:'দূরে',
+ bhetore:'ভেতরে',
+ vitore:'ভেতরে',
+ vitor:'ভেতর',
+ baire:'বাইরে',
+ bahire:'বাহিরে',
+ charidike:'চারিদিকে',
+ sobkhane:'সবখানে',
+ sobdike:'সবদিকে',
+ theke:'থেকে',
+ thakee:'থেকে',
+ porjonto:'পর্যন্ত',
+ porjnto:'পর্যন্ত',
+ chhara:'ছাড়া',
+ sara:'ছাড়া',
+ dara:'দ্বারা',
+ diya:'দিয়ে',
+ diye:'দিয়ে',
+ dhoron:'ধরন',
+ rokom:'রকম',
+ matro:'মাত্র',
+ shudhu:'শুধু',
+ sudhu:'শুধু',
+ oboshsho:'অবশ্য',
+ obosho:'অবশ্য',
+ oboshshoi:'অবশ্যই',
+ obosshoi:'অবশ্যই',
+ hoyto:'হয়তো',
+ hoito:'হয়তো',
+ nishchoy:'নিশ্চয়',
+ nischoy:'নিশ্চয়',
+ proy:'প্রায়',
+ pray:'প্রায়',
+ mot:'মোট',
+ motamuti:'মোটামুটি',
+ besh:'বেশ',
+ ekdom:'একদম',
+ ekbare:'একবারে',
+ ekebare:'একেবারে',
+ shotti:'সত্যি',
+ sotti:'সত্যি',
+ asole:'আসলে',
+ ashole:'আসলে',
+ bishesh:'বিশেষ',
+ bises:'বিশেষ',
+ bisheshkore:'বিশেষ করে',
+ shadharonoto:'সাধারণত',
+ sadharonoto:'সাধারণত',
+ jothesto:'যথেষ্ট',
+ jothestho:'যথেষ্ট',
+ kompokkhe:'কমপক্ষে',
+ onont:'অনন্ত',
+ puro:'পুরো',
+ shompurno:'সম্পূর্ণ',
+ sompurno:'সম্পূর্ণ',
+ ki:'কি',
+ kee:'কী',
+ koto:'কত',
+ kto:'কত',
+ kototuku:'কতটুকু',
+ kotojon:'কতজন',
+ kothay:'কোথায়',
+ kothai:'কোথায়',
+ kothy:'কোথায়',
+ koi:'কোথায়',
+ kobe:'কবে',
+ kokhon:'কখন',
+ kokhn:'কখন',
+ keno:'কেন',
+ kno:'কেন',
+ kn:'কেন',
+ kene:'কেন',
+ kemon:'কেমন',
+ kemn:'কেমন',
+ kmn:'কেমন',
+ ke:'কে',
+ kar:'কার',
+ kake:'কাকে',
+ kara:'কারা',
+ kader:'কাদের',
+ kon:'কোন',
+ konta:'কোনটা',
+ konti:'কোনটি',
+ koyta:'কয়টা',
+ koita:'কয়টা',
+ koyti:'কয়টি',
+ koyjon:'কয়জন',
+ kivabe:'কীভাবে',
+ kibhabe:'কীভাবে',
+ kemne:'কেমনে',
+ kiser:'কিসের',
+ kise:'কিসে',
+ kina:'কেনা',
+ naki:'নাকি',
+ toh:'তো',
+ naa:'না',
+ silo:'ছিল',
+ cilo:'ছিল',
+ chilo:'ছিল',
+ chhilo:'ছিল',
+ sila:'ছিলে',
+ cila:'ছিলে',
+ chila:'ছিলে',
+ silam:'ছিলাম',
+ cilam:'ছিলাম',
+ chilam:'ছিলাম',
+ chhilam:'ছিলাম',
+ silen:'ছিলেন',
+ cilen:'ছিলেন',
+ chilen:'ছিলেন',
+ sile:'ছিলে',
+ cile:'ছিলে',
+ ase:'আছে',
+ ache:'আছে',
+ achhe:'আছে',
+ asi:'আছি',
+ assi:'আছি',
+ achi:'আছি',
+ achhi:'আছি',
+ aso:'আছো',
+ acho:'আছো',
+ asen:'আছেন',
+ achen:'আছেন',
+ nai:'নেই',
+ nei:'নেই',
+ na:'না',
+ ni:'নি',
+ hoy:'হয়',
+ hoye:'হয়ে',
+ hoya:'হওয়া',
+ hole:'হলে',
+ holeo:'হলেও',
+ hoyeche:'হয়েছে',
+ hoyese:'হয়েছে',
+ hoise:'হয়েছে',
+ hoiche:'হয়েছে',
+ hoisilo:'হয়েছিল',
+ hoyechilo:'হয়েছিল',
+ hoyesilam:'হয়েছিলাম',
+ hoisilam:'হয়েছিলাম',
+ hobe:'হবে',
+ hbe:'হবে',
+ hobo:'হব',
+ hoba:'হবা',
+ hoben:'হবেন',
+ holo:'হলো',
+ hlo:'হলো',
+ hoyni:'হয়নি',
+ hoini:'হয়নি',
+ hote:'হতে',
+ howa:'হওয়া',
+ koro:'করো',
+ kro:'করো',
+ kori:'করি',
+ kore:'করে',
+ koren:'করেন',
+ korbo:'করব',
+ krbo:'করব',
+ korbe:'করবে',
+ korba:'করবা',
+ korbi:'করবি',
+ korben:'করবেন',
+ kora:'করা',
+ korle:'করলে',
+ korei:'করেই',
+ korchi:'করছি',
+ korsi:'করছি',
+ kortesi:'করছি',
+ kortechi:'করছি',
+ korcho:'করছো',
+ korso:'করছো',
+ korchen:'করছেন',
+ korsen:'করছেন',
+ kortesilo:'করছিল',
+ kortesilam:'করছিলাম',
+ korechi:'করেছি',
+ koresi:'করেছি',
+ korse:'করেছে',
+ korche:'করেছে',
+ korchhe:'করেছে',
+ korlam:'করলাম',
+ krlm:'করলাম',
+ korlo:'করল',
+ korsilo:'করছিল',
+ korsilam:'করছিলাম',
+ korchilo:'করছিল',
+ korte:'করতে',
+ krte:'করতে',
+ korar:'করার',
+ koreni:'করেনি',
+ korini:'করিনি',
+ korona:'করো না',
+ koriona:'কোরো না',
+ korenni:'করেননি',
+ bolo:'বলো',
+ blo:'বলো',
+ boli:'বলি',
+ bole:'বলে',
+ bolen:'বলেন',
+ bolbo:'বলব',
+ bolbe:'বলবে',
+ bolba:'বলবা',
+ bolbi:'বলবি',
+ bolben:'বলবেন',
+ bolchi:'বলছি',
+ bolsi:'বলছি',
+ boltesi:'বলছি',
+ bolcho:'বলছো',
+ bolso:'বলছো',
+ bolchen:'বলছেন',
+ bolsen:'বলছেন',
+ boltesilo:'বলছিল',
+ bollam:'বললাম',
+ bollo:'বলল',
+ bolse:'বলেছে',
+ bolche:'বলেছে',
+ bolchhe:'বলেছে',
+ bolsilo:'বলছিল',
+ bolsilam:'বলছিলাম',
+ bolte:'বলতে',
+ bola:'বলা',
+ bolle:'বললে',
+ boleni:'বলেনি',
+ bolini:'বলিনি',
+ jao:'যাও',
+ jai:'যাই',
+ jay:'যায়',
+ jan:'যান',
+ jabo:'যাব',
+ jabe:'যাবে',
+ jaba:'যাবা',
+ jabi:'যাবি',
+ jaben:'যাবেন',
+ jacchi:'যাচ্ছি',
+ jaitesi:'যাচ্ছি',
+ jachi:'যাচ্ছি',
+ jassi:'যাচ্ছি',
+ jaitesilo:'যাচ্ছিল',
+ gelo:'গেল',
+ gelam:'গেলাম',
+ gela:'গেলা',
+ gese:'গেছে',
+ geche:'গেছে',
+ gechhe:'গেছে',
+ gesi:'গেছি',
+ gechi:'গেছি',
+ gesilam:'গিয়েছিলাম',
+ gechilam:'গিয়েছিলাম',
+ gesilo:'গিয়েছিল',
+ gechilo:'গিয়েছিল',
+ jaite:'যেতে',
+ jete:'যেতে',
+ giye:'গিয়ে',
+ gele:'গেলে',
+ jayni:'যায়নি',
+ jaini:'যাইনি',
+ jawa:'যাওয়া',
+ asho:'আসো',
+ ashi:'আসি',
+ ashe:'আসে',
+ asbe:'আসবে',
+ ashbe:'আসবে',
+ asbo:'আসব',
+ asba:'আসবা',
+ asbi:'আসবি',
+ asben:'আসবেন',
+ asche:'আসছে',
+ ashche:'আসছে',
+ asse:'আসছে',
+ ashlam:'আসলাম',
+ aslam:'আসলাম',
+ ashlo:'আসল',
+ aslo:'আসল',
+ assilo:'আসছিল',
+ ashchilo:'আসছিল',
+ esheche:'এসেছে',
+ esechi:'এসেছি',
+ aisi:'এসেছি',
+ ashchi:'আসছি',
+ eshe:'এসে',
+ ese:'এসে',
+ aseni:'আসেনি',
+ ashini:'আসিনি',
+ asha:'আশা',
+ ashle:'আসলে',
+ dao:'দাও',
+ dei:'দেই',
+ dey:'দেয়',
+ den:'দিন',
+ dibo:'দিব',
+ dibe:'দিবে',
+ diba:'দিবা',
+ dibi:'দিবি',
+ diben:'দিবেন',
+ disi:'দিয়েছি',
+ dichi:'দিয়েছি',
+ diyechi:'দিয়েছি',
+ disilo:'দিয়েছিল',
+ disilam:'দিয়েছিলাম',
+ dilo:'দিল',
+ dilam:'দিলাম',
+ dite:'দিতে',
+ dile:'দিলে',
+ deyni:'দেয়নি',
+ daini:'দিইনি',
+ deya:'দেওয়া',
+ dewa:'দেওয়া',
+ nao:'নাও',
+ naw:'নাও',
+ ney:'নেয়',
+ nibo:'নিব',
+ nibe:'নিবে',
+ niba:'নিবা',
+ nibi:'নিবি',
+ niben:'নিবেন',
+ nisi:'নিয়েছি',
+ nichi:'নিয়েছি',
+ niyechi:'নিয়েছি',
+ nisilo:'নিয়েছিল',
+ nisilam:'নিয়েছিলাম',
+ nilo:'নিল',
+ nilam:'নিলাম',
+ nite:'নিতে',
+ niye:'নিয়ে',
+ niya:'নিয়ে',
+ nile:'নিলে',
+ neyni:'নেয়নি',
+ naini:'নিইনি',
+ newa:'নেওয়া',
+ dekho:'দেখো',
+ dako:'দেখো',
+ dekhi:'দেখি',
+ dekhe:'দেখে',
+ dekhen:'দেখেন',
+ dekhbo:'দেখব',
+ dekhbe:'দেখবে',
+ dekhba:'দেখবা',
+ dekhbi:'দেখবি',
+ dekhben:'দেখবেন',
+ dekhlam:'দেখলাম',
+ dekhlo:'দেখল',
+ dekhsi:'দেখেছি',
+ dekhchi:'দেখেছি',
+ dekhechi:'দেখেছি',
+ dekhsilo:'দেখেছিল',
+ dekhsilam:'দেখেছিলাম',
+ dekhte:'দেখতে',
+ dekha:'দেখা',
+ dekhle:'দেখলে',
+ dekheni:'দেখেনি',
+ dekhini:'দেখিনি',
+ shuno:'শোনো',
+ suno:'শোনো',
+ shuni:'শুনি',
+ suni:'শুনি',
+ shune:'শুনে',
+ shunen:'শুনেন',
+ shunbo:'শুনব',
+ shunbe:'শুনবে',
+ shunba:'শুনবা',
+ shunben:'শুনবেন',
+ shunlam:'শুনলাম',
+ sunlam:'শুনলাম',
+ shunsi:'শুনেছি',
+ sunsi:'শুনেছি',
+ shunsilo:'শুনেছিল',
+ shunsilam:'শুনেছিলাম',
+ shunte:'শুনতে',
+ shunle:'শুনলে',
+ shuneni:'শোনেনি',
+ shunini:'শুনিনি',
+ bujho:'বোঝো',
+ bujhi:'বুঝি',
+ buji:'বুঝি',
+ bujhe:'বুঝে',
+ bujhbo:'বুঝব',
+ bujhbe:'বুঝবে',
+ bujhba:'বুঝবা',
+ bujhben:'বুঝবেন',
+ bujhlam:'বুঝলাম',
+ bujhlo:'বুঝল',
+ bujhsi:'বুঝেছি',
+ bujhchi:'বুঝেছি',
+ bujhsilo:'বুঝেছিল',
+ bujhsilam:'বুঝেছিলাম',
+ bujhte:'বুঝতে',
+ bujhle:'বুঝলে',
+ bujheni:'বোঝেনি',
+ bujhini:'বুঝিনি',
+ jani:'জানি',
+ jano:'জানো',
+ janen:'জানেন',
+ jane:'জানে',
+ janbo:'জানব',
+ janbe:'জানবে',
+ janben:'জানবেন',
+ janina:'জানি না',
+ janena:'জানে না',
+ jante:'জানতে',
+ janle:'জানলে',
+ jansi:'জেনেছি',
+ janlam:'জানলাম',
+ janai:'জানাই',
+ janao:'জানাও',
+ janabo:'জানাব',
+ janabe:'জানাবে',
+ pari:'পারি',
+ paro:'পারো',
+ pare:'পারে',
+ paren:'পারেন',
+ parbo:'পারব',
+ parbe:'পারবে',
+ parba:'পারবা',
+ parben:'পারবেন',
+ parina:'পারি না',
+ parbona:'পারব না',
+ parbeni:'পারবে না',
+ partesi:'পারছি',
+ parchi:'পারছি',
+ parsi:'পারছি',
+ parle:'পারলে',
+ parlam:'পারলাম',
+ parlo:'পারল',
+ parsilam:'পেরেছিলাম',
+ parsilo:'পেরেছিল',
+ paresi:'পেরেছি',
+ chai:'চাই',
+ chao:'চাও',
+ chay:'চায়',
+ chan:'চান',
+ chacchi:'চাচ্ছি',
+ chaitesi:'চাচ্ছি',
+ chaile:'চাইলে',
+ chailam:'চাইলাম',
+ chailo:'চাইল',
+ chawa:'চাওয়া',
+ chaite:'চাইতে',
+ lagbe:'লাগবে',
+ lage:'লাগে',
+ laglo:'লাগল',
+ lagle:'লাগলে',
+ lagche:'লাগছে',
+ lagse:'লাগছে',
+ lagtesilo:'লাগছিল',
+ lagey:'লাগে',
+ thako:'থাকো',
+ thaki:'থাকি',
+ thake:'থাকে',
+ thaken:'থাকেন',
+ thakbo:'থাকব',
+ thakbe:'থাকবে',
+ thakba:'থাকবা',
+ thakben:'থাকবেন',
+ thakte:'থাকতে',
+ thakle:'থাকলে',
+ thaklam:'থাকলাম',
+ thaksilo:'থেকেছিল',
+ thaksilam:'থেকেছিলাম',
+ thakini:'থাকিনি',
+ thakeni:'থাকেনি',
+ khabo:'খাব',
+ khabe:'খাবে',
+ khaba:'খাবা',
+ khaven:'খাবেন',
+ khaben:'খাবেন',
+ khai:'খাই',
+ khao:'খাও',
+ khay:'খায়',
+ khete:'খেতে',
+ khaisi:'খেয়েছি',
+ khaichi:'খেয়েছি',
+ kheyechi:'খেয়েছি',
+ khaisilo:'খেয়েছিল',
+ khaisilam:'খেয়েছিলাম',
+ khele:'খেলে',
+ khelam:'খেলাম',
+ khawa:'খাওয়া',
+ khayni:'খায়নি',
+ likhlam:'লিখলাম',
+ likhsi:'লিখেছি',
+ likhchi:'লিখেছি',
+ likhsilo:'লিখেছিল',
+ likhsilam:'লিখেছিলাম',
+ likhi:'লিখি',
+ likho:'লিখো',
+ likhbo:'লিখব',
+ likhbe:'লিখবে',
+ likhba:'লিখবা',
+ likhben:'লিখবেন',
+ likhte:'লিখতে',
+ lekha:'লেখা',
+ likhle:'লিখলে',
+ pora:'পড়া',
+ porte:'পড়তে',
+ porsi:'পড়েছি',
+ porchi:'পড়ছি',
+ portesi:'পড়ছি',
+ porbo:'পড়ব',
+ porbe:'পড়বে',
+ porba:'পড়বা',
+ porben:'পড়বেন',
+ porle:'পড়লে',
+ porlam:'পড়লাম',
+ porsilo:'পড়েছিল',
+ porsilam:'পড়েছিলাম',
+ porashona:'পড়াশোনা',
+ rakho:'রাখো',
+ rakhi:'রাখি',
+ rakhe:'রাখে',
+ rakhen:'রাখেন',
+ rakhte:'রাখতে',
+ rakhbo:'রাখব',
+ rakhbe:'রাখবে',
+ rakhba:'রাখবা',
+ rakhben:'রাখবেন',
+ rakhsi:'রেখেছি',
+ rekechi:'রেখেছি',
+ rakhsilo:'রেখেছিল',
+ rakhsilam:'রেখেছিলাম',
+ rakhlam:'রাখলাম',
+ rakhlo:'রাখল',
+ pai:'পাই',
+ pao:'পাও',
+ pay:'পায়',
+ pan:'পান',
+ pabo:'পাব',
+ pabe:'পাবে',
+ paba:'পাবা',
+ paben:'পাবেন',
+ peyechi:'পেয়েছি',
+ peyesi:'পেয়েছি',
+ peye:'পেয়ে',
+ pelam:'পেলাম',
+ palam:'পেলাম',
+ pawa:'পাওয়া',
+ paoa:'পাওয়া',
+ payni:'পায়নি',
+ paini:'পাইনি',
+ pathao:'পাঠাও',
+ pathai:'পাঠাই',
+ pathabo:'পাঠাব',
+ pathabe:'পাঠাবে',
+ pathaben:'পাঠাবেন',
+ pathiye:'পাঠিয়ে',
+ pathano:'পাঠানো',
+ pathaisi:'পাঠিয়েছি',
+ pathalam:'পাঠালাম',
+ shikhi:'শিখি',
+ shikhbo:'শিখব',
+ shikhbe:'শিখবে',
+ shikhte:'শিখতে',
+ shikhchi:'শিখছি',
+ shikhsi:'শিখেছি',
+ shekha:'শেখা',
+ shekhano:'শেখানো',
+ shikhlam:'শিখলাম',
+ cholche:'চলছে',
+ cholse:'চলছে',
+ cholte:'চলতে',
+ chola:'চলা',
+ chole:'চলে',
+ cholo:'চলো',
+ cholbo:'চলব',
+ cholbe:'চলবে',
+ cholsilo:'চলছিল',
+ thamo:'থামো',
+ thami:'থামি',
+ thame:'থামে',
+ thamte:'থামতে',
+ thamlo:'থামল',
+ bosho:'বসো',
+ boso:'বসো',
+ bosi:'বসি',
+ bose:'বসে',
+ boshlam:'বসলাম',
+ boslam:'বসলাম',
+ utho:'উঠো',
+ uthi:'উঠি',
+ uthe:'উঠে',
+ uthlam:'উঠলাম',
+ uthbo:'উঠব',
+ uthte:'উঠতে',
+ chharo:'ছাড়ো',
+ chhari:'ছাড়ি',
+ chhere:'ছেড়ে',
+ chharlam:'ছাড়লাম',
+ bhalobashi:'ভালোবাসি',
+ valobashi:'ভালোবাসি',
+ bhalobasha:'ভালোবাসা',
+ valobasha:'ভালোবাসা',
+ bhalobashe:'ভালোবাসে',
+ bhalobashbo:'ভালোবাসব',
+ ghum:'ঘুম',
+ ghumate:'ঘুমাতে',
+ ghumacchi:'ঘুমাচ্ছি',
+ ghumaisi:'ঘুমিয়েছি',
+ ghumaisilam:'ঘুমিয়েছিলাম',
+ ghumaisilo:'ঘুমিয়েছিল',
+ ghumabo:'ঘুমাব',
+ ghumabe:'ঘুমাবে',
+ ghumao:'ঘুমাও',
+ haschi:'হাসছি',
+ hashi:'হাসি',
+ hasi:'হাসি',
+ haste:'হাসতে',
+ haslo:'হাসল',
+ kadchi:'কাঁদছি',
+ kanna:'কান্না',
+ kadte:'কাঁদতে',
+ ranna:'রান্না',
+ dhoya:'ধোয়া',
+ khela:'খেলা',
+ khelbo:'খেলব',
+ khelbe:'খেলবে',
+ khelte:'খেলতে',
+ khelsi:'খেলেছি',
+ khellam:'খেললাম',
+ shuru:'শুরু',
+ suru:'শুরু',
+ shesh:'শেষ',
+ sesh:'শেষ',
+ ses:'শেষ',
+ bondho:'বন্ধ',
+ khola:'খোলা',
+ khule:'খুলে',
+ khulo:'খুলো',
+ khulbo:'খুলব',
+ khulbe:'খুলবে',
+ banano:'বানানো',
+ banai:'বানাই',
+ banaesi:'বানিয়েছি',
+ banaisi:'বানিয়েছি',
+ banabo:'বানাব',
+ banabe:'বানাবে',
+ banao:'বানাও',
+ toiri:'তৈরি',
+ kinbo:'কিনব',
+ kinbe:'কিনবে',
+ kinechi:'কিনেছি',
+ kinsi:'কিনেছি',
+ kinlam:'কিনলাম',
+ kinte:'কিনতে',
+ becha:'বেচা',
+ bikri:'বিক্রি',
+ khujchi:'খুঁজছি',
+ khujbo:'খুঁজব',
+ khujbe:'খুঁজবে',
+ khujte:'খুঁজতে',
+ khuje:'খুঁজে',
+ khujlam:'খুঁজলাম',
+ harano:'হারানো',
+ hariye:'হারিয়ে',
+ haraisi:'হারিয়েছি',
+ ferot:'ফেরত',
+ firiye:'ফিরিয়ে',
+ fire:'ফিরে',
+ phire:'ফিরে',
+ bhabchi:'ভাবছি',
+ vabchi:'ভাবছি',
+ bhabo:'ভাবো',
+ bhablam:'ভাবলাম',
+ bhabna:'ভাবনা',
+ vabna:'ভাবনা',
+ mone:'মনে',
+ vule:'ভুলে',
+ bhule:'ভুলে',
+ vulsi:'ভুলেছি',
+ bhulsi:'ভুলেছি',
+ vulechi:'ভুলেছি',
+ bhulbo:'ভুলব',
+ rakha:'রাখা',
+ dhaka:'ঢাকা',
+ chattagram:'চট্টগ্রাম',
+ sylhet:'সিলেট',
+ rajshahi:'রাজশাহী',
+ khulna:'খুলনা',
+ bhalo:'ভালো',
+ valo:'ভালো',
+ bhl:'ভালো',
+ vl:'ভালো',
+ kharap:'খারাপ',
+ baje:'বাজে',
+ sundor:'সুন্দর',
+ shundor:'সুন্দর',
+ darun:'দারুণ',
+ osadharon:'অসাধারণ',
+ khub:'খুব',
+ onk:'অনেক',
+ onek:'অনেক',
+ beshi:'বেশি',
+ besi:'বেশি',
+ kom:'কম',
+ kisu:'কিছু',
+ kichu:'কিছু',
+ kichhu:'কিছু',
+ shob:'সব',
+ sob:'সব',
+ shobai:'সবাই',
+ sobai:'সবাই',
+ shobcheye:'সবচেয়ে',
+ sobceye:'সবচেয়ে',
+ dorkar:'দরকার',
+ drkr:'দরকার',
+ proyojon:'প্রয়োজন',
+ proyojoniyo:'প্রয়োজনীয়',
+ joruri:'জরুরি',
+ guruttpurno:'গুরুত্বপূর্ণ',
+ guruttopurno:'গুরুত্বপূর্ণ',
+ somossa:'সমস্যা',
+ shomossa:'সমস্যা',
+ shomossha:'সমস্যা',
+ smossa:'সমস্যা',
+ somadhan:'সমাধান',
+ shomadhan:'সমাধান',
+ upay:'উপায়',
+ kollankor:'কল্যাণকর',
+ kollan:'কল্যাণ',
+ somaj:'সমাজ',
+ shomaj:'সমাজ',
+ somajer:'সমাজের',
+ shomajer:'সমাজের',
+ samajik:'সামাজিক',
+ shamajik:'সামাজিক',
+ upokar:'উপকার',
+ opokar:'অপকার',
+ upokari:'উপকারী',
+ unnoyon:'উন্নয়ন',
+ unnati:'উন্নতি',
+ obonoti:'অবনতি',
+ poriborton:'পরিবর্তন',
+ prokash:'প্রকাশ',
+ bistarito:'বিস্তারিত',
+ bishoy:'বিষয়',
+ bisoy:'বিষয়',
+ bishwas:'বিশ্বাস',
+ biswas:'বিশ্বাস',
+ bissash:'বিশ্বাস',
+ bishash:'বিশ্বাস',
+ sondho:'সন্দেহ',
+ shondeho:'সন্দেহ',
+ sohoj:'সহজ',
+ shohoj:'সহজ',
+ kothin:'কঠিন',
+ jotil:'জটিল',
+ sothik:'সঠিক',
+ shothik:'সঠিক',
+ thik:'ঠিক',
+ bhul:'ভুল',
+ vul:'ভুল',
+ gun:'গুণ',
+ mitthe:'মিথ্যা',
+ mittha:'মিথ্যা',
+ sombhob:'সম্ভব',
+ shombhob:'সম্ভব',
+ osombhob:'অসম্ভব',
+ osambhob:'অসম্ভব',
+ sopno:'স্বপ্ন',
+ shwapno:'স্বপ্ন',
+ uddessho:'উদ্দেশ্য',
+ cheshta:'চেষ্টা',
+ chesta:'চেষ্টা',
+ cesta:'চেষ্টা',
+ sahajjo:'সাহায্য',
+ sohojogita:'সহযোগিতা',
+ shohojogita:'সহযোগিতা',
+ onurodh:'অনুরোধ',
+ somman:'সম্মান',
+ shomman:'সম্মান',
+ shikkha:'শিক্ষা',
+ sikkha:'শিক্ষা',
+ shikkhito:'শিক্ষিত',
+ gyan:'জ্ঞান',
+ buddhi:'বুদ্ধি',
+ shokti:'শক্তি',
+ sokti:'শক্তি',
+ biggan:'বিজ্ঞান',
+ bigan:'বিজ্ঞান',
+ projukti:'প্রযুক্তি',
+ srishti:'সৃষ্টি',
+ prithibi:'পৃথিবী',
+ bisso:'বিশ্ব',
+ bishwo:'বিশ্ব',
+ desh:'দেশ',
+ gram:'গ্রাম',
+ shohor:'শহর',
+ sohor:'শহর',
+ rasta:'রাস্তা',
+ goli:'গলি',
+ bazar:'বাজার',
+ bajar:'বাজার',
+ dokan:'দোকান',
+ bari:'বাড়ি',
+ basa:'বাসা',
+ basha:'বাসা',
+ ghor:'ঘর',
+ shorir:'শরীর',
+ sorir:'শরীর',
+ mon:'মন',
+ hridoy:'হৃদয়',
+ shanti:'শান্তি',
+ santi:'শান্তি',
+ sukh:'সুখ',
+ sukhi:'সুখী',
+ dukkho:'দুঃখ',
+ dukho:'দুঃখ',
+ kosto:'কষ্ট',
+ koshto:'কষ্ট',
+ anondo:'আনন্দ',
+ bhoy:'ভয়',
+ voy:'ভয়',
+ rag:'রাগ',
+ raagi:'রাগী',
+ obhiman:'অভিমান',
+ oviman:'অভিমান',
+ chinta:'চিন্তা',
+ cinta:'চিন্তা',
+ sinta:'চিন্তা',
+ duschinta:'দুশ্চিন্তা',
+ bhorosha:'ভরসা',
+ vorosha:'ভরসা',
+ bhorosa:'ভরসা',
+ kotha:'কথা',
+ golpo:'গল্প',
+ kobita:'কবিতা',
+ gaan:'গান',
+ gan:'গান',
+ chobi:'ছবি',
+ sobi:'ছবি',
+ khobor:'খবর',
+ khobr:'খবর',
+ songbad:'সংবাদ',
+ shongbad:'সংবাদ',
+ tothyo:'তথ্য',
+ tottho:'তথ্য',
+ boyos:'বয়স',
+ boyosh:'বয়স',
+ nam:'নাম',
+ naam:'নাম',
+ taka:'টাকা',
+ tk:'টাকা',
+ dam:'দাম',
+ daam:'দাম',
+ kaj:'কাজ',
+ kaaj:'কাজ',
+ chokri:'চাকরি',
+ chakri:'চাকরি',
+ cakri:'চাকরি',
+ notun:'নতুন',
+ purano:'পুরানো',
+ puraton:'পুরাতন',
+ choto:'ছোট',
+ soto:'ছোট',
+ boro:'বড়',
+ lomba:'লম্বা',
+ khato:'খাটো',
+ mota:'মোটা',
+ patla:'পাতলা',
+ bujurg:'বয়স্ক',
+ jubok:'যুবক',
+ torun:'তরুণ',
+ gorom:'গরম',
+ thanda:'ঠান্ডা',
+ shokto:'শক্ত',
+ norom:'নরম',
+ mishti:'মিষ্টি',
+ tita:'তিতা',
+ jhal:'ঝাল',
+ tok:'টক',
+ nonta:'নোনতা',
+ swad:'স্বাদ',
+ mojar:'মজার',
+ moja:'মজা',
+ poriskar:'পরিষ্কার',
+ porishkar:'পরিষ্কার',
+ nongra:'নোংরা',
+ khali:'খালি',
+ bhora:'ভরা',
+ bhara:'ভাড়া',
+ dami:'দামি',
+ sosta:'সস্তা',
+ shosta:'সস্তা',
+ dhoni:'ধনী',
+ gorib:'গরিব',
+ brishti:'বৃষ্টি',
+ bristi:'বৃষ্টি',
+ rod:'রোদ',
+ batash:'বাতাস',
+ akash:'আকাশ',
+ akas:'আকাশ',
+ chand:'চাঁদ',
+ nodi:'নদী',
+ sagor:'সাগর',
+ pahar:'পাহাড়',
+ phul:'ফুল',
+ ful:'ফুল',
+ gach:'গাছ',
+ pakhi:'পাখি',
+ mach:'মাছ',
+ pani:'পানি',
+ jol:'জল',
+ bhat:'ভাত',
+ vat:'ভাত',
+ cha:'চা',
+ coffee:'কফি',
+ dudh:'দুধ',
+ ruti:'রুটি',
+ dim:'ডিম',
+ mangsho:'মাংস',
+ mangso:'মাংস',
+ sobji:'সবজি',
+ fol:'ফল',
+ mithai:'মিঠাই',
+ nashta:'নাশতা',
+ nasta:'নাশতা',
+ rajniti:'রাজনীতি',
+ orthoniti:'অর্থনীতি',
+ byabsha:'ব্যবসা',
+ babsha:'ব্যবসা',
+ beton:'বেতন',
+ khoroch:'খরচ',
+ khoroc:'খরচ',
+ labh:'লাভ',
+ lav:'লাভ',
+ khoti:'ক্ষতি',
+ ay:'আয়',
+ bay:'ব্যয়',
+ chahida:'চাহিদা',
+ sorkar:'সরকার',
+ shorkar:'সরকার',
+ ain:'আইন',
+ bichar:'বিচার',
+ nirbachon:'নির্বাচন',
+ oshudh:'ওষুধ',
+ osudh:'ওষুধ',
+ rog:'রোগ',
+ jor:'জ্বর',
+ sordi:'সর্দি',
+ kashi:'কাশি',
+ byatha:'ব্যথা',
+ betha:'ব্যথা',
+ chikitsha:'চিকিৎসা',
+ dhonnobad:'ধন্যবাদ',
+ shukriya:'ধন্যবাদ',
+ khoma:'ক্ষমা',
+ koma:'ক্ষমা',
+ doya:'দয়া',
+ shuvo:'শুভ',
+ suvo:'শুভ',
+ shuvokamona:'শুভকামনা',
+ swagatam:'স্বাগতম',
+ salam:'সালাম',
+ doa:'দোয়া',
+ prarthana:'প্রার্থনা',
+ shofol:'সফল',
+ sofol:'সফল',
+ shafollo:'সাফল্য',
+ safollo:'সাফল্য',
+ byartho:'ব্যর্থ',
+ bertho:'ব্যর্থ',
+ daitto:'দায়িত্ব',
+ dayitto:'দায়িত্ব',
+ odhikar:'অধিকার',
+ socheton:'সচেতন',
+ shocheton:'সচেতন',
+ prokriti:'প্রকৃতি',
+ poribesh:'পরিবেশ',
+ dushon:'দূষণ',
+ duson:'দূষণ',
+ swastho:'স্বাস্থ্য',
+ sastho:'স্বাস্থ্য',
+ shikkharthi:'শিক্ষার্থী',
+ sikkharti:'শিক্ষার্থী',
+ jibon:'জীবন',
+ jibone:'জীবনে',
+ jiboner:'জীবনের',
+ mrittu:'মৃত্যু',
+ jonmo:'জন্ম',
+ jonmodin:'জন্মদিন',
+ biye:'বিয়ে',
+ utsab:'উৎসব',
+ id:'ঈদ',
+ eid:'ঈদ',
+ puja:'পূজা',
+ chuti:'ছুটি',
+ shompadok:'সম্পাদক',
+ abishkar:'আবিষ্কার',
+ prochar:'প্রচার',
+ porikka:'পরীক্ষা',
+ porikkha:'পরীক্ষা',
+ prikka:'পরীক্ষা',
+ porikha:'পরীক্ষা',
+ poriksa:'পরীক্ষা',
+ exam:'পরীক্ষা',
+ exams:'পরীক্ষা',
+ test:'পরীক্ষা',
+ vorti:'ভর্তি',
+ bhorti:'ভর্তি',
+ admission:'ভর্তি',
+ vortir:'ভর্তির',
+ proshno:'প্রশ্ন',
+ prosno:'প্রশ্ন',
+ uttor:'উত্তর',
+ uttr:'উত্তর',
+ folafol:'ফলাফল',
+ boi:'বই',
+ khata:'খাতা',
+ kolom:'কলম',
+ pencil:'পেন্সিল',
+ result:'ফলাফল',
+ rejalt:'ফলাফল',
+ college:'কলেজ',
+ school:'স্কুল',
+ skul:'স্কুল',
+ university:'বিশ্ববিদ্যালয়',
+ varsity:'বিশ্ববিদ্যালয়',
+ class:'ক্লাস',
+ lesson:'পাঠ',
+ assignment:'অ্যাসাইনমেন্ট',
+ homework:'বাড়ির কাজ',
+ sir:'স্যার',
+ madam:'ম্যাডাম',
+ student:'ছাত্র',
+ teacher:'শিক্ষক',
+ sorry:'দুঃখিত',
+ thanks:'ধন্যবাদ',
+ thank:'ধন্যবাদ',
+ please:'দয়া করে',
+ ok:'ঠিক আছে',
+ okay:'ঠিক আছে',
+ yes:'হ্যাঁ',
+ ha:'হ্যাঁ',
+ haa:'হ্যাঁ',
+ hmm:'হুম',
+ busy:'ব্যস্ত',
+ free:'ফ্রি',
+ ready:'প্রস্তুত',
+ late:'দেরি',
+ problem:'সমস্যা',
+ help:'সাহায্য',
+ love:'ভালোবাসি',
+ miss:'মিস',
+ friend:'বন্ধু',
+ family:'পরিবার',
+ happy:'খুশি',
+ sad:'দুঃখিত',
+ tired:'ক্লান্ত',
+ sick:'অসুস্থ',
+ hungry:'ক্ষুধার্ত',
+ angry:'রাগান্বিত',
+ good:'ভালো',
+ bad:'খারাপ',
+ nice:'সুন্দর',
+ best:'সেরা',
+ home:'বাসা',
+ office:'অফিস',
+ ofis:'অফিস',
+ hospital:'হাসপাতাল',
+ market:'বাজার',
+ shop:'দোকান',
+ road:'রাস্তা',
+ bus:'বাস',
+ train:'ট্রেন',
+ car:'গাড়ি',
+ gari:'গাড়ি',
+ bike:'বাইক',
+ phone:'ফোন',
+ mobile:'মোবাইল',
+ call:'কল',
+ message:'মেসেজ',
+ msg:'মেসেজ',
+ email:'ইমেইল',
+ photo:'ছবি',
+ video:'ভিডিও',
+ song:'গান',
+ movie:'সিনেমা',
+ game:'গেম',
+ computer:'কম্পিউটার',
+ laptop:'ল্যাপটপ',
+ internet:'ইন্টারনেট',
+ website:'ওয়েবসাইট',
+ software:'সফটওয়্যার',
+ data:'ডেটা',
+ password:'পাসওয়ার্ড',
+ account:'অ্যাকাউন্ট',
+ file:'ফাইল',
+ link:'লিঙ্ক',
+ post:'পোস্ট',
+ share:'শেয়ার',
+ reply:'উত্তর',
+ chat:'চ্যাট',
+ online:'অনলাইন',
+ offline:'অফলাইন',
+ update:'আপডেট',
+ download:'ডাউনলোড',
+ upload:'আপলোড',
+ daw:'দাও',
+ deo:'দাও'
+};
+
+// Suffix-aware Banglish lookup so words like 'somajer', 'porikkar', 'barite', 'kajta', 'boigula' resolve cleanly
+const banglishSuffixes=[
+ ['gulor','গুলোর'],['gular','গুলোর'],['gula','গুলো'],['gulo','গুলো'],['der','দের'],
+ ['er','ের'],['te','তে'],['ta','টা'],['ti','টি'],['ra','রা'],['ke','কে'],['ei','ই'],['r','র']
+];
+
+function lookupBanglish(word){
+ const key=word.toLowerCase();
+ if(banglishDict[key])return banglishDict[key];
+ for(const [suf,bnSuf] of banglishSuffixes){
+  if(key.length>suf.length+2&&key.endsWith(suf)){
+   const root=key.slice(0,-suf.length);
+   if(banglishDict[root]){
+    const bnRoot=banglishDict[root];
+    const endsWithVowel=/[ািীুূেৈোৌ]$/.test(bnRoot);
+    if(suf==='r'){
+     if(endsWithVowel)return bnRoot+'র';
+     continue;
+    }
+    if(suf==='er'){
+     return endsWithVowel?(bnRoot+'র'):(bnRoot+'ের');
+    }
+    return bnRoot+bnSuf;
+   }
+  }
+ }
+ return null;
+}
+
+// Post-transliteration Bangla spelling fixer
+function fixBanglaTypos(text){
+ return text
+  .replace(/সিলো|চিলো|ছিলো/g,'ছিল')
+  .replace(/সিলাম|চিলাম/g,'ছিলাম')
+  .replace(/পরিক্কা|পরীক্ষ্যা|পরীক্ষার্ক/g,'পরীক্ষা')
+  .replace(/কল্লানকর|কল্যানকর|কলানকর/g,'কল্যাণকর')
+  .replace(/সমাসের(?=\s|$|[।?!,])/g,'সমাজের')
+  .replace(/এক্সাম/g,'পরীক্ষা')
+  .replace(/এডমিশন/g,'ভর্তি')
+  .replace(/ভোরটি|ভোরতি/g,'ভর্তি')
+  .replace(/হইছে|হইসে/g,'হয়েছে')
+  .replace(/হইসিলো|হইছিলো/g,'হয়েছিল')
+  .replace(/করসি/g,'করছি')
+  .replace(/করসিলো|করছিলো/g,'করছিল')
+  .replace(/করসে/g,'করেছে')
+  .replace(/বলসি/g,'বলছি')
+  .replace(/বলসিলো|বলছিলো/g,'বলছিল')
+  .replace(/বলসে/g,'বলেছে')
+  .replace(/খাইসি/g,'খেয়েছি')
+  .replace(/গেসি/g,'গেছি')
+  .replace(/গেসে/g,'গেছে')
+  .replace(/দিসি/g,'দিয়েছি')
+  .replace(/নিসি/g,'নিয়েছি')
+  .replace(/আইসি|আসসি/g,'এসেছি')
+  .replace(/দন্যবাদ|ধনবাদ/g,'ধন্যবাদ')
+  .replace(/সমস্সা|সমশ্যা/g,'সমস্যা')
+  .replace(/বিসয়|বিসয়/g,'বিষয়')
+  .replace(/বিসাস|বিস্বাস/g,'বিশ্বাস')
+  .replace(/অবস্হা/g,'অবস্থা')
+  .replace(/ব্যাবহার/g,'ব্যবহার')
+  .replace(/সান্তি/g,'শান্তি')
+  .replace(/সক্তি/g,'শক্তি')
+  .replace(/সেস(?=\s|$|[।?!,])/g,'শেষ')
+  .replace(/কস্ট/g,'কষ্ট')
+  .replace(/স্পস্ট/g,'স্পষ্ট')
+  .replace(/খমা/g,'ক্ষমা')
+  .replace(/সত্যী/g,'সত্যি')
+  .replace(/প্রস্তুতী/g,'প্রস্তুতি')
+  .replace(/ভাল(?=\s|$|[।?!,])/g,'ভালো')
+  .replace(/আজক(?=\s|$|[।?!,])/g,'আজকে')
+  .replace(/আমর(?=\s|$|[।?!,])/g,'আমার')
+  .replace(/তমর(?=\s|$|[।?!,])/g,'তোমার');
+}
+
+function normalizeBanglishVariant(w){
+ return w.toLowerCase()
+  .replace(/^v/,'bh')
+  .replace(/^c(?=[ieou])/,'ch')
+  .replace(/kk(?!h)/g,'kkh')
+  .replace(/oo/g,'u')
+  .replace(/ee/g,'i')
+  .replace(/z/g,'j')
+  .replace(/w$/,'o');
+}
+
+async function fetchInputToolSingle(word){
+ const url='https://inputtools.google.com/request?text='+encodeURIComponent(word)+'&itc=bn-t-i0-und&num=3&cp=0&cs=1&ie=utf-8&oe=utf-8';
+ const r=await fetch(url);
+ if(!r.ok)return null;
+ const data=await r.json();
+ if(data[0]==='SUCCESS'&&Array.isArray(data[1])&&data[1][0]){
+  return (data[1][0][1]&&data[1][0][1][0])?data[1][0][1][0]:null;
+ }
+ return null;
+}
+
+async function transliterate(text){
+ const lines=text.split('\n');
+ const outLines=[];
+ for(const line of lines){
+  const trimmed=line.trim();
+  if(!trimmed){outLines.push('');continue;}
+  const tokens=trimmed.match(/[A-Za-z0-9'’]+|[^A-Za-z0-9'’\s]+|\s+/g)||[trimmed];
+  const unknownIndices=[];
+  const unknownWords=[];
+  const resolved=tokens.map((tok,idx)=>{
+   if(/^[A-Za-z]+$/.test(tok)){
+    const hit=lookupBanglish(tok);
+    if(hit)return hit;
+    unknownIndices.push(idx);
+    unknownWords.push(tok);
+   }
+   return tok;
+  });
+  if(unknownWords.length){
+   await Promise.all(unknownIndices.map(async(tokIdx,i)=>{
+    const w=unknownWords[i];
+    try{
+     let top=await fetchInputToolSingle(w);
+     if(!top||/^[A-Za-z]+$/.test(top)){
+      const norm=normalizeBanglishVariant(w);
+      if(norm!==w.toLowerCase()){
+       const retryTop=await fetchInputToolSingle(norm);
+       if(retryTop&&!/^[A-Za-z]+$/.test(retryTop))top=retryTop;
+      }
+     }
+     if(top)resolved[tokIdx]=top;
+    }catch(e){}
+   }));
+  }
+  const merged=resolved.join('').replace(/[ \t]+/g,' ').trim();
+  outLines.push(fixBanglaTypos(merged));
+ }
+ return outLines.join('\n');
+}
+
+async function translateGoogle(text,from,to){
+ const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&dt=t&q='+encodeURIComponent(text);
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('Google Translate unavailable.');
+ const data=await r.json();
+ if(!Array.isArray(data)||!Array.isArray(data[0]))throw new Error('Invalid response from Google Translate.');
+ return data[0].map(seg=>seg&&seg[0]?seg[0]:'').join('').trim();
+}
+
+async function translateMyMemory(text,from,to){
+ const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(from+'|'+to);
+ const r=await fetch(url);
+ if(!r.ok)throw new Error('Translation service unavailable.');
+ const data=await r.json();
+ if(data.responseStatus!==200)throw new Error(data.responseDetails||'অনুবাদ করা যায়নি।');
+ return data.responseData.translatedText;
+}
+
+async function translateText(text,from,to){
+ if(from===to)return text;
+ try{
+  const gResult=await translateGoogle(text,from,to);
+  if(gResult)return gResult;
+ }catch(e){}
+ return await translateMyMemory(text,from,to);
+}
+
+$('translateBtn').onclick=async()=>{
+ const rawText=$('sourceText').value.trim();
+ $('errorBox').style.display='none';
+ hideNote();
+ hideSuggestions();
+ if(!rawText){showError('প্রথমে অনুবাদের জন্য কিছু লিখুন।');return;}
+ if(rawText.length>1500){showError('একবারে সর্বোচ্চ ১৫০০ অক্ষর অনুবাদ করুন।');return;}
+ const btn=$('translateBtn');
+ btn.disabled=true;
+ btn.textContent='Translating…';
+ $('resultText').value='';
+ updateBetterBtn();
+ $('resultCount').classList.remove('copied');
+ try{
+  let result;
+  if(fromLang==='bl'&&toLang==='bn'){
+   const banglaRaw=await transliterate(rawText);
+   result=polishBangla(banglaRaw,isBanglishQuestion(rawText));
+  }else if(fromLang==='bl'){
+   const banglaRaw=await transliterate(rawText);
+   const banglaPolished=polishBangla(banglaRaw,isBanglishQuestion(rawText));
+   const translated=await translateText(banglaPolished,'bn',toLang);
+   result=polishOutput(translated,toLang,banglaPolished,'bn');
+   $('banglaNote').textContent='বাংলা: '+banglaPolished;
+   $('banglaNote').style.display='block';
+  }else{
+   const preparedInput=
+    fromLang==='bn'?polishBangla(fixBanglaTypos(rawText),false):
+    fromLang==='en'?polishEnglish(rawText,false):
+    rawText;
+   const translated=await translateText(preparedInput,fromLang,toLang);
+   result=polishOutput(translated,toLang,rawText,fromLang);
+  }
+  $('resultText').value=result;
+  $('resultCount').textContent=result.length+' characters';
+  updateBetterBtn();
+  await copyToClipboard(result,true);
+ }catch(err){showError(err.message||'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।');}
+ finally{btn.disabled=false;btn.innerHTML='Translate '+arrowSvg;}
+};
+$('sourceText').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+  e.preventDefault();
+  $('translateBtn').click();
+ }
+});
+
+syncUI();
+</script>
+</body>
+</html>
