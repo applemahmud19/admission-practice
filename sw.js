@@ -1,7 +1,8 @@
-const C='adm-v2';
+const C='adm-v3';
+const DATA=['bangla','english','gk','ict','math','iq'];
 const FILES=['./','./config.js','./sync.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./favicon.ico',
-  './data/bangla.json','./data/english.json','./data/gk.json','./data/ict.json','./data/math.json','./data/iq.json'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+  './data/bangla.json','./data/english.json','./data/gk.json','./data/ict.json','./data/math.json','./data/iq.json','./data/question-bank.json'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n!=='adm-other').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // আগে cache থেকে দেখাও (offline), পেছনে নতুন ভার্সন আছে কিনা দেখো
 self.addEventListener('fetch',e=>{
@@ -16,7 +17,19 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(u.pathname.includes('admin'))return;
-  const key=e.request.mode==='navigate'?'./':e.request;
+  // অফলাইনে প্রশ্ন দেখাতে: cache-এর সব data একটা script হিসেবে দাও
+  if(u.pathname.endsWith('/data-bundle.js')){
+    const all=DATA.map(n=>swr(new Request('./data/'+n+'.json')));
+    e.respondWith(Promise.all(all.map(a=>a.res.then(r=>r.ok?r.text():'null').catch(()=>'null'))).then(t=>
+      new Response('window.__DATA={'+DATA.map((n,i)=>n+':'+t[i]).join(',')+'};',{headers:{'Content-Type':'application/javascript; charset=utf-8'}})));
+    e.waitUntil(Promise.all(all.map(a=>a.done)));
+    return;
+  }
+  const a=swr(e.request.mode==='navigate'?'./':e.request);
+  e.respondWith(a.res);
+  e.waitUntil(a.done);
+});
+function swr(key){
   const cached=caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
   const fresh=(async()=>{
     const old=await cached;
@@ -29,6 +42,5 @@ self.addEventListener('fetch',e=>{
     }
     return r;
   })();
-  e.respondWith(cached.then(r=>r||fresh));
-  e.waitUntil(fresh.catch(()=>{}));
-});
+  return {res:cached.then(r=>r||fresh),done:fresh.catch(()=>{})};
+}
