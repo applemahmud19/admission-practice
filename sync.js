@@ -8,7 +8,28 @@ const keys=()=>Object.keys(LS).filter(k=>!skip(k));
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h+':'+s.length};
 
 const card=document.createElement('div');card.className='stc';
-card.style.cssText='margin:0 auto 16px;max-width:520px;width:100%;text-align:center';
+card.id='acCard';
+const st=document.createElement('style');
+st.textContent=`
+#stp #acCard{grid-column:1/-1;text-align:left}
+#acCard h2{margin:0 0 14px;font-weight:700;font-size:1.05rem;line-height:1.4}
+#acCard .ac-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+#acCard .ac-av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:700;text-transform:uppercase}
+#acCard .ac-id{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.4;overflow-wrap:anywhere}
+#acCard .ac-id span,#acCard #acMsg{color:var(--mut);font-size:.85rem}
+#acCard #acMsg{margin:0}
+#acCard #acMsg:empty{display:none}
+#acCard .ac-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#acCard input{flex:1 1 220px;min-width:0;box-sizing:border-box;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+#stp #acCard .ac-row .ex-b{width:auto;flex:1 1 140px}
+#stp #acCard .ac-row input+.ex-b{flex:0 1 160px}
+#stp #acCard .ac-actions .ex-b{flex:0 1 180px}
+#stp #acCard .ex-b.del{color:#ef6b73}
+#acCard .ac-form{max-width:480px}
+#acCard .ac-form input{display:block;width:100%;margin-top:10px}
+@media(max-width:520px){#stp #acCard .ac-row .ex-b,#stp #acCard .ac-row input+.ex-b,#stp #acCard .ac-actions .ex-b{flex:1 1 100%}}
+`;
+document.head.appendChild(st);
 const page=document.getElementById('stp');if(page)page.appendChild(card);
 const css='width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #8886;background:transparent;color:inherit;font:inherit';
 let note='';
@@ -21,11 +42,15 @@ function render(){
   const s=get('sync_auth');
   if(!URL_||!KEY){card.innerHTML='<h2>অ্যাকাউন্ট</h2><p>config.js এ Supabase URL ও key বসানো হয়নি।</p>';return}
   card.innerHTML='<h2>অ্যাকাউন্ট</h2>'+(s
-    ?'<p id="acWho"></p><input id="acName" placeholder="আপনার নাম" style="'+css+'"><button class="ex-b" id="acSave">নাম সেভ</button> <button class="ex-b" id="acSync">এখনই সিঙ্ক</button> <button class="ex-b" id="acOut">লগআউট</button>'
-    :'<input id="acName" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)" style="'+css+'"><input id="acMail" type="text" autocapitalize="none" placeholder="Username" autocomplete="username" style="'+css+'"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password" style="'+css+'"><button class="ex-b" id="acIn">লগইন</button> <button class="ex-b" id="acUp">নতুন অ্যাকাউন্ট</button>')
-    +'<p id="acMsg" role="status"></p>';
+    ?'<div class="ac-head"><div class="ac-av" id="acAv" aria-hidden="true"></div><div class="ac-id"><b id="acWho"></b><span id="acUser"></span></div><p id="acMsg" role="status"></p></div>'
+     +'<div class="ac-row"><input id="acName" placeholder="আপনার নাম" aria-label="আপনার নাম"><button class="ex-b" id="acSave">নাম সেভ</button></div>'
+     +'<div class="ac-row ac-actions"><button class="ex-b" id="acSync">এখনই সিঙ্ক</button><button class="ex-b del" id="acOut">লগআউট</button></div>'
+    :'<div class="ac-form"><input id="acName" placeholder="আপনার নাম (নতুন অ্যাকাউন্টের জন্য)"><input id="acMail" type="text" autocapitalize="none" placeholder="Username" autocomplete="username"><input id="acPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password"><div class="ac-row"><button class="ex-b pri" id="acIn">লগইন</button><button class="ex-b" id="acUp">নতুন অ্যাকাউন্ট</button></div><p id="acMsg" role="status"></p></div>');
   card.querySelector('#acMsg').textContent=note;
-  if(s){card.querySelector('#acWho').textContent=(s.name?s.name+' · ':'')+s.email.replace('@users.admitgo.app','');
+  if(s){const user=s.email.replace('@users.admitgo.app','');
+    card.querySelector('#acWho').textContent=s.name||user;
+    card.querySelector('#acUser').textContent=user;
+    card.querySelector('#acAv').textContent=Array.from(s.name||user)[0]||'';
     card.querySelector('#acName').value=s.name||'';
     card.querySelector('#acSave').onclick=async()=>{const name=card.querySelector('#acName').value.trim();
       if(!await sync())return;
