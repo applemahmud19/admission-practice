@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সন্ধি, কারক ও ডিগ্রি</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{--bg:#f3f6f8;--card:#fff;--ink:#17232b;--mute:#5f6f7a;--line:#dfe6ea;--acc:#0c736a;--on:#fff;--soft:#e6f3f1;--warm:#fff4d1;--amber:#d99a0b;--bad:#b83b3b;--badbg:#fdeaea;--ok:#23824a;--okbg:#e0f4e7;
+ background:var(--bg);color:var(--ink);font-family:"SutonnyOMJ","Noto Serif Bengali",serif;font-size:18px;line-height:1.7;padding:12px}
+body.dark{--bg:#0e151b;--card:#17212a;--ink:#e6edf1;--mute:#9aabb6;--line:#2b3a46;--acc:#5ccfbd;--on:#06211d;--soft:#143532;--warm:#3b3117;--amber:#e3b341;--bad:#ff928d;--badbg:#48201f;--ok:#5bd08a;--okbg:#17402a}
+[hidden]{display:none!important}
+main{max-width:680px;margin:auto}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.bar{display:flex;justify-content:flex-end;gap:8px}
+.bar button{display:flex;align-items:center;justify-content:center;height:40px;padding:0 14px;font-size:15px;line-height:1;white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:10px}
+header{padding:18px 2px 10px}
+header h1{font-size:32px;line-height:1.4;color:var(--acc)}
+header p{color:var(--mute);font-size:15px}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.top button{flex:1;min-height:42px;padding:6px 4px;font-size:16px;line-height:1.3;background:none;border:0;border-radius:10px;color:var(--mute)}
+.top button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;margin-top:12px}
+h2{display:flex;align-items:center;flex-wrap:wrap;font-size:22px;line-height:1.5;color:var(--acc);margin-bottom:12px}
+h3{font-size:18px;line-height:1.6;text-align:center;background:var(--soft);border-radius:10px;padding:6px}
+.ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-right:8px;flex:none}
+.rule,.expl{background:var(--warm);border-left:4px solid var(--amber);border-radius:8px;padding:8px 12px}
+.rule+.rule{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{background:var(--soft);border-radius:8px;padding:2px 14px;font-weight:600}
+table{width:100%;border-collapse:separate;border-spacing:0;border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center;margin:10px 0}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 6px}
+thead th{background:var(--acc);color:var(--on)}
+tbody th,.swar tr>th:first-child{background:var(--soft)}
+.swar thead th:first-child{background:var(--acc);color:var(--on)}
+.swar{font-size:18px;line-height:1.6}
+.swar small{display:block;font-size:16px;color:var(--mute)}
+.swar td p+p{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.swar td b,.row b,.except h2{color:var(--bad)}
+.borgo{table-layout:fixed}
+.borgo th{background:var(--acc);color:var(--on);font-size:15px;line-height:1.4;padding:6px 2px;width:23%}
+.borgo th small{display:block;font-size:11px;font-weight:400}
+.borgo td{padding:6px 4px}
+.borgo .c1{background:var(--soft);font-weight:800}
+.borgo .c3{background:var(--warm);font-weight:800}
+.row{display:grid;grid-template-columns:1fr auto 1.3fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row i{font-style:normal;color:var(--mute)}
+.hint{text-align:center;font-size:15px;color:var(--mute);margin-bottom:10px}
+.root{width:max-content;margin:0 auto;background:var(--acc);color:var(--on);font-weight:800;border-radius:10px;padding:4px 36px}
+.tree{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;position:relative;padding-top:34px;max-width:640px;margin:auto}
+.tree::before{content:"";position:absolute;top:16px;left:calc(25% - 3px);right:calc(25% - 3px);height:18px;border:2px solid var(--acc);border-bottom:0}
+.tree::after{content:"";position:absolute;top:0;left:calc(50% - 1px);height:17px;border-left:2px solid var(--acc)}
+ul{list-style:none}
+li{margin-top:8px;text-align:center}
+li button,.extra{width:100%;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.extra{display:block;width:auto;margin:12px auto 0;padding:4px 18px;border-style:dashed;border-color:var(--acc)}
+li button[aria-pressed=true],.extra[aria-pressed=true]{background:var(--warm);border:1px solid var(--amber);font-weight:600}
+.panel{scroll-margin-top:64px}
+.panel .rule{margin-top:12px}
+body.nomcq .mcq,body.nomcq .bimcq,body.nomcq .extra,body.nomcq #p-np{display:none!important}
+.mcq{margin-top:14px}
+.mcq summary{background:var(--soft);color:var(--acc);border-radius:10px;padding:10px 14px;font-weight:600}
+.q{border-bottom:1px solid var(--line);padding:16px 0}
+.q small{font-size:14px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opt{text-align:left;font-size:17px;line-height:1.5;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.ans{font-size:16px;border:0;background:none;color:var(--acc);text-decoration:underline;padding:4px 0}
+.q.show .opt[data-ok]{background:var(--okbg);border-color:var(--ok);font-weight:600}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.expl{display:none;font-size:16px;margin:6px 0}
+.q.show .expl{display:block}
+#v-karok section p{font-size:18px}
+#v-karok .swar th,#v-karok .swar td{text-align:left;padding:8px 10px}
+#v-karok .swar thead th{text-align:center}
+#v-degree h3{margin:16px 0 10px}
+#v-degree .swar{table-layout:fixed;overflow-wrap:anywhere;font-size:16px}
+#v-degree .swar th{font-size:14px;padding:8px 2px}
+#v-degree .swar td{padding:8px 3px;background:none}
+.ex{margin-top:8px;padding:0 4px}
+.ans-line{background:var(--soft);border-radius:8px;padding:6px 12px}
+.ans-line b{color:var(--acc)}
+.note{font-size:15px;color:var(--mute);margin-top:4px}
+.summary{border:2px solid var(--amber)}
+.summary .f{padding:10px 4px;border-bottom:1px solid var(--line)}
+.summary .f:last-child{border-bottom:0}
+.summary .f b{display:block;font-size:15px;color:var(--acc)}
+.summary mark{background:var(--warm);color:inherit;border-radius:4px;padding:0 3px;font-weight:600}
+footer{text-align:center;color:var(--mute);font-size:14px;margin:16px 0}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.bar button{flex:1}}
+@media screen and (min-width:800px){
+ body{padding:28px}main{max-width:960px}
+ #p-bi:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start}
+ #p-bi .except{grid-column:2;grid-row:1/span 2;align-self:stretch}
+ #p-bi .bimcq,#p-bi footer{grid-column:1/-1}
+}
+@media print{
+ .bar,.top,.hint,.ans,.extra{display:none!important}
+ #v-karok[hidden],#v-degree[hidden],.panel[hidden]{display:block!important}
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ section{break-inside:avoid}
+}
+</style>
+<style>
+header{text-align:center}
+.bar{align-items:center}
+.top{top:0;box-shadow:0 4px 12px rgba(0,0,0,.10)}
+.top button{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+h2{column-gap:0;align-items:center}
+th,td{vertical-align:middle}
+thead th:first-child{white-space:nowrap}
+.row{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+.row i{text-align:center}
+.opts>*{text-align:left}
+@media (max-width:600px){
+body{padding:8px}
+header{padding:12px 2px 8px}
+header h1{font-size:28px}
+section{padding:14px 12px}
+.top button{font-size:15px;padding:6px 2px}
+.q small{display:block}
+}
+@media (min-width:900px){
+body{padding:20px}
+main{max-width:940px}
+section{padding:22px 26px}
+section:has(>.row){display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
+section:has(>.row)>:not(.row){grid-column:1/-1}
+section:has(>.row)>.row:last-child{border-bottom:1px dashed var(--line)}
+}
+</style>
+<style>
+@media (max-width:600px){
+body{font-size:17px!important;line-height:1.65}
+header h1{font-size:26px!important}
+header p,.hint,.q small,.swar small{font-size:14px!important}
+h2{font-size:20px!important}
+h3{font-size:17px!important}
+.top button,.bar button{font-size:15px!important}
+th,td,.swar{font-size:16px!important}
+.borgo th{font-size:14px!important}
+.borgo th small{font-size:11.5px!important}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <button id="allmcq" type="button" aria-pressed="false">সব MCQ লুকাও</button>
+    <button id="theme" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 1 1 10 3a7 7 0 0 0 11 11z"/></svg><span>ডার্ক মোড</span></button>
+  </div>
+  
+  <header>
+    <h1>সন্ধি, কারক ও ডিগ্রি</h1>
+    <p>সম্পূর্ণ নোট</p>
+  </header>
+
+  <nav class="top" aria-label="বিষয়">
+    <button type="button" data-v="sondhi" aria-pressed="true">সন্ধি</button>
+    <button type="button" data-v="karok" aria-pressed="false">কারক ও বিভক্তি</button>
+    <button type="button" data-v="degree" aria-pressed="false">ডিগ্রি</button>
+  </nav>
+
+  <div id="v-sondhi">
+
+  <section>
+    <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="16" width="6" height="5"/><rect x="15" y="16" width="6" height="5"/><path d="M12 8v4M6 16v-4h12v4"/></svg>সন্ধির প্রকারভেদ</h2>
+    <p class="hint">নিয়ম দেখতে নিচের যেকোনো একটিতে চাপ দাও</p>
+    <div class="root">সন্ধি</div>
+    <div class="tree">
+      <div><h3>বাংলা সন্ধি</h3><ul><li><button type="button" data-p="bs" aria-pressed="false">স্বরসন্ধি</button></li><li><button type="button" data-p="bb" aria-pressed="false">ব্যঞ্জনসন্ধি</button></li></ul></div>
+      <div><h3>সংস্কৃত সন্ধি</h3><ul><li><button type="button" data-p="ss" aria-pressed="false">স্বরসন্ধি</button></li><li><button type="button" data-p="sb" aria-pressed="false">ব্যঞ্জনসন্ধি</button></li><li><button type="button" data-p="bi" aria-pressed="true">বিসর্গসন্ধি</button></li></ul></div>
+    </div>
+    <button type="button" class="extra" data-p="np" aria-pressed="false">নিপাতনে সিদ্ধ ও অন্যান্য</button>
+  </section>
+
+  <div class="panel" id="p-bs" hidden>
+    <section>
+      <h2>বাংলা স্বরসন্ধি</h2>
+      <p>এই অংশের নোট এখনো যোগ করা হয়নি।</p>
+    </section>
+  </div>
+
+  <div class="panel" id="p-bb" hidden>
+    <section>
+      <h2>বাংলা ব্যঞ্জনসন্ধি</h2>
+      <p>এই অংশের নোট এখনো যোগ করা হয়নি।</p>
+<details class="mcq"><summary>MCQ (১টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘আন্না’ শব্দটির সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি A গ্রুপ-১, ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) আবৃ + না</button><button type="button" class="opt" data-ok>খ) আর্ + না</button><button type="button" class="opt">গ) আৎ + না</button><button type="button" class="opt">ঘ) আন্ + না</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+  </div>
+
+  <div class="panel" id="p-ss" hidden>
+    <section>
+      <h2>নিয়ম ০১</h2>
+      <table class="swar">
+<thead><tr><th>চেনার উপায়</th><th>যা হবে</th></tr></thead>
+<tr><th>য / য-ফলা</th><td>ি / ী কার</td></tr>
+<tr><th>ব-ফলা</th><td>ু কার</td></tr>
+<tr><th>র-ফলা</th><td>ৃ কার</td></tr>
+<tr><th>রেফ</th><td>ঋ</td></tr>
+      </table>
+<details class="mcq"><summary>MCQ (১৩টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘অভ্যুত্থান’ শব্দটি কোন উপায়ে গঠিত? <small>[ঢাবি C ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) সন্ধি</button><button type="button" class="opt">খ) সমাস</button><button type="button" class="opt">গ) প্রত্যয়</button><button type="button" class="opt">ঘ) অনুসর্গ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘অন্বয়’ এর সন্ধি বিচ্ছেদ কোনটি? <small>[জাবি B সেট H, ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) অন + অয়</button><button type="button" class="opt">খ) অনু + নয়</button><button type="button" class="opt">গ) অন + নয়</button><button type="button" class="opt" data-ok>ঘ) অনু + অয়</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘সপ্তর্ষি’-এর সঠিক সন্ধি কোনটি? <small>[রাবি ক গ্রুপ-১, ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) সপ্ত + রষি</button><button type="button" class="opt" data-ok>খ) সপ্ত + ঋষি</button><button type="button" class="opt">গ) সপ্তো + ঋষি</button><button type="button" class="opt">ঘ) সপ্তঃ + ঋষি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘তন্বী’ শব্দের সঠিক সন্ধিরূপ হবে— <small>[রাবি ক গ্রুপ-২, ২৩-২৪; রাবি ই ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) তন্ব + ঈ</button><button type="button" class="opt">খ) তনু + ই</button><button type="button" class="opt">গ) তন্ব + ই</button><button type="button" class="opt" data-ok>ঘ) তনু + ঈ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> কোনটি শুদ্ধ? <small>[রাবি ক গ্রুপ-৩, ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) অভু + দয় = অভ্যুদয়</button><button type="button" class="opt" data-ok>খ) অভি + উদয় = অভ্যুদয়</button><button type="button" class="opt">গ) অভুঃ + দয় = অভ্যুদয়</button><button type="button" class="opt">ঘ) অভ + দয় = অভ্যুদয়</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘অন্বেষণ’-এর সন্ধি বিচ্ছেদ হলো— <small>[ঢাবি অধি. খ ২৩-২৪; চবি খ ১৪-১৫; চবি ক ০৩-০৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অনু + এষণ</button><button type="button" class="opt">খ) অনু + বেশণ</button><button type="button" class="opt">গ) অনুঃ + এষণ</button><button type="button" class="opt">ঘ) অন্য + এষণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘অভ্যুদয়’ এর সন্ধিবিচ্ছেদ— <small>[রাবি ক গ্রুপ-২, ২১-২২]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অভি + উদয়</button><button type="button" class="opt">খ) অভি + দয়</button><button type="button" class="opt">গ) অভি + ঊদয়</button><button type="button" class="opt">ঘ) অভ্যু + উদয়</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> অ-কার কিংবা আ-কারের পর ঋ-কার থাকলে উভয় মিলে হয়— <small>[রাবি ক গ্রুপ-২, ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) এর</button><button type="button" class="opt">খ) আর</button><button type="button" class="opt">গ) র</button><button type="button" class="opt" data-ok>ঘ) অর</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘ব্যর্থ’ শব্দের সন্ধিবিচ্ছেদ হলো— <small>[ঢাবি খ ২০-২১; ঢাবি গ ১০-১১; ইবি খ ১৫-১৬; জাককানইবি ক ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) বি + অর্থ</button><button type="button" class="opt">খ) ব্য + অর্থ</button><button type="button" class="opt">গ) ব্য + র্থ</button><button type="button" class="opt">ঘ) বি + র্থ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘জাত্যভিমান’ শব্দটি সন্ধি বিচ্ছেদ করলে হবে— <small>[ঢাবি গ ২০-২১]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) জাতি + অভিমান</button><button type="button" class="opt">খ) জাত + অভিমান</button><button type="button" class="opt">গ) জাত্য + অভিমান</button><button type="button" class="opt">ঘ) জাত্যা + অভিমান</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> ‘তৃষ্ণার্ত’ সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-২, ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) তৃষ্ণা + আর্ত</button><button type="button" class="opt" data-ok>খ) তৃষ্ণা + ঋত</button><button type="button" class="opt">গ) তৃষ্ণ + ষ্ণর্ত</button><button type="button" class="opt">ঘ) তৃষ্ণা + রিত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> ‘উপর্যুক্ত’ এর সন্ধি বিচ্ছেদ কী? <small>[ঢাবি গ ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt">ক) উপর + যুক্ত</button><button type="button" class="opt" data-ok>খ) উপরি + উক্ত</button><button type="button" class="opt">গ) উপ + যুক্ত</button><button type="button" class="opt">ঘ) উপঃ + যুক্ত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৩.</strong> ‘পিত্রাদেশ’ শব্দের সন্ধিবিচ্ছেদ হচ্ছে— <small>[ঢাবি ঘ ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt">ক) পিতঃ + আদেশ</button><button type="button" class="opt">খ) পিতা + আদেশ</button><button type="button" class="opt">গ) পিত্র + আদেশ</button><button type="button" class="opt" data-ok>ঘ) পিতৃ + আদেশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>য-ফলা / য</h2>
+      <div class="row"><b>ইত্যাদি</b><i>=</i><span>ইতি + আদি</span></div>
+      <div class="row"><b>প্রত্যেক</b><i>=</i><span>প্রতি + এক</span></div>
+      <div class="row"><b>ব্যর্থ</b><i>=</i><span>বি + অর্থ</span></div>
+      <div class="row"><b>জাত্যভিমান</b><i>=</i><span>জাতি + অভিমান</span></div>
+      <div class="row"><b>পর্যন্ত</b><i>=</i><span>পরি + অন্ত</span></div>
+      <div class="row"><b>পর্যাপ্ত</b><i>=</i><span>পরি + আপ্ত</span></div>
+    </section>
+    <section>
+      <h2>ব-ফলা</h2>
+      <div class="row"><b>স্বল্প</b><i>=</i><span>সু + অল্প</span></div>
+      <div class="row"><b>স্বাগত</b><i>=</i><span>সু + আগত</span></div>
+      <div class="row"><b>অন্বেষণ</b><i>=</i><span>অনু + এষণ</span></div>
+    </section>
+    <section>
+      <h2>র-ফলা ও রেফ</h2>
+      <div class="row"><b>মাত্রাদেশ</b><i>=</i><span>মাতৃ + আদেশ</span></div>
+      <div class="row"><b>পিত্রালয়</b><i>=</i><span>পিতৃ + আলয়</span></div>
+      <div class="row"><b>তৃষ্ণার্ত</b><i>=</i><span>তৃষ্ণা + ঋত</span></div>
+    </section>
+    <section>
+      <h2>নিয়ম ০২</h2>
+      <table class="swar">
+<thead><tr><th>চেনার উপায়</th><th>যা হবে</th><th>উদাহরণ</th></tr></thead>
+<tr><th>আ-কার (া)</th><td>অ/আ + অ/আ</td><td><p><b>হিমাচল</b><br>হিম + অচল</p><p><b>কারাগার</b><br>কারা + আগার</p><p><b>বিদ্যালয়</b><br>বিদ্যা + আলয়</p><p><b>হিমাদ্রি</b><br>হিম + অদ্রি</p></td></tr>
+<tr><th>ী-কার</th><td>ি/ী + ই/ঈ</td><td><p><b>অতীত</b><br>অতি + ইত</p><p><b>পরীক্ষা</b><br>পরি + ঈক্ষা</p><p><b>রবীন্দ্র</b><br>রবি + ইন্দ্র</p></td></tr>
+<tr><th>ূ-কার</th><td>ু/ূ + উ/ঊ</td><td><p><b>মরূদ্যান</b><br>মরু + উদ্যান</p><p><b>লঘূর্মি</b><br>লঘু + ঊর্মি</p></td></tr>
+      </table>
+<details class="mcq"><summary>MCQ (৮টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘স্বাধীন’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[জবি D (শি ০১) ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) স + অধিন</button><button type="button" class="opt">খ) সা + ধিন</button><button type="button" class="opt">গ) স্ব + অধিন</button><button type="button" class="opt" data-ok>ঘ) স্ব + অধীন</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> সঠিক উত্তর কোনটি? <small>[রাবি ক গ্রুপ-৪, ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) আত্মা + আনন্দ = আত্মানন্দ</button><button type="button" class="opt" data-ok>খ) আত্ম + আনন্দ = আত্মানন্দ</button><button type="button" class="opt">গ) আত্ম + নন্দ = আত্মানন্দ</button><button type="button" class="opt">ঘ) আত্ম + নন্দ = আত্মানন্দ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘শ্রীশ’ শব্দের সন্ধি-বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-১, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) শ্রী + ঈশ</button><button type="button" class="opt">খ) শ্রী + ইশ</button><button type="button" class="opt">গ) শ্রী + শ</button><button type="button" class="opt">ঘ) শ্রি + ইশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> নিচের কোনটা সঠিক নয়? <small>[চবি ক (শি-১) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) ষট্ + যন্ত্র = ষড়যন্ত্র</button><button type="button" class="opt">খ) ক্ষি + অ = ক্ষয়</button><button type="button" class="opt" data-ok>গ) কারা + গার = কারাগার</button><button type="button" class="opt">ঘ) তৎ + রূপ = তদ্রূপ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘স্বাধীনতা’ এর সন্ধি বিচ্ছেদ— <small>[চবি খ (শি-২) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) সু + অধীনতা</button><button type="button" class="opt">খ) সা + অধীনতা</button><button type="button" class="opt">গ) শ + অধীনতা</button><button type="button" class="opt" data-ok>ঘ) স্ব + অধীনতা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘সতীশ’ এর সন্ধিবিচ্ছেদ— <small>[রাবি ক গ্রুপ-৪, ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) সতি + ঈশ</button><button type="button" class="opt">খ) সতী + ইশ</button><button type="button" class="opt">গ) সতি + ইশ</button><button type="button" class="opt" data-ok>ঘ) সতী + ঈশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘মাত্রাধিক্য’ শব্দের সঠিক সন্ধি বিচ্ছেদ কোনটি? <small>[চবি খ ২১-২২]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) মাত্রা + আধিক্য</button><button type="button" class="opt">খ) মাত্র + আধিক্য</button><button type="button" class="opt">গ) মাত্র + অধিক্য</button><button type="button" class="opt">ঘ) মাতৃ + আধিক্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘কথামৃত’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-২, ১৯-২০]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কথা + অমৃত</button><button type="button" class="opt">খ) কথ + অমৃত</button><button type="button" class="opt">গ) কথা + মৃত</button><button type="button" class="opt">ঘ) কথ + মৃত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ০৩</h2>
+      <table class="swar">
+<thead><tr><th>চেনার উপায়</th><th>যা হবে</th><th>উদাহরণ</th></tr></thead>
+<tr><th>এ-কার</th><td>অ/আ + ই/ঈ</td><td><p><b>নরেন্দ্র</b><br>নর + ইন্দ্র</p><p><b>মহেশ</b><br>মহা + ঈশ</p></td></tr>
+<tr><th>ঐ-কার</th><td>অ/আ + এ/ঐ</td><td><p><b>জনৈক</b><br>জন + এক</p><p><b>মতৈক্য</b><br>মত + ঐক্য</p></td></tr>
+<tr><th>ও-কার</th><td>অ/আ + উ/ঊ</td><td><p><b>সূর্যোদয়</b><br>সূর্য + উদয়</p><p><b>যথোচিত</b><br>যথা + উচিত</p></td></tr>
+<tr><th>ঔ-কার</th><td>অ/আ + ও/ঔ</td><td><p><b>মহৌষধি</b><br>মহা + ওষধি</p><p><b>মহৌষধ</b><br>মহা + ঔষধ</p></td></tr>
+      </table>
+<details class="mcq"><summary>MCQ (৩টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘অপেক্ষা’ শব্দের সন্ধি-বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-৩, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) অ + পেক্ষা</button><button type="button" class="opt">খ) অপ + ইক্ষা</button><button type="button" class="opt">গ) অপে + ঈক্ষা</button><button type="button" class="opt" data-ok>ঘ) অপ + ঈক্ষা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘চলোর্মি’ এর সন্ধিবিচ্ছেদ— <small>[রাবি ক গ্রুপ-১, ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) চল + উর্মি</button><button type="button" class="opt">খ) চলা + ঊর্মি</button><button type="button" class="opt">গ) চলা + উর্মি</button><button type="button" class="opt" data-ok>ঘ) চল + ঊর্মি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> অ-কারের বা আ-কারের পর ঈ-কার থাকলে উভয় মিলে কী হয়? <small>[রাবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) এ-কার</button><button type="button" class="opt">খ) ও-কার</button><button type="button" class="opt">গ) উ-কার</button><button type="button" class="opt">ঘ) ঐ-কার</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ০৪: য়, ব</h2>
+      <table class="swar">
+<thead><tr><th>চেনার উপায়</th><th>যা হবে</th><th>উদাহরণ</th></tr></thead>
+<tr><th>অয়</th><td>ে-কার</td><td><p><b>নয়ন</b><br>নে + অন</p><p><b>শয়ন</b><br>শে + অন</p></td></tr>
+<tr><th>আয়</th><td>ৈ-কার</td><td><p><b>গায়ক</b><br>গৈ + অক</p><p><b>নায়ক</b><br>নৈ + অক</p></td></tr>
+<tr><th>অব</th><td>ো-কার</td><td><p><b>পবন</b><br>পো + অন</p><p><b>লবণ</b><br>লো + অন</p><p><b>পবিত্র</b><br>পো + ইত্র</p></td></tr>
+<tr><th>আব</th><td>ৌ-কার</td><td><p><b>চাবুক</b><br>চৌ + উক</p><p><b>ভাবুক</b><br>ভৌ + উক</p><p><b>নাবিক</b><br>নৌ + ইক</p></td></tr>
+      </table>
+    </section>
+  </div>
+
+  <div class="panel" id="p-sb" hidden>
+    <section>
+      <h2>ব্যঞ্জনসন্ধি</h2>
+      <p class="rule">স্বরে-ব্যঞ্জনে, ব্যঞ্জনে-স্বরে কিংবা ব্যঞ্জনে-ব্যঞ্জনে যে সন্ধি হয় তাকে <strong>ব্যঞ্জনসন্ধি</strong> বলে।</p>
+      <p>এদিক থেকে ব্যঞ্জনসন্ধিকে তিন রকমে বিশ্লেষণ করা যায়:</p>
+      <p>ক) ব্যঞ্জনধ্বনি + স্বরধ্বনি<br>খ) স্বরধ্বনি + ব্যঞ্জনধ্বনি<br>গ) ব্যঞ্জনধ্বনি + ব্যঞ্জনধ্বনি</p>
+    </section>
+    <section>
+      <h2>উদাহরণ</h2>
+      <div class="row"><b>দিগন্ত</b><i>=</i><span>দিক্ + অন্ত</span></div>
+      <div class="row"><b>মৃন্ময়</b><i>=</i><span>মৃৎ + ময়</span></div>
+      <div class="row"><b>তৎকাল</b><i>=</i><span>তদ্ + কাল</span></div>
+      <div class="row"><b>সন্নিহিত</b><i>=</i><span>সম্ + নিহিত</span></div>
+    </section>
+    <section>
+      <h2>নিয়ম ১</h2>
+      <p class="rule">বর্গের <strong>৩য় বর্ণ</strong> থাকলে ঐ বর্গের <strong>১ম বর্ণ</strong> হবে।</p>
+      <p>গ → ক, জ → চ, ড/ড় → ট, দ → ত/ৎ, ব → প</p>
+      <table class="borgo">
+<thead><tr><th>বর্গ</th><th>১ম<small>অঘোষ<br>অল্পপ্রাণ</small></th><th>২য়<small>অঘোষ<br>মহাপ্রাণ</small></th><th>৩য়<small>ঘোষ<br>অল্পপ্রাণ</small></th><th>৪র্থ<small>ঘোষ<br>মহাপ্রাণ</small></th><th>৫ম<small>নাসিক্য</small></th></tr></thead>
+<tr><th>ক-বর্গ<small>কণ্ঠ্য</small></th><td class="c1">ক</td><td class="">খ</td><td class="c3">গ</td><td class="">ঘ</td><td class="">ঙ</td></tr>
+<tr><th>চ-বর্গ<small>তালব্য</small></th><td class="c1">চ</td><td class="">ছ</td><td class="c3">জ</td><td class="">ঝ</td><td class="">ঞ</td></tr>
+<tr><th>ট-বর্গ<small>মূর্ধন্য</small></th><td class="c1">ট</td><td class="">ঠ</td><td class="c3">ড/ড়</td><td class="">ঢ</td><td class="">ণ</td></tr>
+<tr><th>ত-বর্গ<small>দন্ত্য</small></th><td class="c1">ত/ৎ</td><td class="">থ</td><td class="c3">দ</td><td class="">ধ</td><td class="">ন</td></tr>
+<tr><th>প-বর্গ<small>ওষ্ঠ্য</small></th><td class="c1">প</td><td class="">ফ</td><td class="c3">ব</td><td class="">ভ</td><td class="">ম</td></tr>
+      </table>
+      <div class="row"><b>বাগদান</b><i>=</i><span>বাক্ + দান</span></div>
+      <div class="row"><b>দিগন্ত</b><i>=</i><span>দিক্ + অন্ত</span></div>
+      <div class="row"><b>বাগ্মিক</b><i>=</i><span>বাক্ + মিক</span></div>
+      <div class="row"><b>বাগ্‌যন্ত্র</b><i>=</i><span>বাক্ + যন্ত্র</span></div>
+      <div class="row"><b>ণিজন্ত</b><i>=</i><span>ণিচ্ + অন্ত</span></div>
+      <div class="row"><b>ষড়ঋতু</b><i>=</i><span>ষট্ + ঋতু</span></div>
+      <div class="row"><b>ষড়ানন</b><i>=</i><span>ষট্ + আনন</span></div>
+      <div class="row"><b>সুবন্ত</b><i>=</i><span>সুপ্ + অন্ত</span></div>
+      <div class="row"><b>উদ্বেগ</b><i>=</i><span>উৎ + বেগ</span></div>
+      <div class="row"><b>উদ্বেল</b><i>=</i><span>উৎ + বেল</span></div>
+      <div class="row"><b>বুদ্বুদ</b><i>=</i><span>বুৎ + বুদ</span></div>
+<details class="mcq"><summary>MCQ (৪টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘ষড়যন্ত্র’ শব্দের সন্ধি বিচ্ছেদ কী? <small>[হাবিপ্রবি D ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) ষ্ট + যন্ত্র</button><button type="button" class="opt" data-ok>খ) ষট্ + যন্ত্র</button><button type="button" class="opt">গ) ষড় + যন্ত্র</button><button type="button" class="opt">ঘ) ষ্ড় + যন্ত্র</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘অবগ্নি’ শব্দের সঠিক সন্ধি বিচ্ছেদ হলো— <small>[জাবি খ (শি-৩) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অপ্ + অগ্নি</button><button type="button" class="opt">খ) অব + অগ্নি</button><button type="button" class="opt">গ) অব্ + অগ্নি</button><button type="button" class="opt">ঘ) অবো + অগ্নি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘বাগাড়ম্বর’ শব্দের সন্ধিবিচ্ছেদ— <small>[চবি খ ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) বাগ্ + অম্বর</button><button type="button" class="opt">খ) বাগ + আড়ম্বর</button><button type="button" class="opt" data-ok>গ) বাক্ + আড়ম্বর</button><button type="button" class="opt">ঘ) বাক্ + অম্বর</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> কোনটি সংস্কৃত ব্যঞ্জনসন্ধির উদাহরণ? <small>[ইবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) শুভ + ইচ্ছা</button><button type="button" class="opt" data-ok>খ) দিক্ + অন্ত</button><button type="button" class="opt">গ) বদ্ + জাত</button><button type="button" class="opt">ঘ) শাক্ + ভাত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ২</h2>
+      <p class="rule"><strong>নাসিক্য বর্ণ</strong> বা <strong>অনুস্বর (ং)</strong> থাকলে সেখানে <strong>ম্</strong> হবে।</p>
+      <p>ঙ, ঞ, ণ, ন, ম, ং → ম্</p>
+      <table class="borgo">
+<thead><tr><th>বর্গ</th><th>১ম<small>অঘোষ<br>অল্পপ্রাণ</small></th><th>২য়<small>অঘোষ<br>মহাপ্রাণ</small></th><th>৩য়<small>ঘোষ<br>অল্পপ্রাণ</small></th><th>৪র্থ<small>ঘোষ<br>মহাপ্রাণ</small></th><th>৫ম<small>নাসিক্য</small></th></tr></thead>
+<tr><th>ক-বর্গ<small>কণ্ঠ্য</small></th><td class="">ক</td><td class="">খ</td><td class="">গ</td><td class="">ঘ</td><td class="c3">ঙ</td></tr>
+<tr><th>চ-বর্গ<small>তালব্য</small></th><td class="">চ</td><td class="">ছ</td><td class="">জ</td><td class="">ঝ</td><td class="c3">ঞ</td></tr>
+<tr><th>ট-বর্গ<small>মূর্ধন্য</small></th><td class="">ট</td><td class="">ঠ</td><td class="">ড</td><td class="">ঢ</td><td class="c3">ণ</td></tr>
+<tr><th>ত-বর্গ<small>দন্ত্য</small></th><td class="">ত</td><td class="">থ</td><td class="">দ</td><td class="">ধ</td><td class="c3">ন</td></tr>
+<tr><th>প-বর্গ<small>ওষ্ঠ্য</small></th><td class="">প</td><td class="">ফ</td><td class="">ব</td><td class="">ভ</td><td class="c3">ম</td></tr>
+<tr><th></th><td></td><td></td><td></td><td></td><td class="c3">ং</td></tr>
+      </table>
+      <div class="row"><b>সংকল্প</b><i>=</i><span>সম্ + কল্প</span></div>
+      <div class="row"><b>সংলাপ</b><i>=</i><span>সম্ + লাপ</span></div>
+      <div class="row"><b>সম্মান</b><i>=</i><span>সম্ + মান</span></div>
+      <div class="row"><b>সন্তোষ</b><i>=</i><span>সম্ + তোষ</span></div>
+      <div class="row"><b>সন্ধি</b><i>=</i><span>সম্ + ধি</span></div>
+      <div class="row"><b>সঞ্চয়</b><i>=</i><span>সম্ + চয়</span></div>
+      <div class="row"><b>সংসার</b><i>=</i><span>সম্ + সার</span></div>
+      <div class="row"><b>অলঙ্কার</b><i>=</i><span>অলম্ + কার</span></div>
+      <div class="row"><b>অহঙ্কার</b><i>=</i><span>অহম্ + কার</span></div>
+<details class="mcq"><summary>MCQ (৩টি)</summary>
+<div class="q"><p><strong>১.</strong> নিচের কোনটি ব্যঞ্জনসন্ধির উদাহরণ? <small>[জবি B (শি ০১) ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) সংবাদ</button><button type="button" class="opt">খ) শুভেচ্ছা</button><button type="button" class="opt">গ) অতীত</button><button type="button" class="opt">ঘ) প্রত্যেক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> সঠিক সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-২, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) নৃশ + ত = নষ্ট</button><button type="button" class="opt" data-ok>খ) সম্ + ধি = সন্ধি</button><button type="button" class="opt">গ) হিন + সা = হিংসা</button><button type="button" class="opt">ঘ) সম + নিবেশ = সন্নিবেশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘শঙ্কা’ এর সন্ধি বিচ্ছেদ— <small>[রাবি খ গ্রুপ-২, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) শ + কা</button><button type="button" class="opt">খ) শ + অকা</button><button type="button" class="opt" data-ok>গ) শম্ + কা</button><button type="button" class="opt">ঘ) শম্ + উকা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section class="except">
+      <h2>ব্যতিক্রম</h2>
+      <div class="row"><b>সিংহ</b><i>=</i><span>সিন্ + হ</span></div>
+      <div class="row"><b>হিংসা</b><i>=</i><span>হিন্ + সা</span></div>
+    </section>
+    <section>
+      <h2>নিয়ম ২ ক</h2>
+      <p class="rule"><strong>নাসিক্য বর্ণ</strong> ডাবল বা দ্বিত্ব হলে ঐ বর্গের <strong>প্রথম বর্ণ</strong> হবে।</p>
+      <p>ন্ন, ন্ম, ঙ্ম: প্রথম নাসিক্যটি বদলায় (ন → ৎ, ঙ → ক্)</p>
+      <table class="borgo">
+<thead><tr><th>বর্গ</th><th>১ম<small>অঘোষ<br>অল্পপ্রাণ</small></th><th>২য়<small>অঘোষ<br>মহাপ্রাণ</small></th><th>৩য়<small>ঘোষ<br>অল্পপ্রাণ</small></th><th>৪র্থ<small>ঘোষ<br>মহাপ্রাণ</small></th><th>৫ম<small>নাসিক্য</small></th></tr></thead>
+<tr><th>ক-বর্গ<small>কণ্ঠ্য</small></th><td class="c1">ক</td><td class="">খ</td><td class="">গ</td><td class="">ঘ</td><td class="c3">ঙ</td></tr>
+<tr><th>চ-বর্গ<small>তালব্য</small></th><td class="c1">চ</td><td class="">ছ</td><td class="">জ</td><td class="">ঝ</td><td class="c3">ঞ</td></tr>
+<tr><th>ট-বর্গ<small>মূর্ধন্য</small></th><td class="c1">ট</td><td class="">ঠ</td><td class="">ড</td><td class="">ঢ</td><td class="c3">ণ</td></tr>
+<tr><th>ত-বর্গ<small>দন্ত্য</small></th><td class="c1">ত/ৎ</td><td class="">থ</td><td class="">দ</td><td class="">ধ</td><td class="c3">ন</td></tr>
+<tr><th>প-বর্গ<small>ওষ্ঠ্য</small></th><td class="c1">প</td><td class="">ফ</td><td class="">ব</td><td class="">ভ</td><td class="c3">ম</td></tr>
+      </table>
+      <div class="row"><b>উন্নতি</b><i>=</i><span>উৎ + নতি</span></div>
+      <div class="row"><b>চিন্ময়</b><i>=</i><span>চিৎ + ময়</span></div>
+      <div class="row"><b>বাঙ্ময়</b><i>=</i><span>বাক্ + ময়</span></div>
+      <div class="row"><b>মৃন্ময়</b><i>=</i><span>মৃৎ + ময়</span></div>
+<details class="mcq"><summary>MCQ (১টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘ক্ষুধ + নিবৃত্তি’ এর সন্ধিজাত শব্দ হলো— <small>[জাবি খ (শি-৪) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) ক্ষুধিবৃত্তি</button><button type="button" class="opt" data-ok>খ) ক্ষুন্নিবৃত্তি</button><button type="button" class="opt">গ) ক্ষুধবৃত্তি</button><button type="button" class="opt">ঘ) ক্ষুধনিবৃত্তি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ৩: যুক্তবর্ণ</h2>
+      <p class="rule">বিচ্ছেদের সময় <strong>ঞ = ন</strong>, <strong>ট = ত</strong>, <strong>ঠ = থ</strong> হবে।</p>
+      <p><strong>জ্ঞ</strong> = জ্ + ঞ<br><strong>ষ্ট</strong> = ষ্ + ট<br><strong>ষ্ঠ</strong> = ষ্ + ঠ</p>
+      <div class="row"><b>রাজ্ঞী</b><i>=</i><span>রাজ্ + নী</span></div>
+      <div class="row"><b>যজ্ঞ</b><i>=</i><span>যজ্ + ন</span></div>
+      <div class="row"><b>বৃষ্টি</b><i>=</i><span>বৃষ্ + তি</span></div>
+      <div class="row"><b>ষষ্ঠ</b><i>=</i><span>ষষ্ + থ</span></div>
+<details class="mcq"><summary>MCQ (৪টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘যজ্ঞ’ শব্দের সন্ধিবিচ্ছেদ— <small>[রাবি A গ্রুপ-১, ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) যজ + ঞ</button><button type="button" class="opt">খ) যজ + জ</button><button type="button" class="opt">গ) যজ্ + ণ</button><button type="button" class="opt" data-ok>ঘ) যজ্ + ন</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘রাজ্ঞী’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি গ গ্রুপ-১, ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) রাজ + গী</button><button type="button" class="opt">খ) রাজন্ + জ্ঞী</button><button type="button" class="opt">গ) রাজা + ডস</button><button type="button" class="opt" data-ok>ঘ) রাজ্ + নী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘যজ্ঞ’ এর সঠিক সন্ধি বিচ্ছেদ— <small>[রাবি ক গ্রুপ-১, ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) যজ্ + ঞ</button><button type="button" class="opt" data-ok>খ) যজ্ + ন</button><button type="button" class="opt">গ) যজ্ + জ</button><button type="button" class="opt">ঘ) যজ + গ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘বৃষ্টি’ এর সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) বৃস + টি</button><button type="button" class="opt">খ) বৃশ + টি</button><button type="button" class="opt">গ) বৃষ + টি</button><button type="button" class="opt" data-ok>ঘ) বৃষ্ + তি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ৪: দ্বিত্ব ব্যঞ্জন</h2>
+      <p class="rule">ডাবল বা দ্বিত্ব ব্যঞ্জন হলে প্রথমটি উঠে <strong>'ৎ'</strong> হবে।</p>
+      <div class="row"><b>সচ্চরিত্র</b><i>=</i><span>সৎ + চরিত্র</span></div>
+      <div class="row"><b>সজ্জন</b><i>=</i><span>সৎ + জন</span></div>
+      <div class="row"><b>উড্ডীন</b><i>=</i><span>উৎ + ডীন</span></div>
+      <div class="row"><b>উল্লাস</b><i>=</i><span>উৎ + লাস</span></div>
+      <div class="row"><b>জগন্নাথ</b><i>=</i><span>জগৎ + নাথ</span></div>
+<details class="mcq"><summary>MCQ (২টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘উল্লিখিত’ শব্দের সন্ধি-বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-৪, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) উৎ + লিখিত</button><button type="button" class="opt">খ) উলি + খিত</button><button type="button" class="opt">গ) উত + লিখিত</button><button type="button" class="opt">ঘ) উঃ + লিখিত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘উড্ডীয়মান’-এর সন্ধিবিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-১, ২০-২১]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) উৎ + ডীয়মান</button><button type="button" class="opt">খ) উড + ডীয়মান</button><button type="button" class="opt">গ) উড্ডী + আমান</button><button type="button" class="opt">ঘ) উড্ডীয় + মান</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ৫: যুক্তবর্ণ (চ্ছ)</h2>
+      <p class="rule"><strong>ক)</strong> চ্ছ-এর ১ম বর্ণ বাদ দিলে যদি <strong>অর্থ বা উপসর্গ</strong> হয়, তাহলে প্রথম বর্ণ উঠে যাবে।</p>
+      <div class="row"><b>কথাচ্ছলে</b><i>=</i><span>কথা + ছলে</span></div>
+      <div class="row"><b>বিচ্ছেদ</b><i>=</i><span>বি + ছেদ</span></div>
+      <div class="row"><b>মুখচ্ছবি</b><i>=</i><span>মুখ + ছবি</span></div>
+      <div class="row"><b>অনুচ্ছেদ</b><i>=</i><span>অনু + ছেদ</span></div>
+      <div class="row"><b>পরিচ্ছেদ</b><i>=</i><span>পরি + ছেদ</span></div>
+      <div class="row"><b>আচ্ছন্ন</b><i>=</i><span>আ + ছন্ন</span></div>
+      <div class="row"><b>আলোকচ্ছটা</b><i>=</i><span>আলোক + ছটা</span></div>
+      <p class="rule"><strong>খ)</strong> যদি অর্থ না বোঝায়, তাহলে ১ম বর্ণ উঠে <strong>ৎ/দ</strong> হবে।</p>
+      <div class="row"><b>বিপচ্ছায়া</b><i>=</i><span>বিপদ + ছায়া</span></div>
+      <div class="row"><b>উচ্ছেদ</b><i>=</i><span>উৎ + ছেদ</span></div>
+<details class="mcq"><summary>MCQ (২টি)</summary>
+<div class="q"><p><strong>১.</strong> কোনটিতে সন্ধির নিয়ম লঙ্ঘিত হয় নাই? <small>[চবি ঘ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) তত্ত্ব + বধায়ক = তত্ত্বাবধায়ক</button><button type="button" class="opt" data-ok>খ) চলৎ + শক্তি = চলচ্ছক্তি</button><button type="button" class="opt">গ) জগৎ + মোহন = জগৎমোহন</button><button type="button" class="opt">ঘ) শরৎ + চন্দ্র = শরৎচন্দ্র</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘উচ্ছিষ্ট’ শব্দের সন্ধিসাধিত রূপ কোনটি? <small>[ঢাবি ক ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) উৎ + শিষ্ট</button><button type="button" class="opt">খ) উদ + ছিষ্ট</button><button type="button" class="opt">গ) উদ্ + ষ্ট</button><button type="button" class="opt">ঘ) উদ্ + ইষ্ট</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>নিয়ম ৬: দ্ধ</h2>
+      <p class="rule"><strong>দ্ধ = দ্ + ধ</strong></p>
+      <p>দ → <strong>ৎ</strong> বা <strong>দ্</strong><br>ধ → <strong>হ</strong></p>
+      <div class="row"><b>উদ্ধার</b><i>=</i><span>উৎ + হার</span></div>
+      <div class="row"><b>পদ্ধতি</b><i>=</i><span>পদ্ + হতি</span></div>
+      <div class="row"><b>উদ্ধৃতি</b><i>=</i><span>উৎ + হৃতি</span></div>
+<details class="mcq"><summary>MCQ (১টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘উদ্ধত’ শব্দের সন্ধিবিচ্ছেদ করলে পাই— <small>[ঢাবি ঘ ১৮-১৯ (বাতিলকৃত)]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) উৎ + হত</button><button type="button" class="opt">খ) উৎ + হৃত</button><button type="button" class="opt">গ) উৎ + ধত</button><button type="button" class="opt">ঘ) উৎ + ক্ষত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>হসন্ত (্) কেন দেওয়া হয়?</h2>
+      <p class="rule">হসন্ত বোঝায় বর্ণটির সাথে কোনো স্বরধ্বনি নেই।</p>
+      <p><strong>ক</strong> = ক্ + অ (ভেতরে একটা "অ" লুকানো থাকে)<br><strong>ক্</strong> = শুধু ক ধ্বনি</p>
+      <div class="row"><b>দিগন্ত</b><i>=</i><span>দিক্ + অন্ত → দিগ্ + অন্ত</span></div>
+      <p>এখানে ক্ বদলে গ্ হয়েছে, তারপর গ্ + অ = গ।</p>
+    </section>
+  </div>
+
+  <div class="panel" id="p-np" hidden>
+    <section>
+      <h2>নিপাতনে সিদ্ধ</h2>
+      <p class="rule">যেগুলো সাধারণ নিয়ম মেনে হয় না।</p>
+<details class="mcq"><summary>MCQ (১২টি)</summary>
+<div class="q"><p><strong>১.</strong> কোনটি ‘মার্তণ্ড’ শব্দের সন্ধি বিচ্ছেদ— <small>[ঢাবি B ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) মার্ত + উণ্ড</button><button type="button" class="opt">খ) মার্ত + আণ্ড</button><button type="button" class="opt">গ) মার্ত + উন্ড</button><button type="button" class="opt" data-ok>ঘ) মার্ত + অণ্ড</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘পতঞ্জলি’-এর সঠিক সন্ধি বিচ্ছেদ কোনটি? <small>[জাবি B ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) পতৎ + অঞ্জলি</button><button type="button" class="opt">খ) পতত + অঞ্জলি</button><button type="button" class="opt">গ) পতঃ + অঞ্জলি</button><button type="button" class="opt">ঘ) পতনঃ + জলি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> নিপাতনে সিদ্ধ ব্যঞ্জনসন্ধি কোনটি? <small>[কুবি C ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) একাদশ</button><button type="button" class="opt">খ) নায়ক</button><button type="button" class="opt">গ) পিত্রালয়</button><button type="button" class="opt">ঘ) শুভেচ্ছা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘প্রৌঢ়’ শব্দের সন্ধি-বিচ্ছেদ— <small>[হাবিপ্রবি C ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) প্র + ঊঢ়</button><button type="button" class="opt">খ) প্রৌ + ঊঢ়</button><button type="button" class="opt">গ) প্র + ওঢ়</button><button type="button" class="opt">ঘ) প্রৌ + ঔঢ়</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘বনস্পতি’ শব্দের সন্ধি বিচ্ছেদ কী? <small>[হাবিপ্রবি D ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) বনস + পতি</button><button type="button" class="opt">খ) বনষ + পতি</button><button type="button" class="opt" data-ok>গ) বন + পতি</button><button type="button" class="opt">ঘ) বনঃ + পতি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> কোনটি নিপাতনে সিদ্ধ সন্ধির উদাহরণ নয়? <small>[রাবি ক গ্রুপ-৪, ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) আশ্চর্য</button><button type="button" class="opt">খ) তস্কর</button><button type="button" class="opt" data-ok>গ) পুনরপি</button><button type="button" class="opt">ঘ) মনীষা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘মনীষা’ শব্দের সন্ধিবিচ্ছেদ কোনটি? <small>[চবি খ (শি-১) ২২-২৩; জাককানইবি ক ১৫-১৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) মনস্ + ঈষা</button><button type="button" class="opt">খ) মন্ + ঈষা</button><button type="button" class="opt">গ) মন্ + ইষা</button><button type="button" class="opt">ঘ) মনীষ্ + আ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘ষোড়শ’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি ক গ্রুপ-৩, ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) ষট + অশ</button><button type="button" class="opt" data-ok>খ) ষট্ + দশ</button><button type="button" class="opt">গ) ষড় + অশ</button><button type="button" class="opt">ঘ) ষড় + দশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘প্রৌঢ়’ শব্দটির যথাযথ সন্ধি বিচ্ছেদ হলো— <small>[ঢাবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) প্র + ঊঢ়</button><button type="button" class="opt">খ) প্রো + ঊঢ়</button><button type="button" class="opt">গ) প্র + ওঢ়</button><button type="button" class="opt">ঘ) প্রো + ঔঢ়</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> নিপাতনে সিদ্ধ হয়ে সন্ধি হয়েছে কোনটি? <small>[ঢাবি গ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) মৃন্ময়</button><button type="button" class="opt" data-ok>খ) বৃহস্পতি</button><button type="button" class="opt">গ) বৃহদর্থ</button><button type="button" class="opt">ঘ) আদ্যন্ত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> নিপাতনে সিদ্ধ হয়েছে কোন শব্দটি? <small>[কুবি বি+ডি ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) যজ্ঞ</button><button type="button" class="opt" data-ok>খ) পরস্পর</button><button type="button" class="opt">গ) কৃষ্টি</button><button type="button" class="opt">ঘ) ক্ষুৎপিপাসা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> নিপাতনে সিদ্ধ সন্ধির দৃষ্টান্ত কোনটি? <small>[খুবি খ ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt">ক) গবেষণা</button><button type="button" class="opt">খ) ষষ্ঠ</button><button type="button" class="opt" data-ok>গ) আশ্চর্য</button><button type="button" class="opt">ঘ) অন্বিত</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2>অন্যান্য প্রশ্ন</h2>
+<details class="mcq"><summary>MCQ (৩টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘বিমুগ্ধ’ শব্দের সন্ধিবিচ্ছেদ কী? (প্রকৃতি ও প্রত্যয় অংশ দ্রষ্টব্য) <small>[রাবি ক গ্রুপ-৩, ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) বিমুহ্ + ত</button><button type="button" class="opt">খ) বি + মুগ্ধ</button><button type="button" class="opt">গ) বিমুহ্ + ত + অ</button><button type="button" class="opt">ঘ) বিমুগ্ + ধ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘সন্ধি’র কাজ কী? <small>[চবি খ ২১-২২]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) শব্দে-শব্দে সংযোগ</button><button type="button" class="opt">খ) শব্দে-বাক্যে মিলন</button><button type="button" class="opt">গ) বাক্যে-বাক্যে সংযোগ</button><button type="button" class="opt">ঘ) প্রত্যয়ে-প্রত্যয়ে মিলন</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘ক্ষুৎপিপাসা’ শব্দটির সন্ধিবিচ্ছেদ হলো— <small>[ঢাবি চ ২০-২১; জবি গ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) ক্ষুত + পিপাসা</button><button type="button" class="opt" data-ok>খ) ক্ষুধ্ + পিপাসা</button><button type="button" class="opt">গ) ক্ষুদ্ + পিপাসা</button><button type="button" class="opt">ঘ) ক্ষুৎ + পিপাসা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+  </div>
+
+  <div class="panel" id="p-bi">
+  <section>
+    <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>নিয়ম ১: সন্ধি বিচ্ছেদের কৌশল</h2>
+    <p>নিচের চিহ্ন বা বর্ণগুলো সরাও:</p>
+    <div class="chips">
+      <span>ো-কার</span><span>শ</span><span>ষ</span><span>স</span><span>র</span><span>রেফ (র্)</span>
+    </div>
+    <p class="rule">এগুলোর পরিবর্তে <strong>বিসর্গ (ঃ)</strong> বসে।</p>
+  </section>
+
+  <section>
+    <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>উদাহরণ</h2>
+    <div class="row"><b>মনোগত</b><i>=</i><span>মনঃ + গত</span></div>
+    <div class="row"><b>আবিষ্কার</b><i>=</i><span>আবিঃ + কার</span></div>
+    <div class="row"><b>নিরাপদ</b><i>=</i><span>নিঃ + আপদ</span></div>
+  </section>
+
+  <section class="except">
+    <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20zM12 10v5M12 18v.01"/></svg>ব্যতিক্রম</h2>
+    <p class="rule">শব্দে <strong>"নীর"</strong> থাকলে বিচ্ছেদে <strong>"নি"</strong> হবে এবং তার সাথে <strong>ঃ</strong> বসবে। অর্থাৎ <strong>নীরব = নিঃ + রব</strong></p>
+    <div class="row"><b>নীরব</b><i>=</i><span>নিঃ + রব</span></div>
+    <div class="row"><b>নীরস</b><i>=</i><span>নিঃ + রস</span></div>
+    <div class="row"><b>নীরক্ত</b><i>=</i><span>নিঃ + রক্ত</span></div>
+    <div class="row"><b>নীরোগ</b><i>=</i><span>নিঃ + রোগ</span></div>
+    <div class="row"><b>নীরন্ধ্র</b><i>=</i><span>নিঃ + রন্ধ্র</span></div>
+  </section>
+
+      <section class="bimcq">
+      <h2>বিসর্গসন্ধির প্রশ্ন</h2>
+<details class="mcq"><summary>MCQ (১৫টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘মনোযোগ’ এর শুদ্ধ সন্ধি বিচ্ছেদ কোনটি? <small>[ঢাবি C ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) মনঃ + যোগ</button><button type="button" class="opt">খ) মনো + যোগ</button><button type="button" class="opt">গ) মন + যোগ</button><button type="button" class="opt">ঘ) মনো + যোগঃ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘অন্তরঙ্গ’ শব্দের সন্ধিবিচ্ছেদ— <small>[রাবি A গ্রুপ-২, ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) অন্ত + রঙ্গ</button><button type="button" class="opt">খ) অন্তর + অঙ্গ</button><button type="button" class="opt">গ) অন্তঃ + রঙ্গ</button><button type="button" class="opt" data-ok>ঘ) অন্তঃ + অঙ্গ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> আশীর্বাদ-এর সন্ধি বিচ্ছেদ কোনটি? <small>[GST ২০২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) আশীঃ + বাদ</button><button type="button" class="opt">খ) আশির + বাদ</button><button type="button" class="opt">গ) আশিস + বাদ</button><button type="button" class="opt">ঘ) আশী + বাদ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> কোনটি বিসর্গ সন্ধির উদাহরণ? <small>[GST ২০২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) উল্লাস</button><button type="button" class="opt">খ) পরিচ্ছেদ</button><button type="button" class="opt" data-ok>গ) আশীর্বাদ</button><button type="button" class="opt">ঘ) কথাচ্ছলে</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘অহঃ + নিশ’-এর সঠিক সন্ধিজাত শব্দ হলো— <small>[জাবি B ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) অহনিশা</button><button type="button" class="opt">খ) অহঃনিশা</button><button type="button" class="opt">গ) অহনিশ</button><button type="button" class="opt" data-ok>ঘ) অহর্নিশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘অহরহ’ শব্দটির সন্ধিবিচ্ছেদ কোনটি? <small>[রাবি A গ্রুপ-২, ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) অহ + রহ</button><button type="button" class="opt">খ) অহঃ + হ</button><button type="button" class="opt">গ) অহঃ + রহ</button><button type="button" class="opt" data-ok>ঘ) অহঃ + অহ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘প্রাতরাশ’-এর সন্ধিবিচ্ছেদ— <small>[রাবি B ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) প্রাত + রাশ</button><button type="button" class="opt">খ) প্রাতঃ + রাশ</button><button type="button" class="opt">গ) প্রাত + আশ</button><button type="button" class="opt" data-ok>ঘ) প্রাতঃ + আশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘শিরশ্ছেদ’-এর সন্ধি বিচ্ছেদ কী? <small>[চবি ঘ ২৩-২৪; কুবি গ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) শির + ছেদ</button><button type="button" class="opt">খ) শিরশ + ছেদ</button><button type="button" class="opt" data-ok>গ) শিরঃ + ছেদ</button><button type="button" class="opt">ঘ) শির + শ্ছেদ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘নিষ্কর’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[রাবি খ গ্রুপ-১, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) নিষ + কর</button><button type="button" class="opt">খ) নিম + কর</button><button type="button" class="opt" data-ok>গ) নিঃ + কর</button><button type="button" class="opt">ঘ) নীঃ + কর</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘প্রাতরাশ’-এর সন্ধি বিচ্ছেদ— <small>[রাবি গ গ্রুপ-৫, ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) প্রাত + রাশ</button><button type="button" class="opt">খ) প্রাত + আশা</button><button type="button" class="opt">গ) প্রাতঃ + রাশ</button><button type="button" class="opt" data-ok>ঘ) প্রাতঃ + আশ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> ‘চতুষ্কোণ’ এর সন্ধিবিচ্ছেদ— <small>[রাবি ক গ্রুপ-৩, ২১-২২]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) চতুঃ + কোণ</button><button type="button" class="opt">খ) চতুষ + কোণ</button><button type="button" class="opt">গ) চতুর + কোণ</button><button type="button" class="opt">ঘ) চতু + কোণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> ‘অন্তরঙ্গ’ শব্দের সন্ধি বিচ্ছেদ কোনটি? <small>[চবি খ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) অন্ত + রঙ্গ</button><button type="button" class="opt">খ) অন্তঃ + রঙ্গ</button><button type="button" class="opt">গ) অন্ত + অঙ্গ</button><button type="button" class="opt" data-ok>ঘ) অন্তঃ + অঙ্গ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৩.</strong> নিচের কোনটি বিসর্গ সন্ধির উদাহরণ নয়? <small>[ঢাবি ঘ ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) প্রাতরুত্থান</button><button type="button" class="opt">খ) নীরস</button><button type="button" class="opt" data-ok>গ) সংলাপ</button><button type="button" class="opt">ঘ) ভাস্কর</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৪.</strong> ‘ধনুষ্টঙ্কার’ এর সঠিক সন্ধিবিচ্ছেদ কোনটি? <small>[চবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) ধনুষ + টঙ্কার</button><button type="button" class="opt">খ) ধনুস্ + টঙ্কার</button><button type="button" class="opt">গ) ধনুসঃ + টঙ্কার</button><button type="button" class="opt" data-ok>ঘ) ধনুঃ + টঙ্কার</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৫.</strong> নিচের কোনটি বিসর্গ সন্ধি? <small>[কুবি খ ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt">ক) যদ্যপি</button><button type="button" class="opt">খ) অন্বেষণ</button><button type="button" class="opt">গ) উচ্ছেদ</button><button type="button" class="opt" data-ok>ঘ) দুষ্কর</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+<footer><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/></svg>মনে রাখো: নীরব = নিঃ + রব</footer>
+  </div>
+
+  </div>
+
+  <div id="v-karok" hidden>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>কারক ও বিভক্তি</h2>
+      <p class="rule"><strong>কারক</strong> হলো বাক্যের ক্রিয়াপদের সাথে নামপদের (বিশেষ্য বা সর্বনাম) যে সম্পর্ক।</p>
+      <p class="rule"><strong>বিভক্তি</strong> হলো সেই সম্পর্ক তৈরি বা প্রকাশ করার জন্য শব্দের শেষে যুক্ত হওয়া বর্ণ বা বর্ণসমষ্টি।</p>
+      <table class="swar">
+<thead><tr><th>বিভক্তি</th><th>কারক</th></tr></thead>
+<tr><td>চিহ্ন (বা পোশাক)</td><td>ক্রিয়ার সাথে পদের সম্পর্ক (বা ভূমিকা)</td></tr>
+      </table>
+<details class="mcq"><summary>MCQ (২টি)</summary>
+<div class="q"><p><strong>১.</strong> ব্যাকরণের কোন অংশের আলোচ্য বিষয় ‘কারক বিশ্লেষণ’? <small>[রাবি A গ্রুপ-২ ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) ধ্বনিতত্ত্ব</button><button type="button" class="opt">খ) রূপতত্ত্ব</button><button type="button" class="opt" data-ok>গ) বাক্যতত্ত্ব</button><button type="button" class="opt">ঘ) অর্থতত্ত্ব</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> সম্বোধন পদে কোন যতিচিহ্ন বসে? <small>[ঢাবি গ ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) ড্যাশ</button><button type="button" class="opt">খ) হাইফেন</button><button type="button" class="opt">গ) সেমিকোলন</button><button type="button" class="opt" data-ok>ঘ) কমা</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>বিভক্তি: ২ প্রকার</h2>
+      <p class="rule"><strong>শব্দ বিভক্তি</strong> (কারক) এবং <strong>ক্রিয়া বিভক্তি</strong>।</p>
+      <p>শব্দ বিভক্তি ৭টি:</p>
+      <table class="swar">
+<thead><tr><th>বিভক্তি</th><th>চিহ্ন</th></tr></thead>
+<tr><th>১মা</th><td>(শূন্য), অ</td></tr>
+<tr><th>২য়া</th><td>কে, রে<br><small>ফেরত নেওয়ার উদ্দেশ্যে বা সাধারণ কাজে</small></td></tr>
+<tr><th>৩য়া</th><td>দ্বারা, দিয়া, কর্তৃক</td></tr>
+<tr><th>৪র্থী</th><td>কে, রে, জন্য, নিমিত্ত<br><small>একেবারে দিয়ে দেওয়া (ফেরত না নেওয়ার) বা শ্রদ্ধা/ভক্তি বোঝালে</small></td></tr>
+<tr><th>৫মী</th><td>হতে, থেকে, চেয়ে</td></tr>
+<tr><th>৬ষ্ঠী</th><td>র, এর</td></tr>
+<tr><th>৭মী</th><td>এ, য়, তে</td></tr>
+      </table>
+      <p class="rule">৩য়া, ৪র্থী ও ৫মীর অনুসর্গ চিহ্নগুলো (দ্বারা, দিয়া, কর্তৃক; জন্য, নিমিত্ত; হতে, থেকে, চেয়ে) <strong>অনুসর্গ</strong>।</p>
+<details class="mcq"><summary>MCQ (১টি)</summary>
+<div class="q"><p><strong>১.</strong> শব্দের শেষে কোনটি যুক্ত হওয়ার পরে আর কিছু যুক্ত হয় না? <small>[গুচ্ছ খ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) উপসর্গ</button><button type="button" class="opt">খ) প্রত্যয়</button><button type="button" class="opt">গ) প্রকৃতি</button><button type="button" class="opt" data-ok>ঘ) বিভক্তি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>কারক চেনার উপায়</h2>
+      <table class="swar">
+<thead><tr><th>কারক</th><th>প্রশ্ন</th></tr></thead>
+<tr><th>১. কর্তৃকারক</th><td>কে / কারা?</td></tr>
+<tr><th>২. কর্মকারক</th><td>কী / কাকে?</td></tr>
+<tr><th>৩. করণ কারক</th><td>কীসের দ্বারা?</td></tr>
+<tr><th>৪. সম্প্রদান কারক</th><td>কী / কাকে?</td></tr>
+<tr><th>৫. অপাদান কারক</th><td>কোথা হতে?</td></tr>
+<tr><th>৬. অধিকরণ কারক</th><td>কোথায় / কখন?</td></tr>
+      </table>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4zM12 15v6"/></svg>কারক ও বিভক্তি চেনার উপায়</h2>
+      <table class="swar">
+<thead><tr><th>কারক</th><th>প্রশ্ন</th><th>বিভক্তি ও চিহ্ন</th></tr></thead>
+<tr><th>কর্তৃকারক</th><td>কে / কারা?</td><td><b>১মা</b><br>(শূন্য), অ</td></tr>
+<tr><th>কর্মকারক</th><td>কী / কাকে?</td><td><b>২য়া</b><br>কে, রে<br><small>ফেরত নেওয়ার উদ্দেশ্যে বা সাধারণ কাজে</small></td></tr>
+<tr><th>করণ কারক</th><td>কীসের দ্বারা?</td><td><b>৩য়া</b><br>দ্বারা, দিয়া, কর্তৃক</td></tr>
+<tr><th>সম্প্রদান কারক</th><td>কী / কাকে?</td><td><b>৪র্থী</b><br>কে, রে, জন্য, নিমিত্ত<br><small>একেবারে দিয়ে দেওয়া বা শ্রদ্ধা/ভক্তি বোঝালে</small></td></tr>
+<tr><th>অপাদান কারক</th><td>কোথা হতে?</td><td><b>৫মী</b><br>হতে, থেকে, চেয়ে</td></tr>
+<tr><th>অধিকরণ কারক</th><td>কোথায় / কখন?</td><td><b>৭মী</b><br>এ, য়, তে</td></tr>
+      </table>
+      <p class="rule">৬ষ্ঠী বিভক্তি (র, এর) কারক নয়, এটা সম্বন্ধ পদ।</p>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 21h20zM12 10v5M12 18v.01"/></svg>অপাদান বনাম অধিকরণ</h2>
+      <table class="swar">
+<thead><tr><th>অপাদান (−)</th><th>অধিকরণ (+)</th></tr></thead>
+<tr><td><p><b>কালাম দেশ থেকে পালালো</b></p></td><td><p><b>কালাম দেশে আসলো</b><br>কালাম তুরস্ক থেকে বাংলাদেশে আসলো</p></td></tr>
+<tr><th>আরম্ভ / শুরু</th><th>সময় / স্থান</th></tr>
+<tr><td>৭টা থেকে ক্লাস শুরু</td><td>সন্ধ্যা ৭টায় অনলাইন ক্লাস</td></tr>
+      </table>
+      <p class="rule">"থেকে" দিয়ে আরম্ভ বা শুরু বোঝালে <strong>অপাদান</strong>। সময় বা স্থান বোঝালে <strong>অধিকরণ</strong>।</p>
+<details class="mcq"><summary>MCQ (১১টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘সকাল নয়টায় পরীক্ষা শুরু হবে।’ এই বাক্যে ‘সকাল নয়টায়’— <small>[রাবি এ গ্রুপ-১ ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) অধিকরণ কারক</button><button type="button" class="opt" data-ok>খ) অপাদান কারক</button><button type="button" class="opt">গ) কর্মকারক</button><button type="button" class="opt">ঘ) কর্তৃকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘লোভে পাপ, পাপে মৃত্যু।’ এটা কোন কারকে কোন বিভক্তি? <small>[চবি ঘ (শিঃ-৩) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় সপ্তমী</button><button type="button" class="opt">খ) করণে সপ্তমী</button><button type="button" class="opt">গ) কর্মে সপ্তমী</button><button type="button" class="opt" data-ok>ঘ) অপাদানে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘বোঁটা-আলগা ফল গাছে থাকে না।’ কোন কারকে কোন বিভক্তি? <small>[রাবি ই ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় শূন্য</button><button type="button" class="opt">খ) কর্মে শূন্য</button><button type="button" class="opt">গ) অধিকরণে শূন্য</button><button type="button" class="opt" data-ok>ঘ) অপাদানে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘বর্ষাকালে সাপের ভয়।’ এখানে ‘সাপের’ শব্দটি কোন কারকে কোন বিভক্তি? <small>[বশেমুরবিপ্রবি ই ১৭-১৮; জবি গ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অপাদানে ৬ষ্ঠী</button><button type="button" class="opt">খ) করণে ৬ষ্ঠী</button><button type="button" class="opt">গ) অধিকরণে ৬ষ্ঠী</button><button type="button" class="opt">ঘ) কর্মে ৬ষ্ঠী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘কুকর্মে বিরত হও।’ এটি কোন কারক? <small>[পাবিপ্রবি গ ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্ম কারক</button><button type="button" class="opt">খ) করণ কারক</button><button type="button" class="opt" data-ok>গ) অপাদান কারক</button><button type="button" class="opt">ঘ) অধিকরণ কারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘মনে পড়ে সেই জ্যৈষ্ঠ দুপুরে পাঠশালা পলায়ন।’ ‘পাঠশালা পলায়ন’ কোন কারকে কোন বিভক্তি? <small>[রাবি আই ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) অধিকরণে সপ্তমী</button><button type="button" class="opt" data-ok>খ) অপাদানে শূন্য</button><button type="button" class="opt">গ) কর্মকারকে তৃতীয়া</button><button type="button" class="opt">ঘ) করণ কারকে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> অপাদানে ৫মী বিভক্তি কোনটি? <small>[জবি গ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) আমা হতে একাজ হবে না সাধন।</button><button type="button" class="opt">খ) ভালো ছাত্র হতে ভালো ফল আশা করা যায়।</button><button type="button" class="opt" data-ok>গ) দুধ হতে ঘি হয়।</button><button type="button" class="opt">ঘ) বাড়ি হতে নদী দেখা যায়।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘তার হাসিতে মুক্তো ঝরে।’ নিম্নরেখ শব্দটি কোন কারকে ৭মী বিভক্তি? <small>[জবি গ ১৬-১৭; চবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অপাদান</button><button type="button" class="opt">খ) কর্ম</button><button type="button" class="opt">গ) করণ</button><button type="button" class="opt">ঘ) সম্প্রদান</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘স্কুল পালিয়ে রবীন্দ্রনাথ হওয়া যায় না।’ নিম্নরেখ পদটি— <small>[রাবি ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তৃকারক</button><button type="button" class="opt">খ) অধিকরণ কারক</button><button type="button" class="opt">গ) করণ কারক</button><button type="button" class="opt" data-ok>ঘ) অপাদান কারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘যেখানে বাঘের ভয় সেখানে সন্ধ্যা হয়।’ বাক্যটিতে ‘ভয়’ শব্দটি কোন কারক? <small>[রাবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt">ক) কর্ম কারকে ষষ্ঠী</button><button type="button" class="opt">খ) অপাদান কারকে ৭মী</button><button type="button" class="opt">গ) করণ কারকে ৭মী</button><button type="button" class="opt">ঘ) কর্তা কারকে ৭মী</button></div><p class="expl">বইয়ের উত্তরমালায় সঠিক উত্তর নেই। ব্যাখ্যা: বাঘের ভয় শব্দে ‘বাঘের’ হলো অপাদান কারকে ষষ্ঠী বিভক্তি এবং ‘ভয়’ হলো কর্ম কারকে শূন্য বিভক্তি।</p><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> অপাদান কারক কোনটি? <small>[রাবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt">ক) চেষ্টায় সব হয়।</button><button type="button" class="opt" data-ok>খ) খেজুর রসে গুড় হয়।</button><button type="button" class="opt">গ) ডাক্তার ডাক।</button><button type="button" class="opt">ঘ) এ বাড়িতে কেউ নেই।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>কর্তৃ বনাম কর্ম</h2>
+      <table class="swar">
+<thead><tr><th>কর্তৃকারক</th><th>কর্মকারক</th></tr></thead>
+<tr><td>যে ক্রিয়ার কাজ সম্পাদন করে</td><td>যার ওপর ক্রিয়ার কাজ পতিত হয়</td></tr>
+      </table>
+      <div class="row"><b>আমাকে যেতে হবে</b><i>→</i><span>কে?</span></div>
+      <div class="row"><b>আমাকে কলমটি দাও</b><i>→</i><span>কাকে?</span></div>
+      <div class="row"><b>পাখি আকাশে উড়ে</b><i>→</i><span>কী?</span></div>
+      <div class="row"><b>আমাদের গল্পটি বলুন</b><i>→</i><span>কাদের?</span></div>
+      <p>বোর্ডে "আমি" আর "ডাক্তার ডাকো" উদাহরণও লেখা হয়েছে।</p>
+<details class="mcq"><summary>MCQ (১৮টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘ডাক্তার ডাক।’ কোন কারকে কোন বিভক্তি? <small>[হাবিপ্রবি D ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় শূন্য</button><button type="button" class="opt">খ) কর্মে দ্বিতীয়া</button><button type="button" class="opt">গ) করণে শূন্য</button><button type="button" class="opt" data-ok>ঘ) কর্মে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> কর্তৃকারকে শূন্য বিভক্তির উদাহরণ— <small>[রাবি এ গ্রুপ-২ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) ছাগলে কিনা খায়।</button><button type="button" class="opt">খ) টাকায় টাকা আনে।</button><button type="button" class="opt" data-ok>গ) আরিফ বই পড়ে।</button><button type="button" class="opt">ঘ) ডাক্তার ডাক।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘নগরে রাজা এলো।’ ‘রাজা’ এর কারক-বিভক্তি— <small>[জবি খ ১০-১১]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে শূন্য</button><button type="button" class="opt">খ) অধিকরণে শূন্য</button><button type="button" class="opt" data-ok>গ) কর্তায় শূন্য</button><button type="button" class="opt">ঘ) করণে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘আমারে তুমি করিবে ত্রাণ এ নহে মোর প্রার্থনা।’ এই বাক্যে ‘আমারে’ কোন কারক? <small>[রাবি এ গ্রুপ-২ ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) করণকারক</button><button type="button" class="opt">খ) সম্বন্ধকারক</button><button type="button" class="opt">গ) কর্তৃকারক</button><button type="button" class="opt" data-ok>ঘ) কর্মকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘আমারে তুমি করিবে ত্রাণ, এ নহে মোর প্রার্থনা।’ ‘আমারে’ কোন কারকে কোন বিভক্তি? <small>[জবি ঘ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্মকারকে ২য়া</button><button type="button" class="opt">খ) কর্তৃকারকে ২য়া</button><button type="button" class="opt">গ) কর্মকারকে ৭মী</button><button type="button" class="opt">ঘ) কর্তৃকারকে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘আমাদের একটি গল্প বলুন।’ ‘আমাদের’ কোন কারকে কোন বিভক্তি? <small>[ঢাবি ঘ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় ষষ্ঠী</button><button type="button" class="opt">খ) অপাদানে সপ্তমী</button><button type="button" class="opt" data-ok>গ) কর্মে ষষ্ঠী</button><button type="button" class="opt">ঘ) অধিকরণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘এমন মেয়ে কখনো দেখিনি।’ ‘মেয়ে’ শব্দটি কোন কারকে কোন বিভক্তি? <small>[রাবি আই ১৭-১৮; এফ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় শূন্য</button><button type="button" class="opt" data-ok>খ) কর্মে শূন্য</button><button type="button" class="opt">গ) অপাদানে শূন্য</button><button type="button" class="opt">ঘ) অধিকরণে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘রেখো মা দাসেরে মনে।’ ‘দাসেরে’ কোন কারকে কোন বিভক্তি? <small>[ঢাবি ঘ ১০-১১]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্মে দ্বিতীয়া</button><button type="button" class="opt">খ) কর্তায় দ্বিতীয়া</button><button type="button" class="opt">গ) কর্মে চতুর্থী</button><button type="button" class="opt">ঘ) অপাদানে চতুর্থী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘শিশুটি খেলা করে।’ এই বাক্যে ‘খেলা’ কোন কারকে কোন বিভক্তির উদাহরণ? <small>[চবি খ+ঘ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) সম্প্রদানে শূন্য</button><button type="button" class="opt">খ) করণে শূন্য</button><button type="button" class="opt" data-ok>গ) কর্মে শূন্য</button><button type="button" class="opt">ঘ) কর্তায় শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘নাহি গঞ্জি তোমা।’ এ বাক্যের নিচে দাগ দেওয়া শব্দটি কোন কারকে কোন বিভক্তি? <small>[জাবি এফ ১৫-১৬]</small></p><div class="opts"><button type="button" class="opt">ক) অধিকরণে ৭মী</button><button type="button" class="opt">খ) করণে শূন্য</button><button type="button" class="opt" data-ok>গ) কর্মকারকে শূন্য</button><button type="button" class="opt">ঘ) কর্মকারকে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> ‘আমি তোমাকে বই দেবো।’ এই বাক্যে গৌণ কর্ম হলো— <small>[রাবি আইন ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt">ক) আমি</button><button type="button" class="opt" data-ok>খ) তোমাকে</button><button type="button" class="opt">গ) বই</button><button type="button" class="opt">ঘ) দেবো</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> কোন বাক্যে প্রযোজক কর্তা রয়েছে? <small>[জবি গ ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt">ক) ছেলেরা ফুটবল খেলছে।</button><button type="button" class="opt">খ) মুষলধারে বৃষ্টি হচ্ছে।</button><button type="button" class="opt" data-ok>গ) শিক্ষক ছাত্রদের ব্যাকরণ পড়াচ্ছেন।</button><button type="button" class="opt" data-ok>ঘ) রাখাল গরুকে ঘাস খাওয়ায়।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৩.</strong> ‘লক্ষ্মীছাড়া শিমুল গাছটির বড়ো বাড় বেড়েছে।’ ‘শিমুল গাছটির’ কোন কারকে কোন বিভক্তি? <small>[ঢাবি গ ১৫-১৬]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে ৭মী</button><button type="button" class="opt">খ) কর্মে ৬ষ্ঠী</button><button type="button" class="opt">গ) কর্তৃকারকে ৭মী</button><button type="button" class="opt" data-ok>ঘ) কর্তৃকারকে ৬ষ্ঠী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৪.</strong> ‘টাকায় টাকা আনে।’ এ বাক্যে ‘টাকায়’ পদটি কোন কারকে কোন বিভক্তি? <small>[ঢাবি গ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তৃকারকে শূন্য</button><button type="button" class="opt" data-ok>খ) কর্তৃকারকে ৭মী</button><button type="button" class="opt">গ) কর্মকারকে ৭মী</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৫.</strong> ‘গায়ে মানে না আপনি মোড়ল।’ এই বাক্যে নিচে দাগ দেওয়া অংশটি কোন কারকে কোন বিভক্তি? <small>[জবি খ ১৫-১৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্তৃকারকে ৭মী</button><button type="button" class="opt">খ) করণে ৭মী</button><button type="button" class="opt">গ) কর্তৃকারকে শূন্য</button><button type="button" class="opt">ঘ) করণে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৬.</strong> ‘চণ্ডীদাসে কয়, গুন পরিচয়।’ এটি— <small>[রাবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্তায় ৭মী</button><button type="button" class="opt">খ) করণে ৭মী</button><button type="button" class="opt">গ) কর্তায় শূন্য</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৭.</strong> ‘দশে মিলি করি কাজ হারি জিতি নাহি লাজ।’ নিম্নরেখ শব্দটি কোন কারকে ৭মী বিভক্তি? <small>[চবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্তৃকারক</button><button type="button" class="opt">খ) কর্মকারক</button><button type="button" class="opt">গ) করণকারক</button><button type="button" class="opt">ঘ) অপাদানকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৮.</strong> ‘সাধনায় সিদ্ধি লাভ হয়।’ কোন কারক? (নিম্নরেখ: সিদ্ধি) <small>[রাবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্ম</button><button type="button" class="opt">খ) কর্তা</button><button type="button" class="opt">গ) করণ</button><button type="button" class="opt">ঘ) অধিকরণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>কর্মকারক বনাম করণ</h2>
+      <p class="rule">যদি <strong>যন্ত্র, সহায়ক, উপায়, উপকরণ</strong> বোঝায় তাহলে <strong>করণ</strong>। তা না হলে <strong>কর্মকারক</strong>।</p>
+      <div class="row"><b>ফারহান ফুটবল খেলে</b><i>→</i><span>করণ</span></div>
+      <div class="row"><b>মুশফিক ক্রিকেট খেলে</b><i>→</i><span>কর্ম</span></div>
+      <div class="row"><b>মেয়েরা লুডু খেলে</b><i>→</i><span>কর্ম</span></div>
+      <div class="row"><b>মেয়েরা পুতুল খেলে</b><i>→</i><span>করণ</span></div>
+<details class="mcq"><summary>MCQ (১৭টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘আলোয় আঁধার কাটে’— এখানে ‘আলোয়’ কোন কারকে কোন বিভক্তি? <small>[জবি D ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) অপাদানে দ্বিতীয়া</button><button type="button" class="opt">খ) অপাদানে সপ্তমী</button><button type="button" class="opt">গ) কর্মে ষষ্ঠী</button><button type="button" class="opt" data-ok>ঘ) করণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘অনলে পুড়িয়া গেল’। এখানে ‘অনলে’ কোন কারকে কোন বিভক্তি? <small>[রাবি A গ্রুপ-১ ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) অপাদানে ৩য়া</button><button type="button" class="opt">খ) কর্মে ৩য়া</button><button type="button" class="opt" data-ok>গ) করণে ৭মী</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘অনলে পুড়িয়া গেল।’ এখানে ‘অনলে’ কোন কারক? <small>[রাবি ই ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) করণে ৭মী</button><button type="button" class="opt">খ) কর্মে ৩য়া</button><button type="button" class="opt">গ) অপাদানে ৩য়া</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘কাঁথায় শীত মানে না।’ কোন কারকে কোন বিভক্তি? <small>[জাবি B ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) নিমিত্তার্থে সপ্তমী</button><button type="button" class="opt">খ) অপাদানে পঞ্চমী</button><button type="button" class="opt">গ) কর্মকারকে দ্বিতীয়া</button><button type="button" class="opt" data-ok>ঘ) করণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘কথায় চিড়ে ভিজে না।’ এ বাক্যে ‘কথায়’ কোন কারকে কোন বিভক্তি? <small>[জবি B (শি ০৩) ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে ৭মী</button><button type="button" class="opt" data-ok>খ) করণে ৭মী</button><button type="button" class="opt">গ) কর্তায় ৭মী</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘শিকারি বিড়াল গোঁফে চেনা যায়।’ এখানে ‘গোঁফে’ কোন কারকে কোন বিভক্তি? <small>[রাবি এ গ্রুপ-৪ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) করণে প্রথমা</button><button type="button" class="opt">খ) কর্মে দ্বিতীয়া</button><button type="button" class="opt">গ) অধিকরণে সপ্তমী</button><button type="button" class="opt" data-ok>ঘ) করণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘টানে এক আঁক বক।’ এ বাক্যে ‘টানে’ কোন কারকে কোন বিভক্তি? <small>[ঢাবি ঘ ২০-২১]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় দ্বিতীয়া</button><button type="button" class="opt">খ) কর্মে সপ্তমী</button><button type="button" class="opt">গ) অপাদানে দ্বিতীয়া</button><button type="button" class="opt" data-ok>ঘ) করণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> করণ কারকে ‘এ’ বিভক্তির উদাহরণ কোনটি? <small>[রাবি এ গ্রুপ-১ ২০-২১]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) বলপেনে ভালো লেখা হয়।</button><button type="button" class="opt">খ) বলপেনে কালি নাই।</button><button type="button" class="opt">গ) বলপেনের দাম বেশি।</button><button type="button" class="opt">ঘ) বলপেন হারিয়ে গেছে।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘প্রচলিত আইনেই এই অপরাধের যোগ্য শাস্তিবিধান সম্ভব।’ ‘আইনেই’ কোন কারকে কোন বিভক্তি? <small>[চবি ই ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে ২য়া</button><button type="button" class="opt">খ) কর্তায় ৭মী</button><button type="button" class="opt" data-ok>গ) করণে ৭মী</button><button type="button" class="opt">ঘ) অধিকরণে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘এতক্ষণে অরিন্দম কহিলা বিষাদে।’ এখানে ‘বিষাদে’ কোন কারকে কোন বিভক্তি? <small>[ঢাবি ঘ ১৫-১৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) করণে ৭মী</button><button type="button" class="opt">খ) অপাদানে ৭মী</button><button type="button" class="opt">গ) অধিকরণে ৭মী</button><button type="button" class="opt">ঘ) কর্মে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> ‘আচরণেই ইতর-ভদ্র বোঝা যায়।’ এই বাক্যে ‘আচরণেই’ কোন কারক ও বিভক্তি নির্দেশ করে? <small>[ঢাবি গ ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) করণে সপ্তমী</button><button type="button" class="opt">খ) কর্মে সপ্তমী</button><button type="button" class="opt">গ) অপাদানে সপ্তমী</button><button type="button" class="opt">ঘ) অধিকরণে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> ‘বগুড়ার চিনিপাতা দই সুস্বাদু।’ বাক্যটির ‘চিনিপাতা’ কোন কারক? <small>[ঢাবি ঘ ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) করণ</button><button type="button" class="opt">খ) অধিকরণ</button><button type="button" class="opt">গ) অপাদান</button><button type="button" class="opt">ঘ) কর্ম</button></div><p class="expl">চিনিপাতা দই = চিনি মিশিয়ে পাতা দই। অর্থাৎ এটি করণ কারক।</p><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৩.</strong> ‘হট্টমালার দেশে, তারা গাই-বলদে চষে।’ এটি— <small>[রাবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) করণে সপ্তমী</button><button type="button" class="opt">খ) কর্তায় সপ্তমী</button><button type="button" class="opt">গ) কর্মে সপ্তমী</button><button type="button" class="opt">ঘ) অপাদানে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৪.</strong> কোনটি করণ কারকে সপ্তমী বিভক্তির উদাহরণ? <small>[রাবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) শিকারি বিড়াল গোঁফে চেনা যায়।</button><button type="button" class="opt">খ) তারা বল খেলে।</button><button type="button" class="opt">গ) বনে বাঘ আছে।</button><button type="button" class="opt">ঘ) সাপকে লাঠি মার।</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৫.</strong> ‘ফুলে ফুলে ঘর ভরেছে।’ নিম্নরেখ অংশটি কোন কারকে কোন বিভক্তি? <small>[জাবি খ (শিঃ-৩) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে সপ্তমী</button><button type="button" class="opt" data-ok>খ) করণে সপ্তমী</button><button type="button" class="opt">গ) অধিকরণে সপ্তমী</button><button type="button" class="opt">ঘ) কর্মে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৬.</strong> ‘যখন পড়বে না মোর পায়ের চিহ্ন এই বাটে।’ ‘পায়ের’ কোন কারকে কোন বিভক্তি? <small>[চবি খ ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে ২য়া</button><button type="button" class="opt" data-ok>খ) করণে ৬ষ্ঠী</button><button type="button" class="opt">গ) অপাদানে ৬ষ্ঠী</button><button type="button" class="opt">ঘ) অধিকরণে ৬ষ্ঠী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৭.</strong> ‘অহংকার পতনের মূল।’ এখানে ‘অহংকার’ শব্দটির কারক ও বিভক্তি— <small>[হামোদাবিপ্রবি জি ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে শূন্য</button><button type="button" class="opt" data-ok>খ) করণে শূন্য</button><button type="button" class="opt">গ) অপাদানে শূন্য</button><button type="button" class="opt">ঘ) অপাদানে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>সম্প্রদান বনাম কর্ম</h2>
+      <p class="rule"><strong>নিঃস্বার্থ ভাবে</strong> কোনো কিছু দেওয়া বোঝালে <strong>সম্প্রদান</strong>। তা না হলে <strong>কর্ম</strong>।</p>
+      <div class="row"><b>সৎ পাত্রে কন্যা দান</b><i>→</i><span>সম্প্রদান</span></div>
+      <div class="row"><b>অন্ধজনে দেহ আলো</b><i>→</i><span>সম্প্রদান</span></div>
+      <div class="row"><b>ধোপাকে কাপড় দাও</b><i>→</i><span>কর্ম</span></div>
+      <div class="row"><b>ভিক্ষুককে কাপড় দাও</b><i>→</i><span>সম্প্রদান</span></div>
+<details class="mcq"><summary>MCQ (৪টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘অন্ধজনে দেহ আলো।’ এখানে ‘অন্ধজনে’ কোন কারক? <small>[হাবিপ্রবি D ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) সম্প্রদান</button><button type="button" class="opt">খ) কর্ম</button><button type="button" class="opt">গ) অপাদান</button><button type="button" class="opt">ঘ) করণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘মৃতজনে দেহ প্রাণ।’ নিম্নরেখ পদটি কোন কারকে কোন বিভক্তি? <small>[রাবি বি গ্রুপ-১ ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে দ্বিতীয়া</button><button type="button" class="opt">খ) কর্মে সপ্তমী</button><button type="button" class="opt">গ) সম্প্রদানে চতুর্থী</button><button type="button" class="opt" data-ok>ঘ) সম্প্রদানে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘দেবতার ধন কে যায় ফিরায়ে লয়ে।’ এখানে ‘দেবতার’ কোন কারকে কোন বিভক্তি? <small>[কুবি বি+ডি ১৯-২০]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় ষষ্ঠী</button><button type="button" class="opt">খ) নিমিত্তার্থে চতুর্থী</button><button type="button" class="opt" data-ok>গ) সম্প্রদানে ষষ্ঠী</button><button type="button" class="opt">ঘ) কর্মে ষষ্ঠী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> সম্প্রদান কারকটি কোন কারকের অন্তর্গত? <small>[রাবি ১২-১৩]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) কর্ম কারক</button><button type="button" class="opt">খ) করণ কারক</button><button type="button" class="opt">গ) অপাদান কারক</button><button type="button" class="opt">ঘ) অধিকরণ কারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>অধিকরণ কারক</h2>
+      <p class="rule">অধিকরণ <strong>তিন প্রকার</strong>।</p>
+      <p><strong>১. কালাধিকরণ (সময়):</strong> ক্রিয়া সম্পাদনের কাল বা সময়কে কালাধিকরণ বলে।<br>যেমন: বসন্তে ফুল ফোটে। সকালে সূর্য ওঠে।</p>
+      <p><strong>২. ভাবাধিকরণ (শর্ত):</strong> কোনো ক্রিয়াবাচক বিশেষ্য অন্য ক্রিয়ার কোনোরূপ ভাবের অভিব্যক্তি প্রকাশ করলে ভাবাধিকরণ বলে। এতে সর্বদাই সপ্তমী বিভক্তি হয়।<br>যেমন: সূর্যোদয়ে অন্ধকার দূরীভূত হয়। কান্নায় শোক মন্দীভূত হয়।</p>
+      <p><strong>৩. আধারাধিকরণ (স্থান):</strong> ক্রিয়া সম্পাদনের স্থান বা আধারকে আধারাধিকরণ বলে।<br>যেমন: তুমি এই পথে যেয়ো। আমি বিশ্ববিদ্যালয়ে যাই।</p>
+      <table class="swar">
+<thead><tr><th>আধারাধিকরণ</th><th>অর্থ</th><th>উদাহরণ</th></tr></thead>
+<tr><th>ঐকদেশিক</th><td>যেকোনো স্থান বোঝালে</td><td>পুকুরে মাছ আছে</td></tr>
+<tr><th>অভিব্যাপক</th><td>সমস্ত স্থান জুড়ে</td><td>পুকুরে পানি আছে</td></tr>
+<tr><th>বৈষয়িক</th><td>বিষয়, গুণ</td><td></td></tr>
+      </table>
+<details class="mcq"><summary>MCQ (২১টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘জাতি গঠনে নারী ও পুরুষের সমান ভূমিকা রয়েছে’— এখানে ‘গঠনে’ শব্দ কোন কারক? <small>[জবি D ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অধিকরণ কারক</button><button type="button" class="opt">খ) কর্তৃকারক</button><button type="button" class="opt">গ) সম্প্রদান কারক</button><button type="button" class="opt">ঘ) কর্মকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> আমাদের সেনারা সাহসে দুর্জয়, যুদ্ধে অপরাজেয়— বাক্যটিতে ‘সাহসে’ কোন কারকে কোন বিভক্তি? <small>[জাবি B Set H ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অধিকরণে ৭মী</button><button type="button" class="opt">খ) করণে ৩য়া</button><button type="button" class="opt">গ) সম্প্রদানে ৭মী</button><button type="button" class="opt">ঘ) অধিকরণে ৩য়া</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘পড়াতে তার মন নেই।’ এখানে ‘পড়াতে’ কোন কারকে কোন বিভক্তি? <small>[রাবি A গ্রুপ-২ ২৫-২৬]</small></p><div class="opts"><button type="button" class="opt">ক) অপাদানে ৭মী</button><button type="button" class="opt" data-ok>খ) অধিকরণে ৭মী</button><button type="button" class="opt">গ) করণে ৭মী</button><button type="button" class="opt">ঘ) কর্মে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘বাবা বাড়ি নেই।’ বাক্যটির কারক বিভক্তি— <small>[ঢাবি E ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তৃকারকে শূন্য</button><button type="button" class="opt">খ) করণে শূন্য</button><button type="button" class="opt">গ) অপাদানে শূন্য</button><button type="button" class="opt" data-ok>ঘ) অধিকরণে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘প্রভাতে উঠিল রবি লোহিত বরণ।’ কোন কারকে কোন বিভক্তি? <small>[রাবি A গ্রুপ-১ ২৪-২৫]</small></p><div class="opts"><button type="button" class="opt">ক) অপাদানে সপ্তমী</button><button type="button" class="opt">খ) কর্তায় সপ্তমী</button><button type="button" class="opt" data-ok>গ) অধিকরণে সপ্তমী</button><button type="button" class="opt">ঘ) কর্মে সপ্তমী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘বাবা রোববার বাড়ি থাকেন না।’ ‘রোববার’ কোন কারকে কোন বিভক্তি? <small>[চবি ঘ ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) অপাদানে শূন্য</button><button type="button" class="opt">খ) কর্মে শূন্য</button><button type="button" class="opt" data-ok>গ) অধিকরণে শূন্য</button><button type="button" class="opt">ঘ) কর্তায় শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘আমি সমাজবিজ্ঞান অনুষদে পরীক্ষা দেবো।’ বাক্যে ‘অনুষদে’ কোন কারকে কোন বিভক্তি? <small>[চবি ঘ (শিঃ-১) ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় ৭মী</button><button type="button" class="opt">খ) কর্মে ৭মী</button><button type="button" class="opt">গ) করণে ৭মী</button><button type="button" class="opt" data-ok>ঘ) অধিকরণে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৮.</strong> ‘সারারাত বৃষ্টি হয়েছে।’ এখানে ‘সারারাত’ কোন কারক? <small>[রাবি এ গ্রুপ-১ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তৃ</button><button type="button" class="opt" data-ok>খ) অধিকরণ</button><button type="button" class="opt">গ) অপাদান</button><button type="button" class="opt">ঘ) করণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৯.</strong> ‘শুক্রবার স্কুল ছুটি।’ এখানে শুক্রবার— <small>[রাবি এ গ্রুপ-৩ ২১-২২]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মকারকে ২য়া বিভক্তি</button><button type="button" class="opt">খ) করণকারকে শূন্য বিভক্তি</button><button type="button" class="opt" data-ok>গ) অধিকরণ কারকে শূন্য বিভক্তি</button><button type="button" class="opt">ঘ) কর্তৃকারকে ১মা বিভক্তি</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১০.</strong> ‘বাবা বাড়ি নেই।’ বাক্যটিতে ‘বাড়ি’ কোন কারকে কোন বিভক্তি? <small>[রাবি বি গ্রুপ-১ ২১-২২; চবি ডি ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে শূন্য</button><button type="button" class="opt">খ) কর্তৃকারকে শূন্য</button><button type="button" class="opt" data-ok>গ) অধিকরণে শূন্য</button><button type="button" class="opt">ঘ) অপাদানে শূন্য</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১১.</strong> ‘ঘরেতে ভ্রমর এলো গুনগুনিয়ে।’ এখানে ‘ঘরেতে’ কোন কারক? <small>[কুবি খ ১৮-১৯]</small></p><div class="opts"><button type="button" class="opt">ক) করণকারক</button><button type="button" class="opt" data-ok>খ) অধিকরণকারক</button><button type="button" class="opt">গ) অপাদানকারক</button><button type="button" class="opt">ঘ) কর্তৃকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১২.</strong> ‘শিক্ষায় আমাদের আগ্রহ বাড়ছে।’ ‘শিক্ষায়’ কোন কারক? <small>[ঢাবি ক ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অধিকরণ কারক</button><button type="button" class="opt">খ) কর্ম কারক</button><button type="button" class="opt">গ) কর্তৃ কারক</button><button type="button" class="opt">ঘ) করণ কারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৩.</strong> ‘আমরা স্বাধীন বাংলাদেশের নাগরিক।’ এই বাক্যে ‘বাংলাদেশের’ পদটি কোন কারকে কোন বিভক্তি? <small>[ঢাবি গ ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তৃকারকে ষষ্ঠী</button><button type="button" class="opt" data-ok>খ) অধিকরণে ষষ্ঠী</button><button type="button" class="opt">গ) অপাদানে ষষ্ঠী</button><button type="button" class="opt">ঘ) কর্মে দ্বিতীয়া</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৪.</strong> ‘আষাঢ়ে বৃষ্টি নামে।’ বাক্যে নিম্নরেখ শব্দটি কোন কারকে কোন বিভক্তি? <small>[জবি খ ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় ৭মী</button><button type="button" class="opt">খ) কর্মে ৭মী</button><button type="button" class="opt">গ) অপাদানে ৭মী</button><button type="button" class="opt" data-ok>ঘ) অধিকরণে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৫.</strong> ‘পুকুরে মাছ আছে।’ বাক্যে ‘পুকুরে’ শব্দটি কোন অধিকরণ কারক? <small>[খুবি খ ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) ভাবাধিকরণ</button><button type="button" class="opt">খ) বৈষয়িক</button><button type="button" class="opt" data-ok>গ) ঐকদেশিক</button><button type="button" class="opt">ঘ) অভিব্যাপক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৬.</strong> ‘সূর্যোদয়ে অন্ধকার দূরীভূত হয়।’ কোন কারক? <small>[হামোদাবিপ্রবি সি ১৭-১৮]</small></p><div class="opts"><button type="button" class="opt">ক) আধারাধিকরণ</button><button type="button" class="opt">খ) কালাধিকরণ</button><button type="button" class="opt" data-ok>গ) ভাবাধিকরণ</button><button type="button" class="opt">ঘ) অপাদান</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৭.</strong> ‘পৃথিবীতে কে কাহার!’ এ বাক্যে ‘পৃথিবীতে’ কোন কারকে কোন বিভক্তি? <small>[কুবি এ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মে ২য়া</button><button type="button" class="opt">খ) করণে ৭মী</button><button type="button" class="opt">গ) কর্মে ৭মী</button><button type="button" class="opt" data-ok>ঘ) অধিকরণে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৮.</strong> ‘মূর্ছিত হইয়া বীর রথেতে পড়িল।’ বাক্যে ‘রথেতে’ কোন কারক? <small>[বরি গ ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt">ক) কর্ম</button><button type="button" class="opt">খ) করণ</button><button type="button" class="opt">গ) অপাদান</button><button type="button" class="opt" data-ok>ঘ) অধিকরণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>১৯.</strong> ‘হৃদয় আমার নাচেরে আজিকে।’ এর কারক ও বিভক্তি— (নিম্নরেখ: আজিকে) <small>[হবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) অধিকরণে ২য়া</button><button type="button" class="opt">খ) কর্মে ২য়া</button><button type="button" class="opt">গ) অপাদানে ২য়া</button><button type="button" class="opt">ঘ) করণে ২য়া</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২০.</strong> ‘ঘোড়ায় চড়িয়া মর্দ হাটিয়া চলিল।’ এর কারক ও বিভক্তি? <small>[হবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt">ক) কর্তায় ৭মী</button><button type="button" class="opt">খ) কর্মে ৭মী</button><button type="button" class="opt">গ) অপাদানে ৭মী</button><button type="button" class="opt" data-ok>ঘ) অধিকরণে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২১.</strong> ‘সামীপ্য’ অর্থে কোন অধিকরণ হয়? <small>[হবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) ঐকদেশিক</button><button type="button" class="opt">খ) অভিব্যাপক</button><button type="button" class="opt">গ) বৈষয়িক</button><button type="button" class="opt">ঘ) ভাবাধিকরণ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>সম্বন্ধ কারক</h2>
+      <p class="rule">যে কারকে বিশেষ্য ও সর্বনামের সঙ্গে বিশেষ্য ও সর্বনামের সম্পর্ক নির্দেশিত হয়, তাকে <strong>সম্বন্ধ কারক</strong> বলে।</p>
+      <p>এই কারকে ক্রিয়ার সঙ্গে সম্পর্ক পরোক্ষ। <strong>'র, এর'</strong> বিভক্তি যুক্ত হয়।</p>
+      <div class="row"><b>শাকিলের বই আমার কাছে পড়ে</b><i>→</i><span>র / এর</span></div>
+      <div class="row"><b>ফুলের গন্ধে ঘুম আসে না</b><i>→</i><span>র / এর</span></div>
+<details class="mcq"><summary>MCQ (৭টি)</summary>
+<div class="q"><p><strong>১.</strong> ‘হে আদি জননী সিন্ধু, বসুন্ধরা সন্তান তোমার’— বাক্যটিতে সম্বন্ধ পদ কোথায় বসেছে? <small>[GST ২০২৫-২৬]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) বিশেষ্যের পূর্বে</button><button type="button" class="opt">খ) বিশেষ্যের পরে</button><button type="button" class="opt">গ) ক্রিয়ার পূর্বে</button><button type="button" class="opt">ঘ) বিশেষণের পরে</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>২.</strong> ‘কালকের কথাটা মনে রেখ।’ রেখাযুক্ত পদটি কোন কারকের? <small>[রাবি ক গ্রুপ-১ ২৩-২৪]</small></p><div class="opts"><button type="button" class="opt">ক) কর্ম</button><button type="button" class="opt">খ) অধিকরণ</button><button type="button" class="opt" data-ok>গ) সম্বন্ধ</button><button type="button" class="opt">ঘ) অপাদান</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৩.</strong> ‘তখনকার দিনে পায়ে হেঁটে চলতে হতো মাইলের পর মাইল।’ এই বাক্যে ‘তখনকার’ শব্দটি কোন কারক? <small>[রাবি এ গ্রুপ-৩ ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মকারক</button><button type="button" class="opt" data-ok>খ) সম্বন্ধকারক</button><button type="button" class="opt">গ) কর্তৃকারক</button><button type="button" class="opt">ঘ) করণকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৪.</strong> ‘ফুলের গন্ধে ঘুম আসে না।’ এই বাক্যে ‘ফুলের’ কোন কারক? <small>[রাবি এ গ্রুপ-৪ ২২-২৩]</small></p><div class="opts"><button type="button" class="opt">ক) কর্মকারক</button><button type="button" class="opt">খ) কর্তৃকারক</button><button type="button" class="opt">গ) করণকারক</button><button type="button" class="opt" data-ok>ঘ) সম্বন্ধকারক</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৫.</strong> ‘সম্বন্ধ পদ’-এ কোন বিভক্তি যোগ হয়? <small>[রাবি সি গ্রুপ-১ ২১-২২; জবি খ ১৬-১৭]</small></p><div class="opts"><button type="button" class="opt">ক) দ্বিতীয়া</button><button type="button" class="opt">খ) শূন্য</button><button type="button" class="opt" data-ok>গ) ষষ্ঠী</button><button type="button" class="opt">ঘ) চতুর্থী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৬.</strong> ‘এবারের সংগ্রাম স্বাধীনতার সংগ্রাম।’ এখানে কারক-বিভক্তির বিচারে ‘স্বাধীনতার’ হলো— <small>[ঢাবি ক ২০-২১; ঢাবি গ ১৯-২০; বরি খ ১৪-১৫]</small></p><div class="opts"><button type="button" class="opt">ক) নিমিত্তার্থে ৭মী</button><button type="button" class="opt">খ) কর্মে ৬ষ্ঠী</button><button type="button" class="opt" data-ok>গ) নিমিত্তার্থে ৬ষ্ঠী</button><button type="button" class="opt">ঘ) অপাদানে ৭মী</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+<div class="q"><p><strong>৭.</strong> ‘মতিনের ভাই বাড়ি যাবে।’ বাক্যটি কোন … (প্রশ্নের শেষ অংশ ছবিতে কাটা পড়েছে) <small>[রাবি ১৩-১৪]</small></p><div class="opts"><button type="button" class="opt" data-ok>ক) সম্বন্ধ পদ</button><button type="button" class="opt">খ) বিশেষ্য পদ</button><button type="button" class="opt">গ) ক্রিয়া বিশেষণ</button><button type="button" class="opt">ঘ) ক্রিয়া পদ</button></div><button type="button" class="ans">উত্তর দেখাও</button></div>
+</details>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>কর্মের প্রকার</h2>
+      <p class="rule">কর্ম <strong>২ প্রকার</strong>: <strong>মুখ্য কর্ম</strong> ও <strong>গৌণ কর্ম</strong>। একই বাক্যে দুটি কর্ম থাকলে এই ভাগ হয়।</p>
+      <table class="swar">
+<thead><tr><th>প্রকার</th><th>চেনার উপায়</th><th>উদাহরণ</th></tr></thead>
+<tr><th>মুখ্য কর্ম</th><td>অপ্রাণিবাচক (বস্তু)। প্রশ্ন: <b>কী?</b> সাধারণত বিভক্তিহীন।</td><td><p><b>বই</b></p></td></tr>
+<tr><th>গৌণ কর্ম</th><td>প্রাণিবাচক (ব্যক্তি/প্রাণী)। প্রশ্ন: <b>কাকে?</b> সাধারণত ২য়া বিভক্তি (কে, রে) যুক্ত।</td><td><p><b>ছাত্রকে</b></p></td></tr>
+      </table>
+      <div class="row"><b>শিক্ষক ছাত্রকে বই দিলেন</b><i>→</i><span>ছাত্রকে = গৌণ, বই = মুখ্য</span></div>
+      <p class="rule">মনে রাখার উপায়: <strong>প্রাণী = গৌণ</strong>, <strong>বস্তু = মুখ্য</strong>।</p>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>ক্রিয়া বিভক্তি</h2>
+      <p class="rule">ধাতুর সঙ্গে যুক্ত হয়ে যা ক্রিয়ার <strong>কাল ও পুরুষ</strong> বোঝায়, তাকে <strong>ক্রিয়া বিভক্তি</strong> বলে।</p>
+      <p>সূত্র: <strong>ধাতু + ক্রিয়া বিভক্তি = ক্রিয়াপদ</strong></p>
+      <div class="row"><b>কর্ + ই</b><i>→</i><span>করি</span></div>
+      <div class="row"><b>কর্ + ইল</b><i>→</i><span>করিল</span></div>
+      <div class="row"><b>কর্ + ইব</b><i>→</i><span>করিব</span></div>
+      <table class="swar">
+<thead><tr><th>তুলনা</th><th>শব্দ বিভক্তি</th><th>ক্রিয়া বিভক্তি</th></tr></thead>
+<tr><th>কোথায় বসে</th><td>নামপদের (বিশেষ্য, সর্বনাম) শেষে</td><td>ধাতুর শেষে</td></tr>
+<tr><th>কী বোঝায়</th><td>কারক ও সম্পর্ক</td><td>কাল ও পুরুষ</td></tr>
+<tr><th>উদাহরণ</th><td>ছেলে<b>কে</b>, বাড়ি<b>তে</b></td><td>কর<b>ি</b>, কর<b>িল</b></td></tr>
+      </table>
+    </section>
+    <section>
+      <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3"/></svg>অনুসর্গ</h2>
+      <p class="rule">যে শব্দ নামপদের পরে আলাদা বসে <strong>বিভক্তির মতো কাজ করে</strong>, তাকে <strong>অনুসর্গ</strong> বলে। প্রাচীন ব্যাকরণে এদের কর্মপ্রবচনীয়ও বলা হয়।</p>
+      <table class="swar">
+<thead><tr><th>বিভক্তি</th><th>অনুসর্গ</th></tr></thead>
+<tr><th>৩য়া</th><td>দ্বারা, দিয়া, কর্তৃক</td></tr>
+<tr><th>৪র্থী</th><td>জন্য, নিমিত্ত</td></tr>
+<tr><th>৫মী</th><td>হতে, থেকে, চেয়ে</td></tr>
+      </table>
+      <div class="row"><b>রাম কর্তৃক রাবণ নিহত হয়</b><i>→</i><span>কর্তৃক = অনুসর্গ</span></div>
+      <p class="rule">পার্থক্য: <strong>বিভক্তি</strong> শব্দের সঙ্গে জুড়ে থাকে (ছেলে<b>কে</b>), আর <strong>অনুসর্গ</strong> আলাদা শব্দ হিসেবে বসে (ছেলের <b>জন্য</b>)।</p>
+    </section>
+  </div>
+  <div id="v-degree" hidden>
+    <section>
+      <h2>Degree চেনার উপায়</h2>
+<table class="swar"><thead><tr><th>Positive</th><th>Comparative</th><th>Superlative</th></tr></thead><tr><td>No other</td><td>than any other / all other</td><td>the</td></tr><tr><td>Very few</td><td>than most other</td><td>one of the</td></tr></table>
+    </section>
+    <section>
+      <h2>Regular degrees (-er / -est)</h2>
+<table class="swar"><thead><tr><th>Positive</th><th>Comparative</th><th>Superlative</th></tr></thead><tr><td>Fast</td><td>Faster</td><td>Fastest</td></tr><tr><td>High</td><td>Higher</td><td>Highest</td></tr><tr><td>Big</td><td>Bigger</td><td>Biggest</td></tr><tr><td>Easy</td><td>Easier</td><td>Easiest</td></tr></table>
+    </section>
+    <section>
+      <h2>More – Most forms</h2>
+<table class="swar"><thead><tr><th>Positive</th><th>Comparative</th><th>Superlative</th></tr></thead><tr><td>Important</td><td>More important</td><td>Most important</td></tr><tr><td>Expensive</td><td>More expensive</td><td>Most expensive</td></tr><tr><td>Careful</td><td>More careful</td><td>Most careful</td></tr></table>
+    </section>
+    <section>
+      <h2>Irregular forms</h2>
+<table class="swar"><thead><tr><th>Positive</th><th>Comparative</th><th>Superlative</th></tr></thead><tr><td>Good</td><td>Better</td><td>Best</td></tr><tr><td>Bad</td><td>Worse</td><td>Worst</td></tr><tr><td>Much</td><td>More</td><td>Most</td></tr><tr><td>Near</td><td>Nearer</td><td>Nearest / Next</td></tr></table>
+    </section>
+    <section>
+      <h2>Positive → Superlative</h2>
+<h3>১. No other থাকলে</h3><p class="rule">Sub (কর্তা) + verb + the + superlative form + No other এর পর থেকে verb এর আগ পর্যন্ত</p><p class="ex">No other boy is as clever as Sabbir.</p><p class="ex ans-line"><b>Ans:</b> Sabbir is the cleverest boy.</p><h3>২. Very few থাকলে</h3><p class="rule">Sub (কর্তা) + verb + one of the + superlative form + Very few এর পর থেকে verb এর আগ পর্যন্ত</p><p class="ex">Very few boys in the class are as small as Rana.</p><p class="ex ans-line"><b>Ans:</b> Rana is one of the smallest boys in the class.</p>
+    </section>
+    <section>
+      <h2>Comparative → Superlative</h2>
+<h3>১. than any other থাকলে</h3><p class="rule">Sub (কর্তা) + verb + the + superlative form + other এর পরের অংশ</p><p class="ex">He is stronger than any other boy.</p><p class="ex ans-line"><b>Ans:</b> He is the strongest boy.</p><h3>২. than most other থাকলে</h3><p class="rule">Sub (কর্তা) + verb + one of the + superlative form + other এর পরের অংশ</p><p class="ex">Dhaka is bigger than most other cities in Bangladesh.</p><p class="ex ans-line"><b>Ans:</b> Dhaka is one of the biggest cities in Bangladesh.</p>
+    </section>
+    <section>
+      <h2>Positive → Comparative</h2>
+<h3>১. No other থাকলে</h3><p class="rule">Sub (কর্তা) + verb + comparative form + than any other + বাকি অংশ</p><p class="ex">No other boy in the class is as good as he.</p><p class="ex ans-line"><b>Ans:</b> He is better than any other boy in the class.</p><h3>২. Very few থাকলে</h3><p class="rule">Sub (কর্তা) + verb + comparative form + than most other + বাকি অংশ</p><p class="ex">Very few metals are as useful as iron.</p><p class="ex ans-line"><b>Ans:</b> Iron is more useful than most other metals.</p><h3>৩. দোষ-গুণকে comparative করার ক্ষেত্রে</h3><p class="rule">Sub (কর্তা) + verb + comparative form + than any other + বাকি অংশ</p><p class="ex">He is a good boy.</p><p class="ex ans-line"><b>Ans:</b> He is better than any other boy.</p><p class="note">সতর্কতা: এখানে অর্থ বদলে যায়। "He is a good boy" মানে সে সবার চেয়ে ভালো, তা নয়।</p><h3>৪. As soon as থাকলে</h3><p class="rule">As soon as → No sooner had + sub + verb এর past participle; কমা (,) → than</p><p class="ex">As soon as the doctor came, the patient felt better.</p><p class="ex ans-line"><b>Ans:</b> No sooner had the doctor come than the patient felt better.</p><h3>৫. As যুক্ত sentence</h3><p class="rule">As এর পরের অংশ + verb + not + comparative form + than + প্রথম sub</p><p class="ex">He is as tall as a plane tree.</p><p class="ex ans-line"><b>Ans:</b> A plane tree is not taller than he.</p>
+    </section>
+    <section>
+      <h2>Superlative → Comparative</h2>
+<h3>১. the থাকলে</h3><p class="rule">Sub (কর্তা) + verb + comparative form + than any other + বাকি অংশ</p><p class="ex">He is the wisest man in the village.</p><p class="ex ans-line"><b>Ans:</b> He is wiser than any other man in the village.</p><h3>২. one of the থাকলে</h3><p class="rule">Sub (কর্তা) + verb + comparative form + than most other + বাকি অংশ</p><p class="ex">She is one of the most active students in the class.</p><p class="ex ans-line"><b>Ans:</b> She is more active than most other students in the class.</p>
+    </section>
+    <section>
+      <h2>Comparative → Positive</h2>
+<h3>১. than any other থাকলে</h3><p class="rule">No other + other এর পরের অংশ + verb + as + positive form + as + sub</p><p class="ex">Mahmud is more active than any other boy.</p><p class="ex ans-line"><b>Ans:</b> No other boy is as active as Mahmud.</p><h3>২. than most other থাকলে</h3><p class="rule">Very few + other এর পরের অংশ + verb + as + positive form + as + sub</p><p class="ex">The cow is more useful than most other animals.</p><p class="ex ans-line"><b>Ans:</b> Very few animals are as useful as the cow.</p>
+    </section>
+    <section>
+      <h2>Superlative → Positive</h2>
+<h3>১. the থাকলে</h3><p class="rule">No other + superlative form এর পরের অংশ + verb + as + positive form + as + sub</p><p class="ex">Polash is the smallest boy in the village.</p><p class="ex ans-line"><b>Ans:</b> No other boy in the village is as small as Polash.</p><h3>২. one of the থাকলে</h3><p class="rule">Very few + superlative form এর পরের অংশ + verb + as + positive form + as + sub</p><p class="ex">He is one of the best boys in the class.</p><p class="ex ans-line"><b>Ans:</b> Very few boys in the class are as good as he.</p>
+    </section>
+    <section class="summary">
+      <h2>এক নজরে সব নিয়ম</h2>
+<h3>সবার সেরা (একজন)</h3><p class="f"><b>Positive</b><mark>No other</mark> + noun + verb + as + positive + as + sub</p><p class="f"><b>Comparative</b>Sub + verb + comparative + <mark>than any other</mark> + noun</p><p class="f"><b>Superlative</b>Sub + verb + <mark>the</mark> + superlative + noun</p><h3>সেরাদের একজন</h3><p class="f"><b>Positive</b><mark>Very few</mark> + noun (plural) + verb + as + positive + as + sub</p><p class="f"><b>Comparative</b>Sub + verb + comparative + <mark>than most other</mark> + noun (plural)</p><p class="f"><b>Superlative</b>Sub + verb + <mark>one of the</mark> + superlative + noun (plural)</p><h3>আলাদা নিয়ম</h3><p class="f"><b>As ... as (দুইজনের তুলনা)</b>২য় জন + verb + not + comparative + than + ১ম জন</p><p class="f"><b>As soon as</b>No sooner had + sub + verb (past participle) + than + বাকি অংশ</p>
+    </section>
+    <section class="summary">
+      <h2>একই গঠনের রূপান্তর</h2>
+<h3>Comparative → Positive<br>Superlative → Positive</h3><p class="f"><b>than any other / the থাকলে</b><mark>No other</mark> + noun + verb + <mark>as</mark> + positive + <mark>as</mark> + sub</p><p class="f"><b>than most other / one of the থাকলে</b><mark>Very few</mark> + noun (plural) + verb + <mark>as</mark> + positive + <mark>as</mark> + sub</p><h3>Positive → Comparative<br>Superlative → Comparative</h3><p class="f"><b>No other / the থাকলে</b>Sub + verb + comparative + <mark>than any other</mark> + noun</p><p class="f"><b>Very few / one of the থাকলে</b>Sub + verb + comparative + <mark>than most other</mark> + noun (plural)</p><h3>Positive → Superlative<br>Comparative → Superlative</h3><p class="f"><b>No other / than any other থাকলে</b>Sub + verb + <mark>the</mark> + superlative + noun</p><p class="f"><b>Very few / than most other থাকলে</b>Sub + verb + <mark>one of the</mark> + superlative + noun (plural)</p>
+    </section>
+  </div>
+</main>
+<script>
+  const btn = document.getElementById('theme');
+  function setDark(on) {
+    document.body.classList.toggle('dark', on);
+    btn.querySelector('span').textContent = on ? 'লাইট মোড' : 'ডার্ক মোড';
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('note-theme'); } catch (e) {}
+  setDark(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  btn.onclick = () => {
+    const on = !document.body.classList.contains('dark');
+    setDark(on);
+    try { localStorage.setItem('note-theme', on ? 'dark' : 'light'); } catch (e) {}
+  };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.panel').forEach(x => x.hidden = x.id !== 'p-' + b.dataset.p);
+    document.getElementById('p-' + b.dataset.p).scrollIntoView({ behavior: 'smooth' });
+  });
+  document.querySelectorAll('.q').forEach(q => {
+    const toggle = q.querySelector('.ans');
+    const sync = () => toggle.textContent = q.classList.contains('show') ? 'উত্তর লুকাও' : 'উত্তর দেখাও';
+    toggle.onclick = () => {
+      q.classList.toggle('show');
+      q.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+      sync();
+    };
+    q.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+      q.querySelectorAll('.bad').forEach(x => x.classList.remove('bad'));
+      if (!o.hasAttribute('data-ok')) o.classList.add('bad');
+      q.classList.add('show');
+      sync();
+    });
+  });
+  const all = document.getElementById('allmcq');
+  all.onclick = () => {
+    const off = document.body.classList.toggle('nomcq');
+    all.textContent = off ? 'সব MCQ দেখাও' : 'সব MCQ লুকাও';
+    all.setAttribute('aria-pressed', off);
+    const np = document.getElementById('p-np');
+    if (off && !np.hidden) document.querySelector('[data-p="bi"]').click();
+  };
+  addEventListener('beforeprint', () => document.querySelectorAll('.mcq').forEach(d => d.open = true));
+  document.querySelectorAll('.top [data-v]').forEach(b => b.onclick = () => {
+    const v = b.dataset.v;
+    document.querySelectorAll('.top [data-v]').forEach(x => {
+      x.setAttribute('aria-pressed', x === b);
+      document.getElementById('v-' + x.dataset.v).hidden = x !== b;
+    });
+    scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
