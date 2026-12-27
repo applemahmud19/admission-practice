@@ -2747,5 +2747,121 @@ $('sourceText').addEventListener('keydown',e=>{
 
 syncUI();
 </script>
+<style>
+@media (max-width:680px), (max-height:500px) and (pointer:coarse){
+ html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+ .app{
+  height:auto;min-height:100dvh;
+  padding:
+   calc(10px + env(safe-area-inset-top,0px))
+   calc(10px + env(safe-area-inset-right,0px))
+   calc(10px + env(safe-area-inset-bottom,0px))
+   calc(10px + env(safe-area-inset-left,0px));
+ }
+ .translator{flex:none;min-height:0}
+ .modes{grid-template-columns:1fr 1fr;gap:4px}
+ .mode{height:40px;font-size:12.5px}
+ .language-row{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}
+ .lang-select{height:44px;font-size:16px;text-overflow:ellipsis} /* 16px = iOS zoom hobe na */
+ .swap-btn{width:40px;height:40px}
+ .editor-grid{display:flex;flex-direction:column;flex:none;overflow:visible}
+ .panel{min-height:0;flex:none}
+ .panel textarea{flex:none;height:150px;font-size:16px}
+ .panel.output textarea{height:170px}
+ .intermediate-note{white-space:normal}
+ .suggestions{max-height:none}
+ .panel-actions{height:auto;min-height:48px;flex-wrap:wrap;gap:4px}
+ .icon-btn{height:40px;padding:0 10px;font-size:12.5px}
+ .sug-use{min-height:36px}
+ .sug-close{width:36px;height:36px}
+ .bottom-row{flex-direction:column;align-items:stretch}
+ .hint{max-width:none;justify-content:center;font-size:12px}
+ .translate-btn{width:100%;height:48px;font-size:15px}
+}
+@media (max-width:360px){
+ .status{display:none}
+ .mode{font-size:11.5px}
+}
+@media (hover:none){
+ .swap-btn:hover:not(:disabled){transform:none}
+ .translate-btn:hover:not(:disabled){transform:none}
+}
+</style>
+<script>
+(()=>{
+ const vp=document.querySelector('meta[name="viewport"]');
+ if(vp)vp.content='width=device-width, initial-scale=1, viewport-fit=cover';
+
+ // Phone e translate er por keyboard bondho hoye result e scroll korbe
+ const btn=document.getElementById('translateBtn');
+ const run=btn.onclick;
+ btn.onclick=async e=>{
+  await run.call(btn,e);
+  const result=document.getElementById('resultText');
+  if(matchMedia('(pointer:coarse)').matches&&result.value){
+   document.activeElement.blur();
+   result.closest('.panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+ };
+})();
+</script>
+<style>
+/* MOBILE ONE SCREEN */
+@media (max-width:680px), (max-height:500px) and (pointer:coarse){
+ .app{height:100dvh;min-height:500px;gap:6px;
+  padding:calc(6px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px))}
+ .topbar{height:36px}
+ .logo{width:32px;height:32px}
+ .mode-label,.hint,.footer{display:none}
+ .translator{flex:1;min-height:0;padding:8px}
+ .modes{gap:3px;padding:3px}
+ .mode{height:32px;font-size:12px}
+ .language-row{margin:6px 0}
+ .lang-select{height:38px}
+ .swap-btn{width:36px;height:36px}
+ .editor-grid{flex:1;min-height:0;gap:6px}
+ .panel{flex:1 1 0;min-height:0}
+ .panel.output{position:relative}
+ .panel-head{height:28px}
+ .panel textarea,.panel.output textarea{flex:1;height:auto;min-height:0;padding:8px 12px}
+ .panel-actions{min-height:40px;height:40px;flex-wrap:nowrap}
+ .icon-btn{height:34px;padding:0 8px}
+ .intermediate-note{white-space:nowrap}
+ .suggestions{position:absolute;inset:0;max-height:none;z-index:2}
+ .bottom-row{margin-top:6px}
+ .translate-btn{height:44px}
+ .error{margin-top:6px;padding:6px 10px}
+}
+@media (max-height:500px) and (pointer:coarse){
+ .app{min-height:340px}
+ .topbar{display:none}
+ .modes{grid-template-columns:repeat(4,1fr)}
+ .editor-grid{flex-direction:row}
+}
+</style>
+<style>
+/* MOBILE FONT SIZE */
+@media (max-width:680px), (max-height:500px) and (pointer:coarse){
+ .brand h1{font-size:19px}
+ .status{font-size:12px}
+ .mode{font-size:13.5px}
+ .lang-select{font-size:16px}
+ .panel-head{font-size:13.5px}
+ .panel-head span:last-child{font-size:11px}
+ .panel textarea,.panel.output textarea{font-size:17px;line-height:1.55}
+ .icon-btn{font-size:13px}
+ .counter{font-size:12px}
+ .intermediate-note,.sug-head,.error{font-size:13px}
+ .sug-text{font-size:15px}
+ .sug-badge,.sug-chip{font-size:11.5px}
+ .sug-use{font-size:13px}
+ .translate-btn{font-size:16px}
+}
+@media (max-width:360px){
+ .mode{font-size:12px}
+ .icon-btn{font-size:12px;padding:0 5px;gap:4px}
+ .counter{font-size:11px}
+}
+</style>
 </body>
 </html>
