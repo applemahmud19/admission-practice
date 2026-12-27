@@ -8,12 +8,15 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  // other ফোল্ডার: আগে নতুন ফাইল, ইন্টারনেট না থাকলে cache
+  // other ফোল্ডার: ফাইল খুললে আগে cache (সাথে সাথে খোলে), পেছনে নতুন কপি নামে; sync-এর সময় আগে নেটওয়ার্ক
   if(u.pathname.includes('/other/')){
-    e.respondWith(caches.open('adm-other').then(async c=>{
-      try{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok)await c.put(e.request,r.clone());return r}
-      catch(x){return (await c.match(e.request,{ignoreSearch:true}))||Response.error()}
-    }));
+    const store=caches.open('adm-other');
+    const fresh=(async()=>{const r=await fetch(e.request,{cache:'no-cache'});if(r.ok)await (await store).put(e.request,r.clone());return r})();
+    const saved=store.then(c=>c.match(e.request,{ignoreSearch:true}));
+    e.respondWith(e.request.mode==='navigate'
+      ?saved.then(r=>r||fresh)
+      :fresh.catch(async()=>(await saved)||Response.error()));
+    e.waitUntil(fresh.catch(()=>{}));
     return;
   }
   if(u.pathname.includes('admin'))return;
