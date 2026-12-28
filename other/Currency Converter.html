@@ -1095,10 +1095,13 @@
   }
 
   .hdr-upd-btn {
-    display: none;
-    height: 36px;
-    padding: 0 13px;
-    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 12px;
     border: 1px solid transparent;
     background: var(--accent-soft);
     color: var(--accent);
@@ -1106,10 +1109,26 @@
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    align-items: center;
     gap: 7px;
     white-space: nowrap;
+    touch-action: manipulation;
     transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .hdr-upd-btn .upd-label {
+    display: none;
+  }
+
+  @media (min-width: 860px) {
+    .hdr-upd-btn {
+      width: auto;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 11px;
+    }
+    .hdr-upd-btn .upd-label {
+      display: inline;
+    }
   }
 
   .hdr-upd-btn:hover {
@@ -1259,6 +1278,62 @@
       text-overflow: ellipsis;
     }
   }
+
+  /* Mobile no-scroll override: remove bottom update button & tighten vertical rhythm */
+  @media (max-width: 859px) {
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      gap: clamp(6px, 1.1dvh, 10px);
+      overflow: hidden;
+    }
+    .layout-grid, .left-col {
+      gap: clamp(6px, 1.1dvh, 10px);
+      min-height: 0;
+    }
+    .card {
+      padding: clamp(9px, 1.4dvh, 13px) 14px;
+      border-radius: 19px;
+    }
+    .card-top {
+      margin-bottom: clamp(4px, 0.7dvh, 7px);
+    }
+    .value-row {
+      min-height: clamp(32px, 4.6dvh, 42px);
+    }
+    .val {
+      font-size: clamp(25px, 7.2vw, 34px);
+    }
+    .rate-bar {
+      gap: 5px;
+    }
+    .pad {
+      gap: clamp(5px, 0.9dvh, 8px);
+      margin-top: auto;
+    }
+    .key {
+      height: clamp(40px, 6.2dvh, 52px);
+      border-radius: 14px;
+      font-size: clamp(19px, 2.8dvh, 22px);
+    }
+    .left-col #updBtn {
+      display: none;
+    }
+    .left-col .footer {
+      gap: 0;
+      padding-top: 2px;
+    }
+    .left-col #info {
+      font-size: 10.5px;
+      min-height: 13px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1272,9 +1347,9 @@
       </div>
     </div>
     <div class="header-right">
-      <button type="button" class="hdr-upd-btn" id="updBtnDesk">
-        <svg id="updIconDesk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-        <span id="updLabelDesk">Update Live Rates</span>
+      <button type="button" class="hdr-upd-btn" id="updBtnDesk" aria-label="Update live rates" title="Update live rates">
+        <svg id="updIconDesk" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span id="updLabelDesk" class="upd-label">Update Live Rates</span>
       </button>
       <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">
         <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
