@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" id="meta-theme-color" />
+<title>OneNote X — Futuristic Offline Notepad</title>
+<style>
+  /* ========== ONE UI FUTURISTIC DESIGN TOKENS ========== */
+  :root {
+    --font-sans: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", "Cascadia Code", "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+
+    --radius-xs: 10px;
+    --radius-sm: 14px;
+    --radius-md: 20px;
+    --radius-lg: 26px;
+    --radius-xl: 32px;
+    --radius-pill: 9999px;
+
+    --accent: #3888ff;
+    --accent-soft: rgba(56, 136, 255, 0.16);
+    --accent-glow: rgba(56, 136, 255, 0.35);
+    --accent-text: #ffffff;
+
+    --danger: #ff4d61;
+    --danger-soft: rgba(255, 77, 97, 0.15);
+    --success: #16c784;
+    --success-soft: rgba(22, 199, 132, 0.14);
+    --warning: #f59e0b;
+
+    --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-fast: 160ms var(--ease-oneui);
+    --transition-med: 260ms var(--ease-oneui);
+  }
+
+  /* Accent presets */
+  [data-accent="blue"]   { --accent: #3888ff; --accent-soft: rgba(56, 136, 255, 0.16); --accent-glow: rgba(56, 136, 255, 0.35); }
+  [data-accent="cyan"]   { --accent: #00c4d4; --accent-soft: rgba(0, 196, 212, 0.16); --accent-glow: rgba(0, 196, 212, 0.35); }
+  [data-accent="violet"] { --accent: #8b6eff; --accent-soft: rgba(139, 110, 255, 0.17); --accent-glow: rgba(139, 110, 255, 0.36); }
+  [data-accent="mint"]   { --accent: #10b981; --accent-soft: rgba(16, 185, 129, 0.16); --accent-glow: rgba(16, 185, 129, 0.35); }
+
+  /* Dark Mode — True AMOLED Futuristic One UI */
+  [data-theme="dark"] {
+    --bg: #050507;
+    --bg-elevated: #0e1015;
+    --surface: #14171f;
+    --surface-hover: #1b1f29;
+    --surface-active: #222735;
+    --glass: rgba(18, 21, 29, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --border: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f5f7fb;
+    --text-secondary: #9aa3b2;
+    --text-muted: #687182;
+    --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
+    --shadow-float: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08);
+    --grid-tint: radial-gradient(circle at 18% 0%, var(--accent-soft), transparent 42%),
+                 radial-gradient(circle at 85% 95%, rgba(139, 110, 255, 0.08), transparent 45%);
+  }
+
+  /* Light Mode — Crisp One UI Soft Canvas */
+  [data-theme="light"] {
+    --bg: #f1f3f7;
+    --bg-elevated: #e8ebf1;
+    --surface: #ffffff;
+    --surface-hover: #f7f9fc;
+    --surface-active: #eef2f8;
+    --glass: rgba(255, 255, 255, 0.84);
+    --glass-border: rgba(17, 24, 39, 0.08);
+    --border: rgba(17, 24, 39, 0.07);
+    --border-strong: rgba(17, 24, 39, 0.13);
+    --text: #10151f;
+    --text-secondary: #535d6e;
+    --text-muted: #848f9f;
+    --shadow-card: 0 6px 24px rgba(15, 23, 42, 0.06);
+    --shadow-float: 0 12px 34px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    --grid-tint: radial-gradient(circle at 15% 0%, var(--accent-soft), transparent 40%),
+                 radial-gradient(circle at 90% 100%, rgba(16, 185, 129, 0.06), transparent 45%);
+  }
+
+  /* ========== RESET & BASE ========== */
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: var(--grid-tint);
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+    outline: none;
+    border: none;
+    background: none;
+  }
+  button { cursor: pointer; user-select: none; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  svg { display: block; flex-shrink: 0; }
+
+  /* Subtle custom scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+  /* ========== APP SHELL ========== */
+  .app {
+    position: relative; z-index: 1;
+    display: flex;
+    width: 100%; height: 100%;
+    overflow: hidden;
+  }
+
+  /* Desktop Navigation Rail */
+  .nav-rail {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 72px;
+    padding: 18px 10px;
+    gap: 8px;
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 44px; height: 44px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--accent), #6b4eff);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 6px 18px var(--accent-glow);
+    margin-bottom: 14px;
+  }
+
+  .rail-btn {
+    width: 48px; height: 48px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    position: relative;
+  }
+  .rail-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .rail-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .rail-btn.active::before {
+    content: "";
+    position: absolute; left: -10px; top: 12px; bottom: 12px;
+    width: 3.5px; border-radius: 0 4px 4px 0;
+    background: var(--accent);
+  }
+  .rail-spacer { flex: 1; }
+
+  /* ========== SIDEBAR / NOTES LIST PANE ========== */
+  .sidebar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    flex-shrink: 0;
+    position: relative;
+    transition: width var(--transition-med), opacity var(--transition-med), transform var(--transition-med);
+  }
+
+  /* One UI Large Header (Viewing Area) */
+  .sidebar-header {
+    padding: 22px 20px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .header-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .oneui-title-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .oneui-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pulse-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 3px var(--success-soft);
+  }
+  .bd-clock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-del-btn {
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    background: transparent;
+    transition: all var(--transition-fast);
+  }
+  .card-del-btn:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .icon-btn.danger-hover:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .oneui-title {
+    margin: 2px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: var(--radius-pill);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all var(--transition-fast);
+  }
+  .icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+  .icon-btn:active { transform: scale(0.93); }
+  .icon-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .icon-btn.sm { width: 34px; height: 34px; }
+  .icon-btn.ghost { background: transparent; border-color: transparent; }
+  .icon-btn.ghost:hover { background: var(--surface-hover); border-color: transparent; }
+
+  /* Search Pill */
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute; left: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 42px 0 44px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+    color: var(--text);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search-clear {
+    position: absolute; right: 10px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    color: var(--text-muted);
+  }
+  .search-clear.visible { display: flex; }
+  .search-clear:hover { background: var(--surface-hover); color: var(--text); }
+
+  /* Category / Filter Pills */
+  .chips-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 20px 10px;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+  }
+  .chip:hover { color: var(--text); background: var(--surface-hover); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-text);
+    box-shadow: 0 4px 14px var(--accent-glow);
+  }
+  .chip-count {
+    font-size: 11px;
+    opacity: 0.78;
+    font-weight: 600;
+  }
+
+  /* List Meta Bar */
+  .list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .sort-select {
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .sort-select:hover { background: var(--surface); color: var(--text); }
+  .sort-select option { background: var(--surface); color: var(--text); }
+
+  /* Notes Container */
+  .notes-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 16px 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .notes-scroll.grid-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px;
+  }
+
+  .section-label {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 6px 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* One UI Rounded Note Card */
+  .note-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    text-align: left;
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    overflow: hidden;
+  }
+  .note-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .note-card:active { transform: scale(0.985); }
+  .note-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, var(--accent-soft), var(--surface) 75%);
+    box-shadow: 0 0 0 1px var(--accent), var(--shadow-card);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .card-badges .pin-icon { color: var(--accent); }
+  .card-badges .lock-icon { color: var(--warning); }
+
+  .card-preview {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .notes-scroll.grid-mode .card-preview { -webkit-line-clamp: 3; }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .card-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+  .cat-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .card-mini-progress {
+    width: 100%; height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .card-mini-progress > span {
+    display: block; height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width var(--transition-med);
+  }
+
+  /* Empty State */
+  .empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 56px 24px;
+    color: var(--text-muted);
+    gap: 12px;
+  }
+  .empty-icon-wrap {
+    width: 64px; height: 64px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--text); margin: 0; }
+  .empty-sub { font-size: 13px; max-width: 260px; margin: 0; }
+
+  /* Floating Action Button (One UI) */
+  .fab {
+    position: fixed;
+    right: 20px;
+    bottom: 88px;
+    z-index: 30;
+    height: 58px;
+    min-width: 58px;
+    padding: 0 20px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent), #5568ff);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 10px 28px var(--accent-glow), 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .fab:hover { transform: translateY(-2px); }
+  .fab:active { transform: scale(0.94); }
+
+  /* Mobile Floating Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 16px; right: 16px; bottom: 14px;
+    z-index: 25;
+    height: 62px;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px;
+  }
+  .bnav-btn {
+    flex: 1;
+    height: 46px;
+    border-radius: var(--radius-pill);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all var(--transition-fast);
+  }
+  .bnav-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* ========== EDITOR PANE ========== */
+  .editor-pane {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    transform: translateX(100%);
+    transition: transform var(--transition-med);
+  }
+  .editor-pane.open { transform: translateX(0); }
+
+  .editor-empty {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 40px;
+  }
+  .editor-active-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Editor Top Bar */
+  .editor-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    flex-shrink: 0;
+  }
+  .et-left, .et-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .save-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .save-pill .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .save-pill.saving .status-dot { background: var(--warning); }
+
+  /* Focus Timer Pill */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+  }
+  .timer-pill.running {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Editor Scrollable Content */
+  .editor-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 20px 136px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .editor-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-select-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .cat-select-pill select {
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    padding-right: 4px;
+  }
+  .cat-select-pill select option { background: var(--surface); color: var(--text); }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .mode-btn {
+    height: 26px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all var(--transition-fast);
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .editor-title {
+    width: 100%;
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    background: transparent;
+    color: var(--text);
+    padding: 4px 0;
+  }
+  .editor-title::placeholder { color: var(--text-muted); }
+
+  /* Tags Strip */
+  .tags-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.7;
+    padding: 0;
+  }
+  .tag-remove:hover { opacity: 1; }
+  .tag-input {
+    min-width: 96px;
+    max-width: 160px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .tag-input::placeholder { color: var(--text-muted); }
+
+  /* True WYSIWYG Rich Text Editor */
+  .editor-rich {
+    width: 100%;
+    min-height: 220px;
+    flex: 1 0 auto;
+    background: transparent;
+    color: var(--text);
+    font-size: 15.5px;
+    line-height: 1.72;
+    padding: 6px 0 12px;
+    outline: none;
+    word-break: break-word;
+  }
+  .editor-rich:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .editor-rich h1, .editor-rich h2, .editor-rich h3 {
+    margin: 14px 0 6px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  .editor-rich h2 { font-size: 21px; }
+  .editor-rich h3 { font-size: 17.5px; }
+  .editor-rich ul, .editor-rich ol { padding-left: 22px; margin: 8px 0; }
+  .editor-rich li { margin: 3px 0; }
+  .editor-rich blockquote {
+    margin: 12px 0;
+    padding: 10px 16px;
+    border-left: 3.5px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 14px 14px 0;
+    color: var(--text-secondary);
+  }
+  .editor-rich code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 6px;
+    color: var(--accent);
+  }
+  .editor-rich mark {
+    background: var(--accent-soft);
+    color: var(--text);
+    padding: 1px 5px;
+    border-radius: 6px;
+  }
+  .editor-rich b, .editor-rich strong { font-weight: 700; color: var(--text); }
+  .editor-rich hr { border: none; border-top: 1px solid var(--border-strong); margin: 16px 0; }
+
+  /* Markdown Preview */
+  .preview-body {
+    font-size: 15.5px;
+    line-height: 1.72;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .preview-body h1 { font-size: 24px; margin: 16px 0 8px; letter-spacing: -0.02em; }
+  .preview-body h2 { font-size: 20px; margin: 14px 0 6px; letter-spacing: -0.015em; }
+  .preview-body h3 { font-size: 17px; margin: 12px 0 4px; }
+  .preview-body p { margin: 8px 0; }
+  .preview-body ul { padding-left: 22px; margin: 8px 0; }
+  .preview-body blockquote {
+    margin: 12px 0;
+    padding: 10px 16px;
+    border-left: 3.5px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 14px 14px 0;
+    color: var(--text-secondary);
+  }
+  .preview-body code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .preview-body pre {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 16px;
+    overflow-x: auto;
+  }
+  .preview-body pre code { background: none; border: none; padding: 0; }
+  .preview-body hr { border: none; border-top: 1px solid var(--border-strong); margin: 16px 0; }
+
+  /* Checklist Section inside Editor */
+  .checklist-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .checklist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 8px;
+    border: 2px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    transition: all var(--transition-fast);
+  }
+  .check-box.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-text {
+    flex: 1;
+    font-size: 14.5px;
+    background: transparent;
+    color: var(--text);
+  }
+  .check-text.done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .check-add-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .check-add-input {
+    flex: 1;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    font-size: 13.5px;
+  }
+
+  /* Attached Drawings */
+  .sketches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .sketch-card {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .sketch-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sketch-del {
+    position: absolute; top: 8px; right: 8px;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Floating Formatting Toolbar (Bottom Thumb Reach) */
+  .editor-toolbar-wrap {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 10px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .editor-toolbar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-float);
+  }
+  .editor-toolbar::-webkit-scrollbar { display: none; }
+
+  .tb-btn {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+  }
+  .tb-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .tb-btn.active { background: var(--accent-soft); color: var(--accent); }
+  .tb-sep {
+    width: 1px; height: 20px;
+    background: var(--border-strong);
+    margin: 0 3px;
+    flex-shrink: 0;
+  }
+
+  .stats-bar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    padding: 3px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    border: 1px solid var(--border);
+  }
+
+  /* Locked Note Overlay */
+  .lock-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 32px;
+    text-align: center;
+  }
+  .lock-circle {
+    width: 68px; height: 68px;
+    border-radius: 24px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pin-input {
+    width: 190px;
+    height: 48px;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 0.45em;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+  }
+  .pin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  /* Primary Pill Button */
+  .btn-primary {
+    height: 42px;
+    padding: 0 20px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 6px 18px var(--accent-glow);
+    transition: transform var(--transition-fast), opacity var(--transition-fast);
+  }
+  .btn-primary:hover { opacity: 0.94; }
+  .btn-primary:active { transform: scale(0.96); }
+
+  .btn-secondary {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn-secondary:hover { background: var(--surface-hover); }
+
+  .btn-danger {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+
+  /* ========== MODALS & SHEETS (One UI Bottom Sheet Feel) ========== */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(0, 0, 0, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px 30px 0 0;
+    padding: 20px 22px 28px;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: sheetUp 220ms var(--ease-oneui);
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 40px; height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    margin: -6px auto 2px;
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-title { margin: 0; font-size: 19px; font-weight: 700; }
+
+  .settings-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 14.5px; font-weight: 500; }
+  .settings-sub { font-size: 12px; color: var(--text-muted); }
+
+  .accent-swatches {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    transition: transform var(--transition-fast);
+  }
+  .swatch.active {
+    border-color: var(--text);
+    transform: scale(1.12);
+  }
+
+  /* Sketch Canvas Modal */
+  .canvas-box {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #10141d;
+    touch-action: none;
+  }
+  #sketch-canvas {
+    display: block;
+    width: 100%;
+    height: 290px;
+    cursor: crosshair;
+  }
+  .canvas-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pen-colors { display: flex; align-items: center; gap: 7px; }
+  .pen-color {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+  .pen-color.active { border-color: var(--text); transform: scale(1.12); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 92px;
+    transform: translate(-50%, 16px);
+    z-index: 120;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-float);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 220ms var(--ease-oneui);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Menu popover */
+  .menu-wrap { position: relative; }
+  .dropdown-menu {
+    position: absolute;
+    right: 0; top: 46px;
+    min-width: 205px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 60;
+  }
+  .dropdown-menu.open { display: flex; }
+  .menu-item {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text);
+    text-align: left;
+    transition: background var(--transition-fast);
+  }
+  .menu-item:hover { background: var(--surface-hover); }
+  .menu-item.danger { color: var(--danger); }
+
+  /* Trash Banner */
+  .trash-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    margin: 0 16px 8px;
+    border-radius: var(--radius-md);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .trash-banner.show { display: flex; }
+
+  /* Ambient Audio Pill inside Settings / Toolbar */
+  .audio-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  .audio-bars span {
+    width: 2.5px;
+    height: 5px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+  .playing .audio-bars span:nth-child(1) { animation: bar 0.7s infinite ease-in-out; }
+  .playing .audio-bars span:nth-child(2) { animation: bar 0.7s 0.2s infinite ease-in-out; }
+  .playing .audio-bars span:nth-child(3) { animation: bar 0.7s 0.4s infinite ease-in-out; }
+  @keyframes bar {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+
+  /* ========== DESKTOP / TABLET RESPONSIVE ========== */
+  @media (min-width: 768px) {
+    .nav-rail { display: flex; }
+    .bottom-nav { display: none; }
+    .sidebar {
+      width: 350px;
+      border-right: 1px solid var(--border);
+    }
+    .notes-scroll { padding-bottom: 24px; }
+    .notes-scroll.grid-mode { grid-template-columns: 1fr; }
+    .fab {
+      right: auto;
+      left: 266px;
+      bottom: 22px;
+      height: 52px;
+      padding: 0 18px;
+      border-radius: 18px;
+    }
+    .editor-pane {
+      position: relative;
+      inset: auto;
+      flex: 1;
+      transform: none;
+      background: transparent;
+      z-index: 1;
+    }
+    .editor-back-btn { display: none !important; }
+    .modal-backdrop { align-items: center; padding: 20px; }
+    .modal-sheet { border-radius: 30px; }
+    .toast { bottom: 28px; }
+
+    /* Zen Focus Mode */
+    .app.zen .nav-rail,
+    .app.zen .sidebar,
+    .app.zen .fab {
+      display: none !important;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .sidebar { width: 390px; }
+    .fab { left: 306px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- Desktop Navigation Rail -->
+  <nav class="nav-rail" aria-label="Primary navigation">
+    <div class="brand-mark" title="OneNote X">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+    </div>
+    <button class="rail-btn active" data-nav="all" title="All Notes" aria-label="All Notes">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="pinned" title="Pinned Notes" aria-label="Pinned Notes">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="tasks" title="Checklists" aria-label="Checklists">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.5"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="archive" title="Archive" aria-label="Archive">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="2"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+    </button>
+    <button class="rail-btn" data-nav="trash" title="Trash" aria-label="Trash">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="rail-theme-btn" title="Toggle Theme" aria-label="Toggle Theme">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="rail-theme-icon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+    <button class="rail-btn" id="rail-settings-btn" title="Settings & Backup" aria-label="Settings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Sidebar / Notes List -->
+  <aside class="sidebar">
+    <header class="sidebar-header">
+      <div class="header-top-row">
+        <div class="oneui-title-wrap">
+          <span class="oneui-eyebrow"><span class="pulse-dot"></span> OFFLINE VAULT <span class="bd-clock-pill" id="bd-clock">BD --:--</span></span>
+          <h1 class="oneui-title" id="sidebar-title">All Notes</h1>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="view-toggle-btn" title="Toggle Grid/List" aria-label="Toggle Grid or List View">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="view-toggle-icon"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button class="icon-btn" id="mobile-settings-btn" title="Settings" aria-label="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Search notes, tags..." autocomplete="off" />
+        <button class="search-clear" id="search-clear" aria-label="Clear search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="chips-row" id="category-chips"></div>
+
+    <div class="trash-banner" id="trash-banner">
+      <span>Items in trash can be restored</span>
+      <button class="btn-danger" id="empty-trash-btn" style="height:30px;padding:0 12px;font-size:12px;">Empty</button>
+    </div>
+
+    <div class="list-meta">
+      <span id="notes-count-label">0 notes</span>
+      <select id="sort-select" class="sort-select" aria-label="Sort notes">
+        <option value="updated">Sort: Updated</option>
+        <option value="created">Sort: Created</option>
+        <option value="title">Sort: Title</option>
+        <option value="words">Sort: Length</option>
+      </select>
+    </div>
+
+    <div class="notes-scroll grid-mode" id="notes-list"></div>
+  </aside>
+
+  <!-- Main Editor Pane -->
+  <main class="editor-pane" id="editor-pane">
+    <div class="editor-empty" id="editor-empty">
+      <div class="empty-icon-wrap" style="width:76px;height:76px;border-radius:26px;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+      <h2 class="empty-title" style="font-size:19px;">Select a note or create one</h2>
+      <p class="empty-sub">Everything saves automatically on your device with zero internet required.</p>
+      <button class="btn-primary" id="empty-new-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        New Note
+      </button>
+    </div>
+
+    <div class="editor-active-wrap" id="editor-active-wrap" style="display:none;">
+      <!-- Top Bar -->
+      <div class="editor-topbar">
+        <div class="et-left">
+          <button class="icon-btn ghost editor-back-btn" id="editor-back-btn" aria-label="Back to notes">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="save-pill" id="save-pill">
+            <span class="status-dot"></span>
+            <span id="save-text">Saved</span>
+          </span>
+        </div>
+
+        <div class="et-right">
+          <button class="timer-pill" id="timer-pill" title="Focus Timer (Click to start/pause, double-click to reset)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>
+            <span id="timer-display">25:00</span>
+          </button>
+          <button class="icon-btn sm ghost" id="pin-btn" title="Pin Note" aria-label="Pin Note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+          </button>
+          <button class="icon-btn sm ghost danger-hover" id="topbar-delete-btn" title="Delete Note" aria-label="Delete Note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+          <button class="icon-btn sm ghost" id="zen-btn" title="Focus Mode" aria-label="Toggle Focus Mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+          <div class="menu-wrap">
+            <button class="icon-btn sm ghost" id="note-menu-btn" title="More Actions" aria-label="More Actions">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </button>
+            <div class="dropdown-menu" id="note-menu">
+              <button class="menu-item" id="menu-lock">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span id="menu-lock-label">Lock with PIN</span>
+              </button>
+              <button class="menu-item" id="menu-sketch">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+                <span>Add Sketch Canvas</span>
+              </button>
+              <button class="menu-item" id="menu-duplicate">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Duplicate Note</span>
+              </button>
+              <button class="menu-item" id="menu-restore" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Restore from Trash</span>
+              </button>
+              <button class="menu-item" id="menu-archive">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="2"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+                <span id="menu-archive-label">Archive Note</span>
+              </button>
+              <button class="menu-item" id="menu-export-md">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Export Markdown (.md)</span>
+              </button>
+              <button class="menu-item" id="menu-export-txt">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+                <span>Export Text (.txt)</span>
+              </button>
+              <button class="menu-item" id="menu-copy">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/></svg>
+                <span>Copy Content</span>
+              </button>
+              <button class="menu-item danger" id="menu-delete">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span id="menu-delete-label">Move to Trash</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked View -->
+      <div class="lock-screen" id="lock-screen" style="display:none;">
+        <div class="lock-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 style="margin:0;font-size:21px;">Protected Note</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--text-secondary);max-width:260px;">Enter your 4-digit PIN to unlock this note locally.</p>
+        <input type="password" inputmode="numeric" maxlength="4" class="pin-input" id="unlock-pin-input" placeholder="••••" />
+        <button class="btn-primary" id="unlock-btn">Unlock Note</button>
+      </div>
+
+      <!-- Editable Surface -->
+      <div class="editor-scroll" id="editor-scroll">
+        <div class="editor-meta-row">
+          <label class="cat-select-pill">
+            <span class="cat-dot" id="editor-cat-dot" style="background:var(--accent);"></span>
+            <select id="editor-cat-select" aria-label="Note Category">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Ideas">Ideas</option>
+              <option value="Tech">Tech</option>
+            </select>
+          </label>
+          <span style="font-size:12px;color:var(--text-muted);" id="editor-date-label"></span>
+          <span class="save-pill" style="margin-left:auto;font-size:11px;padding:4px 10px;">Live Rich Text</span>
+        </div>
+
+        <input type="text" id="editor-title" class="editor-title" placeholder="Note title..." maxlength="140" />
+
+        <div class="tags-wrap" id="tags-wrap">
+          <div id="tags-list" style="display:inline-flex;flex-wrap:wrap;gap:6px;"></div>
+          <input type="text" id="tag-input" class="tag-input" placeholder="+ Add tag" maxlength="24" />
+        </div>
+
+        <!-- Body (True WYSIWYG Live Rich Text Editor) -->
+        <div id="editor-body" class="editor-rich" contenteditable="true" spellcheck="true" data-placeholder="Start writing here... Select text and tap any icon below to format instantly."></div>
+
+        <!-- Interactive Checklist Card -->
+        <div class="checklist-card" id="checklist-card">
+          <div class="checklist-head">
+            <span style="display:inline-flex;align-items:center;gap:7px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.5"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+              Tasks Checklist
+            </span>
+            <span id="checklist-progress-label">0 / 0</span>
+          </div>
+          <div class="card-mini-progress"><span id="checklist-progress-bar" style="width:0%;"></span></div>
+          <div id="checklist-items"></div>
+          <div class="check-add-row">
+            <input type="text" id="check-add-input" class="check-add-input" placeholder="Add a new task and press Enter..." />
+            <button class="icon-btn sm active" id="check-add-btn" aria-label="Add task">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sketches Gallery -->
+        <div class="sketches-grid" id="sketches-grid"></div>
+      </div>
+
+      <!-- Floating Bottom Formatting Toolbar -->
+      <div class="editor-toolbar-wrap" id="editor-toolbar-wrap">
+        <div class="stats-bar">
+          <span id="stat-words">0 words</span>
+          <span id="stat-chars">0 chars</span>
+          <span id="stat-read">1 min read</span>
+        </div>
+        <div class="editor-toolbar">
+          <button class="tb-btn" data-fmt="bold" title="Bold">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="italic" title="Italic">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="underline" title="Underline">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="highlight" title="Highlight">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="heading" title="Heading">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h8"/><path d="M4 18V6"/><path d="M12 18V6"/><path d="M17 12l3-2v8"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="list" title="Bullet List">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="quote" title="Quote">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="code" title="Code Block">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </button>
+          <button class="tb-btn" data-fmt="time" title="Insert Timestamp">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" id="sketch-open-btn" title="Draw Sketch">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          </button>
+          <button class="tb-btn" id="voice-btn" title="Voice Dictation">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+          <button class="tb-btn" id="ambient-btn" title="Focus Ambient Sound">
+            <span class="audio-bars"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Floating Action Button -->
+<button class="fab" id="fab-new" aria-label="Create new note">
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  <span>New Note</span>
+</button>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <button class="bnav-btn active" data-nav="all">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/></svg>
+    <span>Notes</span>
+  </button>
+  <button class="bnav-btn" data-nav="pinned">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+    <span>Pinned</span>
+  </button>
+  <button class="bnav-btn" data-nav="tasks">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="6" height="6" rx="1.5"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/></svg>
+    <span>Tasks</span>
+  </button>
+  <button class="bnav-btn" data-nav="archive">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="2"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+    <span>Archive</span>
+  </button>
+  <button class="bnav-btn" data-nav="trash">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+    <span>Trash</span>
+  </button>
+</nav>
+
+<!-- Settings & Backup Modal -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Appearance & Backup</h2>
+      <button class="icon-btn sm" data-close="settings-modal" aria-label="Close">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Display Mode</div>
+          <div class="settings-sub">Switch between AMOLED dark and One UI light</div>
+        </div>
+        <button class="btn-secondary" id="settings-theme-btn">Dark</button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Accent Color</div>
+          <div class="settings-sub">Futuristic system tint</div>
+        </div>
+        <div class="accent-swatches">
+          <button class="swatch active" data-set-accent="blue" style="background:#3888ff;" aria-label="Blue"></button>
+          <button class="swatch" data-set-accent="cyan" style="background:#00c4d4;" aria-label="Cyan"></button>
+          <button class="swatch" data-set-accent="violet" style="background:#8b6eff;" aria-label="Violet"></button>
+          <button class="swatch" data-set-accent="mint" style="background:#10b981;" aria-label="Mint"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Export Full Backup</div>
+          <div class="settings-sub">Save all notes locally as a JSON file</div>
+        </div>
+        <button class="btn-secondary" id="export-json-btn">Export</button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Import Backup</div>
+          <div class="settings-sub">Restore notes from a JSON backup</div>
+        </div>
+        <label class="btn-secondary" style="cursor:pointer;">
+          Import
+          <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">Offline Storage Used</div>
+          <div class="settings-sub" id="storage-info">Calculating...</div>
+        </div>
+        <span class="save-pill"><span class="status-dot"></span> Local</span>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--text-muted);text-align:center;">
+      Shortcuts: Ctrl+N New note, Ctrl+K Search, Esc Close panel
+    </div>
+  </div>
+</div>
+
+<!-- Set PIN Modal -->
+<div class="modal-backdrop" id="pin-modal">
+  <div class="modal-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="pin-modal-title">Lock Note with PIN</h2>
+      <button class="icon-btn sm" data-close="pin-modal" aria-label="Close">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <p style="margin:0;font-size:13.5px;color:var(--text-secondary);" id="pin-modal-desc">Choose a 4-digit PIN. It is hashed and saved only on this device.</p>
+    <div style="display:flex;justify-content:center;padding:8px 0;">
+      <input type="password" inputmode="numeric" maxlength="4" id="set-pin-input" class="pin-input" placeholder="••••" />
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn-secondary" data-close="pin-modal">Cancel</button>
+      <button class="btn-primary" id="save-pin-btn">Save PIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sketch Canvas Modal -->
+<div class="modal-backdrop" id="sketch-modal">
+  <div class="modal-sheet" style="max-width:600px;">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Sketch Pad</h2>
+      <button class="icon-btn sm" data-close="sketch-modal" aria-label="Close">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="canvas-box">
+      <canvas id="sketch-canvas" width="560" height="290"></canvas>
+    </div>
+    <div class="canvas-tools">
+      <div class="pen-colors">
+        <button class="pen-color active" data-pen="#3888ff" style="background:#3888ff;" aria-label="Blue pen"></button>
+        <button class="pen-color" data-pen="#ffffff" style="background:#ffffff;" aria-label="White pen"></button>
+        <button class="pen-color" data-pen="#00c4d4" style="background:#00c4d4;" aria-label="Cyan pen"></button>
+        <button class="pen-color" data-pen="#10b981" style="background:#10b981;" aria-label="Mint pen"></button>
+        <button class="pen-color" data-pen="#ff4d61" style="background:#ff4d61;" aria-label="Red pen"></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn-secondary" id="sketch-clear-btn" style="height:36px;padding:0 13px;font-size:12.5px;">Clear</button>
+        <button class="btn-primary" id="sketch-save-btn" style="height:36px;padding:0 15px;font-size:12.5px;">Attach</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal (Replaces native confirm) -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-sheet" style="max-width:400px;">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="confirm-title">Confirm Action</h2>
+    <p style="margin:0;font-size:14px;color:var(--text-secondary);" id="confirm-desc">Are you sure?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn-secondary" data-close="confirm-modal">Cancel</button>
+      <button class="btn-danger" id="confirm-ok-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg">Saved</span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'onenote_x_v1_data';
+  const PREFS_KEY = 'onenote_x_v1_prefs';
+
+  const CATEGORY_COLORS = {
+    Personal: '#3888ff',
+    Work: '#8b6eff',
+    Ideas: '#00c4d4',
+    Tech: '#10b981'
+  };
+
+  /* Default starter notes so first launch looks polished & immediately usable */
+  const DEFAULT_NOTES = [
+    {
+      id: 'n_welcome',
+      title: 'Welcome to OneNote X',
+      body: '<p>Your futuristic offline notepad inspired by One UI.</p><h2>Core Features</h2><ul><li><strong>100% Offline</strong>: Everything saves automatically in your browser storage.</li><li><strong>Live Rich Text</strong>: Select text and tap Bold, Italic, Heading, or Highlight &mdash; zero symbols to type.</li><li><strong>Private Vault</strong>: Lock sensitive notes with a local 4-digit PIN.</li><li><strong>Sketch Canvas</strong>: Attach freehand drawings directly inside notes.</li><li><strong>Focus Timer &amp; Audio</strong>: Built-in 25-minute timer and offline ambient sound.</li></ul><blockquote>Press <strong>Ctrl+N</strong> on desktop or tap <strong>New Note</strong> to begin.</blockquote>',
+      category: 'Personal',
+      tags: ['guide', 'offline'],
+      pinned: true,
+      archived: false,
+      trashed: false,
+      locked: false,
+      pinHash: null,
+      checklist: [
+        { id: 'c1', text: 'Try switching Dark and Light mode in Settings', done: false },
+        { id: 'c2', text: 'Test adding a freehand sketch below', done: false },
+        { id: 'c3', text: 'Export a JSON backup to keep a safe copy', done: false }
+      ],
+      sketches: [],
+      createdAt: Date.now() - 3600000 * 5,
+      updatedAt: Date.now() - 3600000 * 2
+    },
+    {
+      id: 'n_roadmap',
+      title: 'Weekly Focus Plan',
+      body: '<p>Keep priorities clear and distraction-free.</p><h3>Top Outcomes</h3><ol><li>Finish main project draft</li><li>Review key milestones and timeline</li><li>Organize personal notes by tags</li></ol><p>Use the <strong>25:00 timer</strong> in the top bar for deep work sprints.</p>',
+      category: 'Work',
+      tags: ['planning', 'focus'],
+      pinned: false,
+      archived: false,
+      trashed: false,
+      locked: false,
+      pinHash: null,
+      checklist: [
+        { id: 'c4', text: 'Deep work block 1 (25 min)', done: true },
+        { id: 'c5', text: 'Update project checklist', done: false }
+      ],
+      sketches: [],
+      createdAt: Date.now() - 3600000 * 14,
+      updatedAt: Date.now() - 3600000 * 8
+    },
+    {
+      id: 'n_ideas',
+      title: 'Futuristic UI Concepts',
+      body: '<ul><li>Generous rounded cards for one-handed mobile comfort</li><li>True AMOLED dark theme with subtle frosted glass</li><li>Instant local search with zero server latency</li></ul><p><mark>Tip: Select any text and tap the toolbar icons below to style it instantly.</mark></p>',
+      category: 'Ideas',
+      tags: ['design', 'oneui'],
+      pinned: false,
+      archived: false,
+      trashed: false,
+      locked: false,
+      pinHash: null,
+      checklist: [],
+      sketches: [],
+      createdAt: Date.now() - 3600000 * 26,
+      updatedAt: Date.now() - 3600000 * 22
+    }
+  ];
+
+  /* ========== STATE ========== */
+  let state = {
+    notes: [],
+    selectedId: null,
+    nav: 'all', // all | pinned | tasks | archive | trash
+    category: 'All',
+    search: '',
+    sort: 'updated',
+    gridView: true,
+    editorMode: 'edit', // edit | preview
+    unlockedIds: new Set(),
+    theme: 'dark',
+    accent: 'blue'
+  };
+
+  let saveTimer = null;
+  let toastTimer = null;
+  let confirmCallback = null;
+  let timerInterval = null;
+  let timerSeconds = 25 * 60;
+  let timerRunning = false;
+  let recognition = null;
+  let isRecording = false;
+  let audioCtx = null;
+  let ambientNode = null;
+  let ambientPlaying = false;
+
+  /* ========== SAFE STORAGE ========== */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) state.notes = parsed;
+      } else {
+        state.notes = JSON.parse(JSON.stringify(DEFAULT_NOTES));
+        persistNotes();
+      }
+    } catch (e) {
+      state.notes = JSON.parse(JSON.stringify(DEFAULT_NOTES));
+    }
+
+    try {
+      const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      if (prefs.theme === 'light' || prefs.theme === 'dark') state.theme = prefs.theme;
+      if (['blue', 'cyan', 'violet', 'mint'].includes(prefs.accent)) state.accent = prefs.accent;
+      if (typeof prefs.gridView === 'boolean') state.gridView = prefs.gridView;
+      if (prefs.sort) state.sort = prefs.sort;
+    } catch (e) {}
+  }
+
+  function persistNotes() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+    } catch (e) {
+      showToast('Storage full. Export backup soon.');
+    }
+    updateStorageInfo();
+  }
+
+  function persistPrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        theme: state.theme,
+        accent: state.accent,
+        gridView: state.gridView,
+        sort: state.sort
+      }));
+    } catch (e) {}
+  }
+
+  function updateStorageInfo() {
+    const el = document.getElementById('storage-info');
+    if (!el) return;
+    try {
+      const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+      const kb = (bytes / 1024).toFixed(1);
+      el.textContent = `${state.notes.length} notes (${kb} KB used)`;
+    } catch (e) {
+      el.textContent = `${state.notes.length} notes saved`;
+    }
+  }
+
+  /* ========== HELPERS ========== */
+  const $ = (id) => document.getElementById(id);
+
+  function uid() {
+    return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function simpleHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const BD_TZ = 'Asia/Dhaka';
+
+  function formatBDDateTime(ts) {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: BD_TZ,
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).format(new Date(ts)) + ' BST';
+    } catch (e) {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function updateBDClock() {
+    const el = document.getElementById('bd-clock');
+    if (!el) return;
+    try {
+      const t = new Intl.DateTimeFormat('en-US', {
+        timeZone: BD_TZ,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(new Date());
+      el.textContent = `BD ${t}`;
+    } catch (e) {
+      el.textContent = 'BD';
+    }
+  }
+
+  function formatRelDate(ts) {
+    const diff = Date.now() - ts;
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return 'Just now';
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    const day = Math.floor(hr / 24);
+    if (day < 7) return `${day}d ago`;
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: BD_TZ,
+        month: 'short',
+        day: 'numeric'
+      }).format(new Date(ts));
+    } catch (e) {
+      return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+  }
+
+  function htmlToPlain(html) {
+    const div = document.createElement('div');
+    div.innerHTML = html || '';
+    return (div.textContent || div.innerText || '').trim();
+  }
+
+  function ensureRichHtml(raw) {
+    if (!raw) return '';
+    if (/<[a-z][\s\S]*>/i.test(raw)) return raw;
+    return renderMarkdown(raw);
+  }
+
+  function wordCount(text) {
+    const cleaned = htmlToPlain(text);
+    return cleaned ? cleaned.split(/\s+/).length : 0;
+  }
+
+  function getSelectedNote() {
+    return state.notes.find((n) => n.id === state.selectedId) || null;
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    $('toast-msg').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function setSaveStatus(saving) {
+    const pill = $('save-pill');
+    const txt = $('save-text');
+    if (saving) {
+      pill.classList.add('saving');
+      txt.textContent = 'Saving...';
+    } else {
+      pill.classList.remove('saving');
+      txt.textContent = 'Saved';
+    }
+  }
+
+  /* Simple Offline Markdown Renderer (safe escaped) */
+  function renderMarkdown(md) {
+    let html = escapeHtml(md || '');
+    // Code blocks
+    html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    // Inline code
+    html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    // Headings
+    html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+    // Horizontal rule
+    html = html.replace(/^---$/gm, '<hr />');
+    // Blockquotes
+    html = html.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+    // Bold & Italic
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    // Lists
+    html = html.replace(/^- (.*)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`);
+    // Line breaks
+    html = html.replace(/\n{2,}/g, '</p><p>');
+    html = html.replace(/\n/g, '<br />');
+    return `<p>${html}</p>`
+      .replace(/<p><(h[1-3]|ul|pre|blockquote|hr)/g, '<$1')
+      .replace(/<\/(h[1-3]|ul|pre|blockquote)><\/p>/g, '</$1>')
+      .replace(/<p><\/p>/g, '');
+  }
+
+  /* ========== THEME & ACCENT ========== */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-accent', state.accent);
+    $('meta-theme-color').setAttribute('content', state.theme === 'dark' ? '#050507' : '#f1f3f7');
+    $('settings-theme-btn').textContent = state.theme === 'dark' ? 'Dark' : 'Light';
+
+    const icon = $('rail-theme-icon');
+    if (state.theme === 'dark') {
+      icon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+    }
+
+    document.querySelectorAll('.swatch').forEach((s) => {
+      s.classList.toggle('active', s.dataset.setAccent === state.accent);
+    });
+  }
+
+  /* ========== FILTERING & SORTING ========== */
+  function getFilteredNotes() {
+    const q = state.search.trim().toLowerCase();
+    let list = state.notes.filter((n) => {
+      if (state.nav === 'trash') return n.trashed;
+      if (n.trashed) return false;
+      if (state.nav === 'archive') return n.archived;
+      if (n.archived) return false;
+      if (state.nav === 'pinned' && !n.pinned) return false;
+      if (state.nav === 'tasks' && (!n.checklist || n.checklist.length === 0)) return false;
+      if (state.category !== 'All' && n.category !== state.category) return false;
+      if (q) {
+        const hay = `${n.title} ${htmlToPlain(n.body)} ${(n.tags || []).join(' ')} ${n.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (a.pinned !== b.pinned && state.nav === 'all') return a.pinned ? -1 : 1;
+      if (state.sort === 'title') return (a.title || '').localeCompare(b.title || '');
+      if (state.sort === 'created') return b.createdAt - a.createdAt;
+      if (state.sort === 'words') return wordCount(b.body) - wordCount(a.body);
+      return b.updatedAt - a.updatedAt;
+    });
+
+    return list;
+  }
+
+  /* ========== RENDER SIDEBAR ========== */
+  function renderCategories() {
+    const container = $('category-chips');
+    if (state.nav === 'trash' || state.nav === 'archive') {
+      container.style.display = 'none';
+      return;
+    }
+    container.style.display = 'flex';
+    const cats = ['All', 'Personal', 'Work', 'Ideas', 'Tech'];
+    const baseNotes = state.notes.filter((n) => !n.trashed && !n.archived);
+
+    container.innerHTML = cats.map((cat) => {
+      const count = cat === 'All'
+        ? baseNotes.length
+        : baseNotes.filter((n) => n.category === cat).length;
+      const active = state.category === cat ? 'active' : '';
+      const dot = cat !== 'All'
+        ? `<span class="cat-dot" style="background:${CATEGORY_COLORS[cat]};"></span>`
+        : '';
+      return `<button class="chip ${active}" data-cat="${cat}">${dot}<span>${cat}</span><span class="chip-count">${count}</span></button>`;
+    }).join('');
+
+    container.querySelectorAll('.chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.category = btn.dataset.cat;
+        renderCategories();
+        renderNotesList();
+      });
+    });
+  }
+
+  function renderNotesList() {
+    const titles = {
+      all: 'All Notes',
+      pinned: 'Pinned',
+      tasks: 'Checklists',
+      archive: 'Archive',
+      trash: 'Trash'
+    };
+    $('sidebar-title').textContent = titles[state.nav] || 'All Notes';
+    $('trash-banner').classList.toggle('show', state.nav === 'trash' && state.notes.some((n) => n.trashed));
+
+    const container = $('notes-list');
+    container.classList.toggle('grid-mode', state.gridView);
+
+    const viewIcon = $('view-toggle-icon');
+    if (state.gridView) {
+      viewIcon.innerHTML = '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>';
+    } else {
+      viewIcon.innerHTML = '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/>';
+    }
+
+    const items = getFilteredNotes();
+    $('notes-count-label').textContent = `${items.length} ${items.length === 1 ? 'note' : 'notes'}`;
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <p class="empty-title">No notes here</p>
+          <p class="empty-sub">${state.search ? 'Try a different keyword or clear the filter.' : 'Tap New Note to capture your next thought.'}</p>
+        </div>`;
+      return;
+    }
+
+    const renderCard = (n) => {
+      const sel = n.id === state.selectedId ? 'selected' : '';
+      const dotColor = CATEGORY_COLORS[n.category] || '#3888ff';
+      const plain = n.locked && !state.unlockedIds.has(n.id)
+        ? 'Protected content. Tap to unlock.'
+        : htmlToPlain(n.body) || 'Empty note';
+
+      const totalTasks = (n.checklist || []).length;
+      const doneTasks = (n.checklist || []).filter((c) => c.done).length;
+      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      const pinBadge = n.pinned
+        ? `<svg class="pin-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3a1 1 0 0 1 1 1v1h1a1 1 0 1 1 0 2h-1v4.76l1.78.9A2 2 0 0 1 20 14.44V16a1 1 0 0 1-1 1h-6v4a1 1 0 1 1-2 0v-4H5a1 1 0 0 1-1-1v-1.56a2 2 0 0 1 1.22-1.78l1.78-.9V7H6a1 1 0 0 1 0-2h1V4a1 1 0 0 1 1-1h8Z"/></svg>`
+        : '';
+      const lockBadge = n.locked
+        ? `<svg class="lock-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+        : '';
+
+      const progressHtml = totalTasks > 0
+        ? `<div class="card-mini-progress" title="${doneTasks}/${totalTasks} tasks"><span style="width:${pct}%;"></span></div>`
+        : '';
+
+      return `
+        <button class="note-card ${sel}" data-id="${n.id}">
+          <div class="card-top">
+            <h3 class="card-title">${escapeHtml(n.title || 'Untitled Note')}</h3>
+            <span class="card-badges">${pinBadge}${lockBadge}<span class="card-del-btn" data-del-id="${n.id}" title="${n.trashed ? 'Delete permanently' : 'Move to Trash'}" role="button" aria-label="Delete note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span></span>
+          </div>
+          <p class="card-preview">${escapeHtml(plain)}</p>
+          ${progressHtml}
+          <div class="card-footer">
+            <span class="card-cat"><span class="cat-dot" style="background:${dotColor};"></span>${escapeHtml(n.category)}</span>
+            <span>${formatRelDate(n.updatedAt)}</span>
+          </div>
+        </button>`;
+    };
+
+    const pinned = state.nav === 'all' ? items.filter((n) => n.pinned) : [];
+    const others = state.nav === 'all' ? items.filter((n) => !n.pinned) : items;
+
+    let html = '';
+    if (pinned.length) {
+      html += `<div class="section-label">Pinned (${pinned.length})</div>`;
+      html += pinned.map(renderCard).join('');
+      if (others.length) html += `<div class="section-label">Others (${others.length})</div>`;
+    }
+    html += others.map(renderCard).join('');
+    container.innerHTML = html;
+
+    container.querySelectorAll('.note-card').forEach((card) => {
+      card.addEventListener('click', () => selectNote(card.dataset.id, true));
+    });
+    container.querySelectorAll('.card-del-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteNoteById(btn.dataset.delId);
+      });
+    });
+  }
+
+  /* ========== RENDER EDITOR ========== */
+  function selectNote(id, openMobile = false) {
+    state.selectedId = id;
+    renderNotesList();
+    renderEditor();
+    if (openMobile) {
+      $('editor-pane').classList.add('open');
+    }
+  }
+
+  function renderEditor() {
+    const note = getSelectedNote();
+    const emptyEl = $('editor-empty');
+    const wrapEl = $('editor-active-wrap');
+
+    if (!note) {
+      wrapEl.style.display = 'none';
+      if (window.innerWidth >= 768) emptyEl.style.display = 'flex';
+      else emptyEl.style.display = 'none';
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    wrapEl.style.display = 'flex';
+
+    const isLockedView = note.locked && !state.unlockedIds.has(note.id);
+    $('lock-screen').style.display = isLockedView ? 'flex' : 'none';
+    $('editor-scroll').style.display = isLockedView ? 'none' : 'flex';
+    $('editor-toolbar-wrap').style.display = isLockedView ? 'none' : 'flex';
+
+    $('pin-btn').classList.toggle('active', !!note.pinned);
+    $('menu-lock-label').textContent = note.locked ? 'Remove PIN Lock' : 'Lock with PIN';
+    $('menu-restore').style.display = note.trashed ? 'flex' : 'none';
+    $('menu-archive').style.display = note.trashed ? 'none' : 'flex';
+    $('menu-archive-label').textContent = note.archived ? 'Unarchive Note' : 'Archive Note';
+    $('menu-delete-label').textContent = note.trashed ? 'Delete Permanently' : 'Move to Trash';
+
+    if (isLockedView) {
+      $('unlock-pin-input').value = '';
+      setTimeout(() => $('unlock-pin-input').focus(), 80);
+      return;
+    }
+
+    $('editor-cat-select').value = note.category || 'Personal';
+    $('editor-cat-dot').style.background = CATEGORY_COLORS[note.category] || '#3888ff';
+    $('editor-date-label').textContent = `Edited ${formatBDDateTime(note.updatedAt)}`;
+    $('editor-title').value = note.title || '';
+    const cleanHtml = ensureRichHtml(note.body || '');
+    if (cleanHtml !== note.body) note.body = cleanHtml;
+    $('editor-body').innerHTML = cleanHtml;
+    renderTags(note);
+    renderChecklist(note);
+    renderSketches(note);
+    updateStats(note.body || '');
+  }
+
+  function applyEditorMode() {
+    // Live WYSIWYG mode always active
+  }
+
+  function renderTags(note) {
+    const list = $('tags-list');
+    const tags = note.tags || [];
+    list.innerHTML = tags.map((t, i) => `
+      <span class="tag-pill">
+        #${escapeHtml(t)}
+        <button class="tag-remove" data-tag-idx="${i}" aria-label="Remove tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </span>
+    `).join('');
+
+    list.querySelectorAll('.tag-remove').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        note.tags.splice(Number(btn.dataset.tagIdx), 1);
+        touchNote(note);
+        renderTags(note);
+      });
+    });
+  }
+
+  function renderChecklist(note) {
+    const items = note.checklist || [];
+    const done = items.filter((c) => c.done).length;
+    $('checklist-progress-label').textContent = `${done} / ${items.length}`;
+    $('checklist-progress-bar').style.width = items.length ? `${Math.round((done / items.length) * 100)}%` : '0%';
+
+    const container = $('checklist-items');
+    container.innerHTML = items.map((item) => `
+      <div class="checklist-item" data-cid="${item.id}">
+        <button class="check-box ${item.done ? 'checked' : ''}" aria-label="Toggle task">
+          ${item.done ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+        </button>
+        <input type="text" class="check-text ${item.done ? 'done' : ''}" value="${escapeHtml(item.text)}" />
+        <button class="icon-btn sm ghost del-task" aria-label="Remove task" style="width:28px;height:28px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.checklist-item').forEach((row) => {
+      const cid = row.dataset.cid;
+      const obj = note.checklist.find((c) => c.id === cid);
+      row.querySelector('.check-box').addEventListener('click', () => {
+        obj.done = !obj.done;
+        touchNote(note);
+        renderChecklist(note);
+        renderNotesList();
+      });
+      row.querySelector('.check-text').addEventListener('input', (e) => {
+        obj.text = e.target.value;
+        touchNote(note);
+      });
+      row.querySelector('.del-task').addEventListener('click', () => {
+        note.checklist = note.checklist.filter((c) => c.id !== cid);
+        touchNote(note);
+        renderChecklist(note);
+        renderNotesList();
+      });
+    });
+  }
+
+  function renderSketches(note) {
+    const grid = $('sketches-grid');
+    const sketches = note.sketches || [];
+    if (!sketches.length) { grid.innerHTML = ''; return; }
+    grid.innerHTML = sketches.map((src, i) => `
+      <div class="sketch-card">
+        <img src="${src}" alt="Attached sketch ${i + 1}" />
+        <button class="sketch-del" data-idx="${i}" aria-label="Delete sketch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.sketch-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        note.sketches.splice(Number(btn.dataset.idx), 1);
+        touchNote(note);
+        renderSketches(note);
+        showToast('Sketch removed');
+      });
+    });
+  }
+
+  function updateStats(text) {
+    const plain = htmlToPlain(text);
+    const w = plain ? plain.split(/\s+/).length : 0;
+    const c = plain.length;
+    const min = Math.max(1, Math.ceil(w / 200));
+    $('stat-words').textContent = `${w} ${w === 1 ? 'word' : 'words'}`;
+    $('stat-chars').textContent = `${c} chars`;
+    $('stat-read').textContent = `${min} min read`;
+  }
+
+  function touchNote(note) {
+    note.updatedAt = Date.now();
+    $('editor-date-label').textContent = `Edited ${formatBDDateTime(note.updatedAt)}`;
+    setSaveStatus(true);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      persistNotes();
+      setSaveStatus(false);
+    }, 280);
+  }
+
+  /* ========== CRUD ACTIONS ========== */
+  function createNewNote() {
+    const note = {
+      id: uid(),
+      title: '',
+      body: '',
+      category: state.category !== 'All' ? state.category : 'Personal',
+      tags: [],
+      pinned: state.nav === 'pinned',
+      archived: false,
+      trashed: false,
+      locked: false,
+      pinHash: null,
+      checklist: [],
+      sketches: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    state.notes.unshift(note);
+    state.editorMode = 'edit';
+    if (state.nav === 'trash' || state.nav === 'archive') state.nav = 'all';
+    syncNavButtons();
+    persistNotes();
+    renderCategories();
+    selectNote(note.id, true);
+    setTimeout(() => $('editor-title').focus(), 100);
+    showToast('New note created');
+  }
+
+  function syncNavButtons() {
+    document.querySelectorAll('[data-nav]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.nav === state.nav);
+    });
+  }
+
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  function openConfirm(title, desc, onOk) {
+    $('confirm-title').textContent = title;
+    $('confirm-desc').textContent = desc;
+    confirmCallback = onOk;
+    openModal('confirm-modal');
+  }
+
+  /* ========== FORMATTING HELPER ========== */
+  function applyFormat(fmt) {
+    const note = getSelectedNote();
+    if (!note) return;
+    const ed = $('editor-body');
+    ed.focus();
+
+    const sel = window.getSelection();
+    const selectedText = sel ? sel.toString() : '';
+
+    try {
+      switch (fmt) {
+        case 'bold':
+          document.execCommand('bold', false, null);
+          break;
+        case 'italic':
+          document.execCommand('italic', false, null);
+          break;
+        case 'underline':
+          document.execCommand('underline', false, null);
+          break;
+        case 'highlight':
+          document.execCommand('insertHTML', false, `<mark>${escapeHtml(selectedText || 'highlighted')}</mark>&nbsp;`);
+          break;
+        case 'heading':
+          document.execCommand('formatBlock', false, 'h2');
+          break;
+        case 'list':
+          document.execCommand('insertUnorderedList', false, null);
+          break;
+        case 'quote':
+          document.execCommand('formatBlock', false, 'blockquote');
+          break;
+        case 'code':
+          document.execCommand('insertHTML', false, `<code>${escapeHtml(selectedText || 'code')}</code>&nbsp;`);
+          break;
+        case 'time':
+          document.execCommand('insertText', false, formatBDDateTime(Date.now()));
+          break;
+      }
+    } catch (e) {}
+
+    note.body = ed.innerHTML;
+    updateStats(note.body);
+    touchNote(note);
+    renderNotesList();
+  }
+
+  /* ========== DOWNLOAD HELPER ========== */
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ========== COPY HELPER ========== */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) { showToast('Could not copy'); }
+    ta.remove();
+  }
+
+  /* ========== FOCUS TIMER ========== */
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    $('timer-display').textContent = `${m}:${s}`;
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      $('timer-pill').classList.remove('running');
+      showToast('Timer paused');
+    } else {
+      timerRunning = true;
+      $('timer-pill').classList.add('running');
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          $('timer-pill').classList.remove('running');
+          timerSeconds = 25 * 60;
+          updateTimerDisplay();
+          playChime();
+          showToast('Focus session complete');
+        }
+      }, 1000);
+    }
+  }
+
+  function playChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(528, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.8);
+    } catch (e) {}
+  }
+
+  /* ========== AMBIENT SOUND SYNTHESIZER (100% OFFLINE) ========== */
+  function toggleAmbient() {
+    const btn = $('ambient-btn');
+    if (ambientPlaying) {
+      try {
+        if (ambientNode) ambientNode.stop();
+        if (audioCtx) audioCtx.close();
+      } catch (e) {}
+      ambientPlaying = false;
+      btn.classList.remove('playing', 'active');
+      showToast('Ambient sound off');
+      return;
+    }
+
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = output[i];
+        output[i] *= 0.6;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 520;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.14;
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(0);
+
+      ambientNode = noise;
+      ambientPlaying = true;
+      btn.classList.add('playing', 'active');
+      showToast('Soft rain ambient on');
+    } catch (e) {
+      showToast('Audio unavailable in this browser');
+    }
+  }
+
+  /* ========== VOICE DICTATION ========== */
+  function toggleVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('Voice dictation not supported here');
+      return;
+    }
+    const btn = $('voice-btn');
+    if (isRecording && recognition) {
+      recognition.stop();
+      return;
+    }
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      isRecording = true;
+      btn.classList.add('active');
+      showToast('Listening...');
+    };
+    recognition.onresult = (e) => {
+      const note = getSelectedNote();
+      if (!note) return;
+      const last = e.results[e.results.length - 1][0].transcript;
+      const safe = escapeHtml(last.trim());
+      note.body = (note.body ? note.body + ' ' : '') + safe;
+      $('editor-body').innerHTML = note.body;
+      updateStats(note.body);
+      touchNote(note);
+      renderNotesList();
+    };
+    recognition.onerror = () => {
+      showToast('Microphone unavailable');
+      isRecording = false;
+      btn.classList.remove('active');
+    };
+    recognition.onend = () => {
+      isRecording = false;
+      btn.classList.remove('active');
+    };
+    recognition.start();
+  }
+
+  /* ========== SKETCH PAD ========== */
+  const canvas = $('sketch-canvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let penColor = '#3888ff';
+
+  function resetCanvas() {
+    ctx.fillStyle = '#10141d';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  resetCanvas();
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const pt = e.touches ? e.touches[0] : e;
+    return {
+      x: (pt.clientX - rect.left) * scaleX,
+      y: (pt.clientY - rect.top) * scaleY
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    drawing = true;
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  });
+  window.addEventListener('pointerup', () => { drawing = false; });
+
+  document.querySelectorAll('.pen-color').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      penColor = btn.dataset.pen;
+      document.querySelectorAll('.pen-color').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  /* ========== EVENT BINDINGS ========== */
+  function bindEvents() {
+    // Nav rail & Mobile bottom nav
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.nav = btn.dataset.nav;
+        state.category = 'All';
+        syncNavButtons();
+        renderCategories();
+        renderNotesList();
+      });
+    });
+
+    // Search
+    $('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      $('search-clear').classList.toggle('visible', state.search.length > 0);
+      renderNotesList();
+    });
+    $('search-clear').addEventListener('click', () => {
+      state.search = '';
+      $('search-input').value = '';
+      $('search-clear').classList.remove('visible');
+      renderNotesList();
+    });
+
+    // Sort
+    $('sort-select').value = state.sort;
+    $('sort-select').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      persistPrefs();
+      renderNotesList();
+    });
+
+    // View toggle
+    $('view-toggle-btn').addEventListener('click', () => {
+      state.gridView = !state.gridView;
+      persistPrefs();
+      renderNotesList();
+    });
+
+    // New Note buttons
+    $('fab-new').addEventListener('click', createNewNote);
+    $('empty-new-btn').addEventListener('click', createNewNote);
+
+    // Editor back (mobile)
+    $('editor-back-btn').addEventListener('click', () => {
+      $('editor-pane').classList.remove('open');
+    });
+
+    // Title & Body editing
+    $('editor-title').addEventListener('input', (e) => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.title = e.target.value;
+      touchNote(note);
+      renderNotesList();
+    });
+    $('editor-body').addEventListener('input', (e) => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.body = e.target.innerHTML;
+      updateStats(note.body);
+      touchNote(note);
+      renderNotesList();
+    });
+
+    // Category select
+    $('editor-cat-select').addEventListener('change', (e) => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.category = e.target.value;
+      $('editor-cat-dot').style.background = CATEGORY_COLORS[note.category] || '#3888ff';
+      touchNote(note);
+      renderCategories();
+      renderNotesList();
+    });
+
+    // Live WYSIWYG mode needs no manual preview toggle
+
+    // Tag add
+    $('tag-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const note = getSelectedNote();
+        if (!note) return;
+        const val = e.target.value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        if (val && !(note.tags || []).includes(val)) {
+          note.tags = [...(note.tags || []), val];
+          touchNote(note);
+          renderTags(note);
+        }
+        e.target.value = '';
+      }
+    });
+
+    // Checklist add
+    const addTask = () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      const inp = $('check-add-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      note.checklist = note.checklist || [];
+      note.checklist.push({ id: uid(), text: txt, done: false });
+      inp.value = '';
+      touchNote(note);
+      renderChecklist(note);
+      renderNotesList();
+    };
+    $('check-add-btn').addEventListener('click', addTask);
+    $('check-add-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); addTask(); }
+    });
+
+    // Formatting toolbar
+    document.querySelectorAll('[data-fmt]').forEach((btn) => {
+      btn.addEventListener('click', () => applyFormat(btn.dataset.fmt));
+    });
+
+    // Pin button
+    $('pin-btn').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.pinned = !note.pinned;
+      $('pin-btn').classList.toggle('active', note.pinned);
+      touchNote(note);
+      renderNotesList();
+      showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+    });
+
+    // Zen mode
+    $('zen-btn').addEventListener('click', () => {
+      const active = $('app').classList.toggle('zen');
+      $('zen-btn').classList.toggle('active', active);
+      showToast(active ? 'Focus mode on' : 'Focus mode off');
+    });
+
+    // Timer
+    $('timer-pill').addEventListener('click', toggleTimer);
+    $('timer-pill').addEventListener('dblclick', () => {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 25 * 60;
+      $('timer-pill').classList.remove('running');
+      updateTimerDisplay();
+      showToast('Timer reset');
+    });
+
+    // Ambient & Voice
+    $('ambient-btn').addEventListener('click', toggleAmbient);
+    $('voice-btn').addEventListener('click', toggleVoice);
+
+    // Note Menu
+    const menu = $('note-menu');
+    $('note-menu-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => menu.classList.remove('open'));
+
+    $('menu-lock').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      if (note.locked) {
+        note.locked = false;
+        note.pinHash = null;
+        state.unlockedIds.delete(note.id);
+        touchNote(note);
+        renderEditor();
+        renderNotesList();
+        showToast('PIN lock removed');
+      } else {
+        $('set-pin-input').value = '';
+        openModal('pin-modal');
+        setTimeout(() => $('set-pin-input').focus(), 80);
+      }
+    });
+
+    $('save-pin-btn').addEventListener('click', () => {
+      const note = getSelectedNote();
+      const pin = $('set-pin-input').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Enter a 4-digit PIN');
+        return;
+      }
+      note.locked = true;
+      note.pinHash = simpleHash(pin);
+      state.unlockedIds.add(note.id);
+      closeModal('pin-modal');
+      touchNote(note);
+      renderEditor();
+      renderNotesList();
+      showToast('Note locked with PIN');
+    });
+
+    $('unlock-btn').addEventListener('click', () => {
+      const note = getSelectedNote();
+      const pin = $('unlock-pin-input').value.trim();
+      if (note && simpleHash(pin) === note.pinHash) {
+        state.unlockedIds.add(note.id);
+        renderEditor();
+        renderNotesList();
+        showToast('Unlocked');
+      } else {
+        showToast('Incorrect PIN');
+      }
+    });
+    $('unlock-pin-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('unlock-btn').click();
+    });
+
+    // Sketch pad modal
+    const openSketch = () => {
+      resetCanvas();
+      openModal('sketch-modal');
+    };
+    $('sketch-open-btn').addEventListener('click', openSketch);
+    $('menu-sketch').addEventListener('click', openSketch);
+    $('sketch-clear-btn').addEventListener('click', resetCanvas);
+    $('sketch-save-btn').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.sketches = note.sketches || [];
+      note.sketches.push(canvas.toDataURL('image/png'));
+      touchNote(note);
+      renderSketches(note);
+      closeModal('sketch-modal');
+      showToast('Sketch attached');
+    });
+
+    // Duplicate
+    $('menu-duplicate').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      const copy = JSON.parse(JSON.stringify(note));
+      copy.id = uid();
+      copy.title = `${note.title || 'Untitled'} (Copy)`;
+      copy.pinned = false;
+      copy.createdAt = Date.now();
+      copy.updatedAt = Date.now();
+      state.notes.unshift(copy);
+      persistNotes();
+      renderCategories();
+      selectNote(copy.id, true);
+      showToast('Note duplicated');
+    });
+
+    // Archive
+    $('menu-archive').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.archived = !note.archived;
+      note.pinned = false;
+      persistNotes();
+      renderCategories();
+      renderNotesList();
+      if (note.archived) {
+        state.selectedId = null;
+        $('editor-pane').classList.remove('open');
+        renderEditor();
+      }
+      showToast(note.archived ? 'Moved to Archive' : 'Restored from Archive');
+    });
+
+    // Export MD / TXT / Copy
+    $('menu-export-md').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      const fname = (note.title || 'note').replace(/[^a-z0-9-_]+/gi, '_') + '.md';
+      downloadFile(fname, `# ${note.title || 'Untitled'}\n\n${htmlToPlain(note.body)}`, 'text/markdown');
+      showToast('Exported Markdown');
+    });
+    $('menu-export-txt').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      const fname = (note.title || 'note').replace(/[^a-z0-9-_]+/gi, '_') + '.txt';
+      downloadFile(fname, `${note.title || 'Untitled'}\n\n${htmlToPlain(note.body)}`, 'text/plain');
+      showToast('Exported Text');
+    });
+    $('menu-copy').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      copyText(`${note.title || ''}\n\n${htmlToPlain(note.body)}`.trim());
+    });
+
+    // Delete / Trash helper
+    window.deleteNoteById = function(id) {
+      const note = state.notes.find((n) => n.id === id);
+      if (!note) return;
+      if (note.trashed) {
+        openConfirm('Delete Permanently', 'This note will be removed forever from this device.', () => {
+          state.notes = state.notes.filter((n) => n.id !== id);
+          if (state.selectedId === id) {
+            state.selectedId = null;
+            $('editor-pane').classList.remove('open');
+          }
+          persistNotes();
+          renderCategories();
+          renderNotesList();
+          renderEditor();
+          showToast('Deleted permanently');
+        });
+      } else {
+        note.trashed = true;
+        note.pinned = false;
+        if (state.selectedId === id) {
+          state.selectedId = null;
+          $('editor-pane').classList.remove('open');
+        }
+        persistNotes();
+        renderCategories();
+        renderNotesList();
+        renderEditor();
+        showToast('Moved to Trash');
+      }
+    };
+
+    $('menu-delete').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (note) deleteNoteById(note.id);
+    });
+    $('topbar-delete-btn').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (note) deleteNoteById(note.id);
+    });
+    $('menu-restore').addEventListener('click', () => {
+      const note = getSelectedNote();
+      if (!note) return;
+      note.trashed = false;
+      persistNotes();
+      renderCategories();
+      renderNotesList();
+      renderEditor();
+      showToast('Note restored');
+    });
+
+    // Empty Trash
+    $('empty-trash-btn').addEventListener('click', () => {
+      openConfirm('Empty Trash', 'All trashed notes will be permanently deleted.', () => {
+        state.notes = state.notes.filter((n) => !n.trashed);
+        state.selectedId = null;
+        persistNotes();
+        renderCategories();
+        renderNotesList();
+        renderEditor();
+        showToast('Trash emptied');
+      });
+    });
+
+    // Theme & Settings
+    const toggleTheme = () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      persistPrefs();
+    };
+    $('rail-theme-btn').addEventListener('click', toggleTheme);
+    $('settings-theme-btn').addEventListener('click', toggleTheme);
+
+    const openSettings = () => { updateStorageInfo(); openModal('settings-modal'); };
+    $('rail-settings-btn').addEventListener('click', openSettings);
+    $('mobile-settings-btn').addEventListener('click', openSettings);
+
+    document.querySelectorAll('.swatch').forEach((s) => {
+      s.addEventListener('click', () => {
+        state.accent = s.dataset.setAccent;
+        applyTheme();
+        persistPrefs();
+      });
+    });
+
+    // Backup Export / Import JSON
+    $('export-json-btn').addEventListener('click', () => {
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadFile(`onenote-x-backup-${stamp}.json`, JSON.stringify(state.notes, null, 2), 'application/json');
+      showToast('Backup exported');
+    });
+
+    $('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw new Error('Invalid');
+          const existingIds = new Set(state.notes.map((n) => n.id));
+          let added = 0;
+          data.forEach((item) => {
+            if (item && typeof item === 'object' && item.id) {
+              if (!existingIds.has(item.id)) {
+                state.notes.push(item);
+                added++;
+              }
+            }
+          });
+          persistNotes();
+          renderCategories();
+          renderNotesList();
+          showToast(`Imported ${added} notes`);
+          closeModal('settings-modal');
+        } catch (err) {
+          showToast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Modal close buttons & backdrop click
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    $('confirm-ok-btn').addEventListener('click', () => {
+      closeModal('confirm-modal');
+      if (confirmCallback) {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        createNewNote();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        $('search-input').focus();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        persistNotes();
+        setSaveStatus(false);
+        showToast('All changes saved locally');
+      } else if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        menu.classList.remove('open');
+      }
+    });
+  }
+
+  /* ========== INIT ========== */
+  loadState();
+  applyTheme();
+  updateBDClock();
+  setInterval(updateBDClock, 15000);
+  bindEvents();
+  renderCategories();
+  renderNotesList();
+  updateStorageInfo();
+  if (window.innerWidth >= 768 && state.notes.length > 0) {
+    const first = getFilteredNotes()[0];
+    if (first) selectNote(first.id, false);
+  } else {
+    renderEditor();
+  }
+})();
+</script>
+</body>
+</html>
