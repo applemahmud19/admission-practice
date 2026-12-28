@@ -742,63 +742,49 @@
     background: rgba(148, 163, 184, 0.45);
   }
 
+  @keyframes cardFlipIn {
+    0% { opacity: 0; transform: perspective(1200px) rotateY(-12deg) scale(0.985); }
+    100% { opacity: 1; transform: perspective(1200px) rotateY(0deg) scale(1); }
+  }
+
   .flashcard-stage {
-    perspective: 1600px;
     max-width: 720px;
     margin: 0 auto 10px;
   }
 
   .flashcard {
-    display: grid;
     position: relative;
     width: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
   }
 
-  .flashcard.flipped { transform: rotateY(180deg); }
-
   .card-face {
-    grid-area: 1 / 1;
+    display: none;
     width: 100%;
-    min-height: 260px;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-xl);
-    padding: 15px 18px;
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
     box-shadow: var(--shadow-card);
-    display: flex;
     flex-direction: column;
-    overflow: hidden;
     word-wrap: break-word;
+    animation: cardFlipIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .card-front {
-    background: linear-gradient(180deg, rgba(77, 141, 255, 0.08) 0%, transparent 45%), var(--surface);
+  .flashcard:not(.flipped) .card-front {
+    display: flex;
+    background: linear-gradient(180deg, rgba(77, 141, 255, 0.09) 0%, transparent 55%), var(--surface);
     justify-content: space-between;
     align-items: center;
     text-align: center;
+    min-height: 220px;
   }
 
-  .card-front {
-    z-index: 2;
-  }
-  .flashcard.flipped .card-front {
-    pointer-events: none;
-  }
-  .card-back {
-    transform: rotateY(180deg);
-    justify-content: flex-start;
-    gap: 8px;
-    text-align: left;
-    pointer-events: none;
-  }
   .flashcard.flipped .card-back {
-    pointer-events: auto;
-    z-index: 3;
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    text-align: left;
   }
 
   .card-meta-row {
@@ -828,7 +814,7 @@
   .badge-muted { background: var(--surface-soft); color: var(--text-secondary); }
 
   .word-hero {
-    font-size: clamp(32px, 6vw, 48px);
+    font-size: clamp(30px, 5.5vw, 44px);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
@@ -1252,12 +1238,16 @@
 
   .toggle {
     position: relative;
-    width: 48px;
-    height: 28px;
+    width: 50px;
+    height: 29px;
     border-radius: var(--radius-pill);
     background: var(--border-strong);
     flex-shrink: 0;
     transition: var(--transition);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   .toggle::after {
@@ -1436,13 +1426,59 @@
   }
 
   @media (max-width: 480px) {
-    .hero-card { grid-template-columns: 1fr; text-align: left; }
-    .ring-wrap { justify-self: start; }
-    .rating-bar { grid-template-columns: repeat(2, 1fr); }
+    .hero-card {
+      grid-template-columns: 1fr auto;
+      padding: 14px;
+      gap: 10px;
+      align-items: start;
+    }
+    .hero-card p {
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .hero-card h2 {
+      font-size: 19px;
+      margin-bottom: 4px;
+    }
+    .hero-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .hero-actions .btn {
+      padding: 10px 10px;
+      font-size: 13px;
+      width: 100%;
+    }
+    .ring-wrap {
+      width: 74px;
+      height: 74px;
+    }
+    .ring-wrap svg {
+      width: 74px;
+      height: 74px;
+    }
+    .ring-center strong { font-size: 15px; }
+    .ring-center span { font-size: 10px; }
+    .kpi-grid { gap: 8px; margin-bottom: 10px; }
+    .kpi-card { padding: 10px 10px; gap: 8px; }
+    .kpi-icon { width: 34px; height: 34px; border-radius: 11px; }
+    .kpi-val { font-size: 18px; }
+    .kpi-lbl { font-size: 11px; }
+    .mode-grid { gap: 8px; margin-bottom: 10px; }
+    .mode-tile { padding: 11px 12px; gap: 6px; }
+    .rating-bar { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .rate-btn { padding: 9px 4px; font-size: 12px; }
+    .rate-btn span { font-size: 10px; }
     .quiz-setup-grid { grid-template-columns: 1fr; }
-    .card-face { padding: 14px 14px; min-height: 230px; }
-    .study-toolbar .btn-sm { padding: 7px 10px; font-size: 12px; }
+    .card-face { padding: 14px 14px; }
+    .flashcard:not(.flipped) .card-front { min-height: 195px; }
+    .study-toolbar .btn-sm { padding: 6px 10px; font-size: 12px; }
     #studyCounter { font-size: 12.5px !important; white-space: nowrap; }
+    .flip-hint { font-size: 11.5px; }
   }
 
   /* Mobile Polish Overrides */
@@ -1454,7 +1490,7 @@
     max-width: 100%;
   }
   @media (max-width: 640px) {
-    .main-area { padding: 4px 12px 92px; }
+    .main-area { padding: 4px 12px 86px; }
     .bottom-nav {
       left: 8px;
       right: 8px;
@@ -1559,16 +1595,6 @@
         <div>
           <h2 id="heroGreeting">Ready for today's sprint?</h2>
           <p id="heroSubtext">SM-2 অ্যালগরিদম আপনার ভুলে যাওয়া শব্দগুলো আগে সামনে আনবে। প্রতিদিন ১৫–২০টি শব্দ রিভিশন দিন।</p>
-          <div class="hero-actions">
-            <button class="btn btn-primary" id="heroStartLearn">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              <span>Start Review</span>
-            </button>
-            <button class="btn btn-secondary" id="heroStartQuiz">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-              <span>Quick Quiz</span>
-            </button>
-          </div>
         </div>
         <div class="ring-wrap">
           <svg width="112" height="112" viewBox="0 0 112 112">
@@ -1586,6 +1612,16 @@
             <strong id="dailyGoalCount">0/20</strong>
             <span>Today</span>
           </div>
+        </div>
+        <div class="hero-actions" style="grid-column:1 / -1;">
+          <button class="btn btn-primary" id="heroStartLearn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Start Review</span>
+          </button>
+          <button class="btn btn-secondary" id="heroStartQuiz">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            <span>Quick Quiz</span>
+          </button>
         </div>
       </div>
 
@@ -1802,7 +1838,7 @@
               <h4>Dark Mode (AMOLED One UI)</h4>
               <p>রাতের পড়াশোনার জন্য চোখের আরামদায়ক ডার্ক থিম</p>
             </div>
-            <button class="toggle on" id="settingThemeToggle" aria-label="Toggle dark mode"></button>
+            <button class="toggle on" type="button" id="settingThemeToggle" aria-label="Toggle dark mode"></button>
           </div>
 
           <div class="setting-row">
@@ -1810,7 +1846,7 @@
               <h4>Sound Feedback</h4>
               <p>কুইজ ও কার্ড রেটিং-এ সফট সাউন্ড ইফেক্ট</p>
             </div>
-            <button class="toggle on" id="settingSoundToggle" aria-label="Toggle sound effects"></button>
+            <button class="toggle on" type="button" id="settingSoundToggle" aria-label="Toggle sound effects"></button>
           </div>
 
           <div class="setting-row">
@@ -1818,14 +1854,14 @@
               <h4>Auto Pronounce</h4>
               <p>নতুন ফ্ল্যাশকার্ড এলে স্বয়ংক্রিয়ভাবে উচ্চারণ (ডিভাইস ভয়েস)</p>
             </div>
-            <button class="toggle" id="settingAutoSpeakToggle" aria-label="Toggle auto pronounce"></button>
+            <button class="toggle" type="button" id="settingAutoSpeakToggle" aria-label="Toggle auto pronounce"></button>
           </div>
           <div class="setting-row">
             <div>
               <h4>Show Phonetic (IPA)</h4>
               <p>শব্দের নিচে IPA উচ্চারণ চিহ্ন দেখাবে (যেমন /əˈbeɪt/)</p>
             </div>
-            <button class="toggle" id="settingIpaToggle" aria-label="Toggle IPA phonetic"></button>
+            <button class="toggle" type="button" id="settingIpaToggle" aria-label="Toggle IPA phonetic"></button>
           </div>
         </div>
       </div>
@@ -3638,14 +3674,22 @@
   document.getElementById('settingThemeToggle').addEventListener('click', toggleTheme);
   document.getElementById('settingSoundToggle').addEventListener('click', () => {
     state.sound = !state.sound;
-    document.getElementById('settingSoundToggle').classList.toggle('on', state.sound);
+    document.getElementById('settingSoundToggle').classList.toggle('on', !!state.sound);
     saveState();
+    showToast(state.sound ? 'Sound Feedback ON' : 'Sound Feedback OFF');
+    if (state.sound) playTone('tap');
   });
   document.getElementById('settingAutoSpeakToggle').addEventListener('click', () => {
     state.autoSpeak = !state.autoSpeak;
-    document.getElementById('settingAutoSpeakToggle').classList.toggle('on', state.autoSpeak);
+    document.getElementById('settingAutoSpeakToggle').classList.toggle('on', !!state.autoSpeak);
+    saveState();
+    showToast(state.autoSpeak ? 'Auto Pronounce ON' : 'Auto Pronounce OFF');
+  });
+  document.getElementById('settingIpaToggle').addEventListener('click', () => {
+    state.showIpa = !state.showIpa;
     document.getElementById('settingIpaToggle').classList.toggle('on', !!state.showIpa);
     saveState();
+    showToast(state.showIpa ? 'Phonetic (IPA) ON' : 'Phonetic (IPA) OFF');
   });
 
   document.getElementById('exportJsonBtn').addEventListener('click', () => {
