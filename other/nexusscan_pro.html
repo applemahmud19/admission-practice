@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NexusScan Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            nx: {
+              blue: '#3887FE',
+              cyan: '#00D2D3',
+              violet: '#8B5CF6',
+              emerald: '#22C58B',
+              amber: '#FFB020',
+              coral: '#FF5C75',
+              darkBg: '#030407',
+              lightBg: '#F1F4F9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html:not(.dark) { color-scheme: light; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, input, textarea { touch-action: manipulation; }
+    .safe-bottom-nav { bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .glass-dock {
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+    .dark .dock-surface {
+      background: rgba(18, 20, 28, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    html:not(.dark) .dock-surface {
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+    }
+    .nx-card {
+      border-radius: 26px;
+      transition: border-color 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .dark .nx-card {
+      background: linear-gradient(180deg, rgba(22, 24, 32, 0.96) 0%, rgba(15, 17, 23, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    html:not(.dark) .nx-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.075);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+    .nx-subcard {
+      border-radius: 18px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .dark .nx-subcard {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.065);
+    }
+    html:not(.dark) .nx-subcard {
+      background: #F4F7FB;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .dark .mesh-orb-1 {
+      position: absolute;
+      width: 600px; height: 600px; top: -220px; left: -160px; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56,135,254,0.22) 0%, rgba(56,135,254,0) 70%);
+      filter: blur(42px);
+    }
+    .dark .mesh-orb-2 {
+      position: absolute;
+      width: 540px; height: 540px; top: -150px; right: -140px; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0,210,211,0.16) 0%, rgba(0,210,211,0) 70%);
+      filter: blur(46px);
+    }
+    html:not(.dark) .mesh-orb-1 {
+      position: absolute;
+      width: 560px; height: 560px; top: -200px; left: -140px; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56,135,254,0.14) 0%, rgba(56,135,254,0) 70%);
+      filter: blur(42px);
+    }
+    html:not(.dark) .mesh-orb-2 {
+      position: absolute;
+      width: 500px; height: 500px; top: -140px; right: -120px; border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0,210,211,0.12) 0%, rgba(0,210,211,0) 70%);
+      filter: blur(46px);
+    }
+    .score-ring-circle {
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .nx-input:focus-within {
+      border-color: #3887FE !important;
+      box-shadow: 0 0 0 4px rgba(56,135,254,0.18);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: fadeSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .scan-pulse { animation: pulseRing 1.3s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-nx-lightBg text-slate-900 dark:bg-nx-darkBg dark:text-slate-100 min-h-screen pb-28 sm:pb-32">
+  <div class="mesh-bg">
+    <div class="mesh-orb-1"></div>
+    <div class="mesh-orb-2"></div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <header class="sticky top-0 z-30 glass-dock bg-nx-lightBg/80 dark:bg-nx-darkBg/80 border-b border-slate-200/60 dark:border-white/5">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-nx-blue via-sky-500 to-nx-cyan flex items-center justify-center text-white shadow-lg shadow-blue-500/25 shrink-0">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <span class="font-extrabold tracking-tight text-base">NexusScan</span>
+          <span class="ml-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-nx-blue/15 text-nx-blue align-middle">Pro</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="exportHtmlBtn" type="button" aria-label="Export HTML Report" title="Download Report (.html)" class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3 sm:py-2 rounded-full text-xs font-semibold bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition disabled:opacity-35" disabled>
+          <i data-lucide="file-text" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+          <span class="hidden sm:inline">Report</span>
+        </button>
+        <button id="exportJsonBtn" type="button" aria-label="Export JSON" title="Download JSON" class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3 sm:py-2 rounded-full text-xs font-semibold bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition disabled:opacity-35" disabled>
+          <i data-lucide="download" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+          <span class="hidden sm:inline">JSON</span>
+        </button>
+        <button id="copySummaryBtn" type="button" aria-label="Copy summary" title="Copy Summary" class="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3 sm:py-2 rounded-full text-xs font-semibold bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition disabled:opacity-35" disabled>
+          <i data-lucide="copy" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+          <span class="hidden sm:inline">Copy</span>
+        </button>
+        <button id="themeToggleBtn" type="button" aria-label="Toggle theme" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-10 space-y-4 sm:space-y-6">
+    <!-- Hero + Omni Input -->
+    <section class="text-center max-w-3xl mx-auto space-y-3.5 sm:space-y-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-medium bg-nx-blue/10 text-nx-blue border border-nx-blue/20 max-w-full">
+        <span class="w-2 h-2 rounded-full bg-nx-emerald animate-pulse shrink-0"></span>
+        <span class="truncate">Dual DoH DNS • IP/ASN Geo • SSL CT Logs • Phishing Engine</span>
+      </div>
+      <h1 class="text-[28px] sm:text-5xl font-extrabold tracking-tight leading-[1.14]">
+        Deep Website Intelligence<br />
+        <span class="bg-gradient-to-r from-nx-blue via-sky-400 to-nx-cyan bg-clip-text text-transparent">&amp; Phishing Safety Scanner</span>
+      </h1>
+      <p class="text-xs sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+        Paste any link or domain to get an instant safety verdict, phishing &amp; typosquatting analysis, live Dual-DoH DNS, IP/ASN geolocation, SSL certificate logs, cloud stack detection, and RDAP registration age.
+      </p>
+
+      <form id="scanForm" class="mt-4 nx-card p-2 sm:p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 nx-input">
+        <div class="flex items-center gap-3 flex-1 px-3 py-2 min-w-0">
+          <i data-lucide="globe" class="w-5 h-5 text-nx-blue shrink-0"></i>
+          <input
+            id="urlInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://example.com or paste suspicious link"
+            class="w-full min-w-0 bg-transparent outline-none text-base font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
+          />
+          <button id="clearInputBtn" type="button" class="hidden p-1.5 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" aria-label="Clear URL">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button
+          id="scanBtn"
+          type="submit"
+          class="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-[20px] bg-gradient-to-r from-nx-blue to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-500/25 active:scale-[0.98] transition shrink-0 w-full sm:w-auto"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="scanBtnText">Auto Scan</span>
+        </button>
+      </form>
+
+      <!-- Presets + Batch Toggle -->
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <span class="text-xs text-slate-500 dark:text-slate-400">Try:</span>
+        <button type="button" data-preset="https://google.com" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-nx-blue hover:text-nx-blue transition">google.com</button>
+        <button type="button" data-preset="https://github.com" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-nx-blue hover:text-nx-blue transition">github.com</button>
+        <button type="button" data-preset="https://cloudflare.com" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-nx-blue hover:text-nx-blue transition">cloudflare.com</button>
+        <button type="button" data-preset="http://login-paypa1-verify.xyz/account" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium bg-nx-coral/10 text-nx-coral border border-nx-coral/25 hover:bg-nx-coral/20 transition">Test Phishing Link</button>
+        <button type="button" id="openBatchBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-nx-violet/15 text-nx-violet border border-nx-violet/25 hover:bg-nx-violet/25 transition">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>Batch Scan</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Batch Multi-Link Scanner Panel (Collapsible) -->
+    <section id="batchPanel" class="hidden nx-card p-4 sm:p-6 space-y-4 border border-nx-violet/25">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-nx-violet"></i> Batch Multi-Link Scanner
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Paste up to 10 links or domains (one per line) to compare safety verdicts side by side.</p>
+        </div>
+        <button id="closeBatchBtn" type="button" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 text-slate-400 transition" aria-label="Close batch panel">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <textarea id="batchInput" rows="4" placeholder="https://google.com&#10;https://github.com&#10;http://login-paypal-verify.xyz" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 font-mono text-xs sm:text-sm outline-none focus:border-nx-violet transition resize-y"></textarea>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="runBatchBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-nx-violet hover:bg-violet-600 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-violet-500/20 transition">
+          <i data-lucide="play" class="w-4 h-4"></i><span id="runBatchText">Run Batch Scan</span>
+        </button>
+        <button id="exportBatchCsvBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-xs font-semibold transition">
+          <i data-lucide="sheet" class="w-3.5 h-3.5"></i><span>Export CSV</span>
+        </button>
+        <span id="batchProgressLabel" class="text-xs text-slate-500 dark:text-slate-400 ml-auto"></span>
+      </div>
+      <div id="batchResultsWrap" class="hidden overflow-x-auto">
+        <table class="w-full text-left text-xs min-w-[560px]">
+          <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200/70 dark:border-white/10">
+            <tr>
+              <th class="py-2.5 pr-3">Target</th>
+              <th class="py-2.5 px-2">Verdict</th>
+              <th class="py-2.5 px-2">Phish Risk</th>
+              <th class="py-2.5 px-2">Score</th>
+              <th class="py-2.5 px-2">IPv4 / Country</th>
+              <th class="py-2.5 pl-2 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody" class="divide-y divide-slate-200/60 dark:divide-white/5"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Scan Progress Stepper -->
+    <section id="scanProgressCard" class="hidden nx-card p-4 sm:p-6">
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-nx-blue/15 text-nx-blue flex items-center justify-center scan-pulse shrink-0">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-bold text-sm sm:text-base truncate">Scanning <span id="progressTarget" class="text-nx-blue font-mono">...</span></h2>
+            <p id="progressStatus" class="text-xs text-slate-500 dark:text-slate-400 truncate">Initializing multi-source passive pipeline...</p>
+          </div>
+        </div>
+        <span id="progressPct" class="text-sm font-bold font-mono text-nx-blue shrink-0">0%</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden mb-4">
+        <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-nx-blue to-nx-cyan transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="progressSteps" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-[11px]"></div>
+    </section>
+
+    <!-- Empty Welcome State -->
+    <section id="emptyState" class="nx-card p-5 sm:p-8 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="nx-subcard p-4 sm:p-5 space-y-2">
+          <div class="w-10 h-10 rounded-2xl bg-nx-emerald/15 text-nx-emerald flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm">Phishing &amp; Verdict</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Instant Safe / Caution / High Risk verdict with brand impersonation, typosquatting &amp; lure-keyword checks.</p>
+        </div>
+        <div class="nx-subcard p-4 sm:p-5 space-y-2">
+          <div class="w-10 h-10 rounded-2xl bg-nx-blue/15 text-nx-blue flex items-center justify-center">
+            <i data-lucide="network" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm">Dual-DoH + Stack</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Google + Cloudflare DoH failover for A, AAAA, MX, NS, TXT, CAA, DS, DMARC, MTA-STS &amp; cloud provider detection.</p>
+        </div>
+        <div class="nx-subcard p-4 sm:p-5 space-y-2">
+          <div class="w-10 h-10 rounded-2xl bg-nx-cyan/15 text-nx-cyan flex items-center justify-center">
+            <i data-lucide="map-pin" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm">IP Geo &amp; SSL CT Logs</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Discovers hosting country, ISP, ASN, issued SSL/TLS certificates &amp; public subdomains via CT logs.</p>
+        </div>
+        <div class="nx-subcard p-4 sm:p-5 space-y-2">
+          <div class="w-10 h-10 rounded-2xl bg-nx-violet/15 text-nx-violet flex items-center justify-center">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-sm">Batch + Deep Audit</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Scan up to 10 links at once, defang/clean URLs, or paste headers &amp; HTML for full security audits.</p>
+        </div>
+      </div>
+      <div class="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span>Browser-based passive defensive tool: uses live public DNS, RDAP, IP Geo &amp; Certificate Transparency APIs plus local URL/header/HTML analysis. No intrusive scanning or attacks.</span>
+      </div>
+    </section>
+
+    <!-- Results Container -->
+    <div id="resultsRoot" class="hidden space-y-4 sm:space-y-6">
+      <!-- Top Summary Bar -->
+      <section class="nx-card p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-[20px] bg-gradient-to-br from-nx-blue/20 to-nx-cyan/20 border border-nx-blue/25 flex items-center justify-center text-nx-blue shrink-0">
+              <i data-lucide="globe-2" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+            </div>
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 id="summaryDomain" class="text-lg sm:text-2xl font-extrabold tracking-tight break-all font-mono">—</h2>
+                <span id="summaryGradeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold">Grade —</span>
+                <span id="summarySourceBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">Dual DoH</span>
+              </div>
+              <p id="summaryUrl" class="text-xs text-slate-500 dark:text-slate-400 truncate font-mono">—</p>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> <span id="summaryTimestamp">—</span></span>
+                <span class="inline-flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> <span id="summaryLatency">—</span></span>
+                <span class="inline-flex items-center gap-1"><i data-lucide="server" class="w-3.5 h-3.5 text-nx-blue"></i> <span id="summaryIpCount">—</span></span>
+                <span id="summaryGeoTag" class="inline-flex items-center gap-1 text-nx-cyan"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center sm:justify-start gap-5 shrink-0 w-full lg:w-auto pt-3 border-t border-slate-200/70 dark:border-white/5 lg:pt-0 lg:border-t-0">
+            <div class="relative w-22 h-22 sm:w-24 sm:h-24 shrink-0" style="width:88px;height:88px;">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="9" class="text-slate-200 dark:text-white/10" />
+                <circle id="scoreRing" cx="50" cy="50" r="42" fill="none" stroke="#22C58B" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" class="score-ring-circle" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="scoreNumber" class="text-2xl font-extrabold leading-none">0</span>
+                <span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">SCORE</span>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-nx-emerald"></span><span class="text-slate-500 dark:text-slate-400">Passed:</span><span id="statPassed" class="font-bold">0</span></div>
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-nx-amber"></span><span class="text-slate-500 dark:text-slate-400">Warnings:</span><span id="statWarnings" class="font-bold">0</span></div>
+              <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-nx-coral"></span><span class="text-slate-500 dark:text-slate-400">Issues:</span><span id="statIssues" class="font-bold">0</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Overview -->
+      <section data-view="overview" class="tab-view view-enter space-y-4 sm:space-y-6">
+        <!-- Safety Verdict & Phishing Assessment Card -->
+        <div id="safetyVerdictCard" class="nx-card p-4 sm:p-6"></div>
+
+        <!-- KPIs -->
+        <div id="overviewKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- Radar + Top Findings -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+          <div class="nx-card p-4 sm:p-6 lg:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-base">Posture Radar</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">6-pillar security &amp; trust profile</p>
+              </div>
+              <span class="p-2 rounded-xl bg-nx-blue/10 text-nx-blue"><i data-lucide="radar" class="w-4 h-4"></i></span>
+            </div>
+            <div class="relative h-60 sm:h-72 w-full">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="nx-card p-4 sm:p-6 lg:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-base">Key Findings &amp; Fixes</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Prioritized checks from live multi-source signals</p>
+              </div>
+              <button type="button" data-goto="security" class="text-xs font-semibold text-nx-blue hover:underline shrink-0">View all</button>
+            </div>
+            <div id="overviewFindings" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- IP/ASN Geo + RDAP + Detected Cloud Stack -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="nx-card p-4 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-nx-cyan"></i> Hosting IP &amp; ASN Intel</h3>
+              <span id="ipGeoBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-500">—</span>
+            </div>
+            <div id="ipGeoContainer" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="nx-card p-4 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="file-badge" class="w-4 h-4 text-nx-blue"></i> RDAP Domain Registration</h3>
+              <span id="rdapStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-500">—</span>
+            </div>
+            <div id="rdapContainer" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Provider Stack & SSL CT Preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="nx-card p-4 sm:p-6 space-y-3">
+            <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="cpu" class="w-4 h-4 text-nx-violet"></i> Detected Infrastructure Stack</h3>
+            <div id="stackContainer" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+
+          <div class="nx-card p-4 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-nx-emerald"></i> SSL/TLS CT Logs &amp; Subdomains</h3>
+              <span id="ctBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-500">—</span>
+            </div>
+            <div id="ctPreviewContainer" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DNS & CT -->
+      <section data-view="dns" class="tab-view hidden view-enter space-y-4 sm:space-y-6">
+        <div class="nx-card p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-lg">DNS Records Explorer</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Dual-engine DoH (Google primary, Cloudflare automatic fallback)</p>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full" id="dnsFilterBar"></div>
+          </div>
+          <div id="dnsRecordsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="nx-card p-4 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="git-branch" class="w-4 h-4 text-nx-cyan"></i> Discovered Subdomains &amp; Recent Certificates</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Passive Certificate Transparency (crt.sh) discovery</p>
+            </div>
+          </div>
+          <div id="ctFullContainer" class="space-y-3"></div>
+        </div>
+
+        <div class="nx-card p-4 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="braces" class="w-4 h-4 text-nx-cyan"></i> Raw DoH Snapshot</h3>
+            <button id="copyRawDnsBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 transition">Copy JSON</button>
+          </div>
+          <pre id="rawDnsPre" class="p-4 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-80"></pre>
+        </div>
+      </section>
+
+      <!-- TAB: Security -->
+      <section data-view="security" class="tab-view hidden view-enter space-y-4 sm:space-y-6">
+        <div class="nx-card p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-lg">Full Security &amp; Trust Audit</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Every rule verified transparently with remediation guidance</p>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-full" id="securityFilterBar">
+              <button type="button" data-sec-filter="all" class="sec-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-nx-blue text-white shrink-0">All</button>
+              <button type="button" data-sec-filter="pass" class="sec-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-white/10 shrink-0">Pass</button>
+              <button type="button" data-sec-filter="warn" class="sec-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-white/10 shrink-0">Warn</button>
+              <button type="button" data-sec-filter="fail" class="sec-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200/70 dark:bg-white/10 shrink-0">Issue</button>
+            </div>
+          </div>
+          <div id="securityChecksList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB: URL Forensics -->
+      <section data-view="url" class="tab-view hidden view-enter space-y-4 sm:space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+          <div class="nx-card p-4 sm:p-6 lg:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-lg">URL Anatomy &amp; Tools</h3>
+              <div class="flex items-center gap-1.5">
+                <button id="defangUrlBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-nx-amber/15 text-nx-amber hover:bg-nx-amber/25 transition">Copy Defanged</button>
+                <button id="cleanUrlBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-nx-emerald/15 text-nx-emerald hover:bg-nx-emerald/25 transition">Copy Clean URL</button>
+              </div>
+            </div>
+            <div id="urlToolPreview" class="nx-subcard p-3.5 text-xs font-mono break-all text-slate-500 dark:text-slate-300"></div>
+            <div id="urlAnatomyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div id="urlParamsSection" class="pt-1"></div>
+          </div>
+
+          <div class="nx-card p-4 sm:p-6 lg:col-span-5 space-y-4">
+            <h3 class="font-bold text-lg">Entropy &amp; Threat Heuristics</h3>
+            <div id="urlEntropyBox" class="nx-subcard p-4 space-y-2"></div>
+            <div id="urlHeuristicsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB: Inspector -->
+    <section data-view="inspector" class="tab-view hidden view-enter space-y-4 sm:space-y-6">
+      <div class="nx-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-lg">Deep Header &amp; HTML Inspector</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Paste HTTP response headers or HTML source to audit security headers, CSP strength, SEO tags, forms &amp; tech stack.</p>
+          </div>
+          <button id="loadSampleInspectorBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-nx-blue/15 text-nx-blue hover:bg-nx-blue/25 transition shrink-0 self-start sm:self-center">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i><span>Load Sample</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="headersInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">HTTP Response Headers</label>
+            <textarea id="headersInput" rows="7" placeholder="Strict-Transport-Security: max-age=31536000; includeSubDomains&#10;Content-Security-Policy: default-src 'self'&#10;X-Content-Type-Options: nosniff" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 font-mono text-xs outline-none focus:border-nx-blue transition resize-y"></textarea>
+          </div>
+          <div class="space-y-2">
+            <label for="htmlInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">HTML Source</label>
+            <textarea id="htmlInput" rows="7" placeholder="<title>My Site</title>&#10;<meta name=&quot;description&quot; content=&quot;...&quot;>" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 font-mono text-xs outline-none focus:border-nx-blue transition resize-y"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="analyzeInspectorBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-nx-blue hover:bg-blue-600 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition">
+            <i data-lucide="scan-search" class="w-4 h-4"></i><span>Analyze Headers &amp; HTML</span>
+          </button>
+          <button id="clearInspectorBtn" type="button" class="px-4 py-2.5 rounded-full bg-slate-200/70 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-sm font-semibold transition">Clear</button>
+        </div>
+      </div>
+
+      <div id="inspectorResults" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="nx-card p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">Security Headers Audit</h3>
+            <span id="inspectorHeaderScore" class="px-3 py-1 rounded-full text-xs font-bold bg-nx-blue/15 text-nx-blue">—</span>
+          </div>
+          <div id="inspectorHeadersList" class="space-y-2.5"></div>
+        </div>
+        <div class="nx-card p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">SEO, Forms &amp; Tech Stack</h3>
+            <span id="inspectorTechCount" class="px-3 py-1 rounded-full text-xs font-bold bg-nx-cyan/15 text-nx-cyan">—</span>
+          </div>
+          <div id="inspectorHtmlList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: History -->
+    <section data-view="history" class="tab-view hidden view-enter space-y-4 sm:space-y-6">
+      <div class="nx-card p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-lg">Scan History</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Stored locally in your browser with saved verdict &amp; score</p>
+          </div>
+          <button id="clearHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-nx-coral/15 text-nx-coral hover:bg-nx-coral/25 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Clear All</span>
+          </button>
+        </div>
+        <div id="historyList" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Navigation Dock (6-col stacked on mobile, sleek pill on desktop) -->
+  <nav aria-label="Primary sections" class="fixed safe-bottom-nav inset-x-0 z-40 px-2.5 sm:px-3 flex justify-center pointer-events-none">
+    <div class="pointer-events-auto glass-dock dock-surface shadow-2xl shadow-black/30 rounded-[26px] sm:rounded-full p-1.5 w-full max-w-md sm:w-auto sm:max-w-full grid grid-cols-6 sm:flex sm:items-center gap-0.5 sm:gap-1">
+      <button type="button" data-tab="overview" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap bg-nx-blue text-white shadow-md shadow-blue-500/25">
+        <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span class="sm:hidden">Home</span><span class="hidden sm:inline">Overview</span>
+      </button>
+      <button type="button" data-tab="dns" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10">
+        <i data-lucide="network" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span>DNS</span>
+      </button>
+      <button type="button" data-tab="security" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10">
+        <i data-lucide="shield" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span class="sm:hidden">Audit</span><span class="hidden sm:inline">Security</span>
+      </button>
+      <button type="button" data-tab="url" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10">
+        <i data-lucide="link-2" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span>URL</span>
+      </button>
+      <button type="button" data-tab="inspector" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10">
+        <i data-lucide="file-code-2" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span class="sm:hidden">Code</span><span class="hidden sm:inline">Inspector</span>
+      </button>
+      <button type="button" data-tab="history" class="nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10">
+        <i data-lucide="history" class="w-[18px] h-[18px] sm:w-4 sm:h-4"></i><span class="sm:hidden">Logs</span><span class="hidden sm:inline">History</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-[4.5rem] left-4 right-4 sm:left-auto sm:right-4 flex justify-center sm:justify-end z-50 pointer-events-none opacity-0 translate-y-[-8px] transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center gap-2 max-w-full"></div>
+  </div>
+
+  <script>
+    const STATE = {
+      activeTab: 'overview',
+      currentScan: null,
+      batchResults: [],
+      dnsFilter: 'ALL',
+      secFilter: 'all',
+      radarChart: null,
+      history: [],
+      isScanning: false,
+    };
+
+    const HISTORY_KEY = 'nexusscan_pro_history_v2';
+    const THEME_KEY = 'nexusscan_pro_theme_v2';
+    const URL_SHORTENERS = new Set(['bit.ly', 'tinyurl.com', 't.co', 'goo.gl', 'ow.ly', 'is.gd', 'buff.ly', 'cutt.ly', 'rb.gy', 'tiny.cc', 'shorturl.at']);
+    const TRACKING_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'msclkid', 'ref', 'mc_eid', 'igshid', 'spm'];
+    const MULTI_PART_TLDS = new Set(['co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.au', 'net.au', 'org.au', 'com.bd', 'net.bd', 'org.bd', 'edu.bd', 'gov.bd', 'co.in', 'net.in', 'org.in', 'co.jp', 'com.br']);
+    const DNS_TYPES = [
+      { type: 'A', code: 1 }, { type: 'AAAA', code: 28 }, { type: 'MX', code: 15 },
+      { type: 'NS', code: 2 }, { type: 'TXT', code: 16 }, { type: 'CNAME', code: 5 },
+      { type: 'SOA', code: 6 }, { type: 'CAA', code: 257 }, { type: 'DS', code: 43 },
+    ];
+    const DNS_CODE_MAP = Object.fromEntries(DNS_TYPES.map((d) => [d.code, d.type]));
+
+    const BRAND_RULES = [
+      { brand: 'google', official: ['google.com', 'googleapis.com', 'youtube.com', 'gmail.com', 'google.com.bd', 'withgoogle.com'] },
+      { brand: 'youtube', official: ['youtube.com', 'youtu.be'] },
+      { brand: 'paypal', official: ['paypal.com', 'paypal.me'] },
+      { brand: 'facebook', official: ['facebook.com', 'fb.com', 'meta.com'] },
+      { brand: 'instagram', official: ['instagram.com'] },
+      { brand: 'whatsapp', official: ['whatsapp.com'] },
+      { brand: 'apple', official: ['apple.com', 'icloud.com'] },
+      { brand: 'microsoft', official: ['microsoft.com', 'live.com', 'outlook.com', 'office.com', 'azure.com'] },
+      { brand: 'amazon', official: ['amazon.com', 'amazon.co.uk', 'amazon.in', 'aws.amazon.com'] },
+      { brand: 'netflix', official: ['netflix.com'] },
+      { brand: 'binance', official: ['binance.com'] },
+      { brand: 'bkash', official: ['bkash.com'] },
+      { brand: 'nagad', official: ['nagad.com.bd'] },
+      { brand: 'rocket', official: ['dutchbanglabank.com'] },
+      { brand: 'dutchbangla', official: ['dutchbanglabank.com'] },
+      { brand: 'bracbank', official: ['bracbank.com'] },
+      { brand: 'citybank', official: ['thecitybank.com'] },
+      { brand: 'sslcommerz', official: ['sslcommerz.com'] },
+      { brand: 'daraz', official: ['daraz.com.bd', 'daraz.com'] },
+      { brand: 'telegram', official: ['telegram.org', 't.me'] },
+      { brand: 'discord', official: ['discord.com', 'discord.gg'] },
+      { brand: 'openai', official: ['openai.com', 'chatgpt.com'] },
+      { brand: 'github', official: ['github.com', 'github.io'] },
+      { brand: 'linkedin', official: ['linkedin.com'] },
+      { brand: 'dropbox', official: ['dropbox.com'] },
+    ];
+    const TYPO_TARGETS = ['google', 'paypal', 'facebook', 'instagram', 'whatsapp', 'microsoft', 'amazon', 'netflix', 'binance', 'bkash', 'nagad', 'github', 'apple', 'telegram', 'discord'];
+    const LURE_WORDS = ['login', 'signin', 'sign-in', 'verify', 'verification', 'secure', 'update', 'confirm', 'account', 'suspend', 'suspended', 'password', 'wallet', 'claim', 'bonus', 'gift', 'free-money', 'otp', 'pin-verify', 'kyc', 'banking', 'reward', 'airdrop', 'refund'];
+    const RISKY_TLDS = new Set(['xyz', 'top', 'click', 'zip', 'mov', 'tk', 'ml', 'ga', 'cf', 'gq', 'work', 'support', 'buzz', 'rest', 'loan', 'win', 'icu', 'cfd', 'sbs']);
+    const RISKY_EXT = /\.(exe|apk|scr|bat|cmd|msi|vbs|jar|zip|rar|7z)(\?|$)/i;
+
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, tone = 'info') {
+      const toast = $('toast');
+      const dot = tone === 'error' ? 'bg-nx-coral' : tone === 'success' ? 'bg-nx-emerald' : 'bg-nx-blue';
+      $('toastInner').innerHTML = `<span class="w-2 h-2 rounded-full ${dot} shrink-0"></span><span class="truncate">${escapeHtml(msg)}</span>`;
+      toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-8px]');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function copyText(text, label = 'Copied') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(label, 'success')).catch(() => fallbackCopy(text, label));
+      } else { fallbackCopy(text, label); }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(label, 'success'); }
+      catch { showToast('Copy failed', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    function shannonEntropy(str) {
+      if (!str) return 0;
+      const counts = {};
+      for (const ch of str) counts[ch] = (counts[ch] || 0) + 1;
+      return Object.values(counts).reduce((e, c) => { const p = c / str.length; return e - p * Math.log2(p); }, 0);
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function normalizeLeet(str) {
+      return str.replace(/0/g, 'o').replace(/1/g, 'l').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/vv/g, 'w').replace(/rn/g, 'm');
+    }
+
+    function extractRootDomain(hostname) {
+      const clean = hostname.toLowerCase().replace(/\.$/, '');
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(clean) || clean.includes(':')) return clean;
+      const parts = clean.split('.');
+      if (parts.length <= 2) return clean;
+      const lastTwo = parts.slice(-2).join('.');
+      if (MULTI_PART_TLDS.has(lastTwo) && parts.length >= 3) return parts.slice(-3).join('.');
+      return lastTwo;
+    }
+
+    function parseTargetUrl(raw) {
+      let s = (raw || '').trim();
+      if (!s) throw new Error('Please enter a website URL or domain.');
+      if (!/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(s)) s = 'https://' + s;
+      const u = new URL(s);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('Only http:// and https:// URLs are supported.');
+      const hostname = u.hostname.toLowerCase();
+      const rootDomain = extractRootDomain(hostname);
+      const subdomain = hostname !== rootDomain && hostname.endsWith('.' + rootDomain)
+        ? hostname.slice(0, -(rootDomain.length + 1)) : '';
+      const params = [];
+      u.searchParams.forEach((v, k) => params.push({ key: k, value: v }));
+      const cleanUrl = new URL(u.href);
+      TRACKING_PARAMS.forEach((k) => cleanUrl.searchParams.delete(k));
+      return {
+        rawInput: raw.trim(),
+        normalized: u.href,
+        cleanUrl: cleanUrl.href,
+        defanged: u.href.replace(/^http/i, 'hxxp').replace('://', '[://]').replace(/\./g, '[.]'),
+        protocol: u.protocol.replace(':', ''),
+        hostname,
+        rootDomain,
+        sld: rootDomain.split('.')[0] || '',
+        subdomain,
+        tld: rootDomain.includes('.') ? rootDomain.split('.').slice(1).join('.') : '',
+        port: u.port || (u.protocol === 'https:' ? '443' : '80'),
+        isDefaultPort: !u.port,
+        pathname: u.pathname || '/',
+        hash: u.hash || '',
+        hasCredentials: Boolean(u.username || u.password),
+        params,
+        hostEntropy: Number(shannonEntropy(hostname.replace(/\./g, '')).toFixed(2)),
+        isIpLiteral: /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.startsWith('['),
+        hasPunycode: hostname.includes('xn--'),
+        isShortener: URL_SHORTENERS.has(rootDomain),
+      };
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    // ---------- Preferences ----------
+    function loadPreferences() {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'light') document.documentElement.classList.remove('dark');
+        else document.documentElement.classList.add('dark');
+      } catch {}
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        STATE.history = Array.isArray(parsed) ? parsed : [];
+      } catch { STATE.history = []; }
+    }
+
+    function saveHistory() {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(STATE.history.slice(0, 25))); } catch {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
+      if (STATE.currentScan) renderRadarChart(STATE.currentScan.pillars);
+    }
+
+    // ---------- Navigation ----------
+    function switchTab(tab) {
+      STATE.activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap bg-nx-blue text-white shadow-md shadow-blue-500/25'
+          : 'nav-tab flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-3.5 py-2 rounded-[20px] sm:rounded-full text-[10px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10';
+      });
+      const showResults = tab !== 'inspector' && tab !== 'history' && Boolean(STATE.currentScan);
+      const showEmpty = tab !== 'inspector' && tab !== 'history' && !STATE.currentScan;
+      $('resultsRoot').classList.toggle('hidden', !showResults);
+      $('emptyState').classList.toggle('hidden', !showEmpty);
+
+      document.querySelectorAll('.tab-view').forEach((view) => {
+        const match = view.dataset.view === tab;
+        view.classList.toggle('hidden', !(match && (tab === 'inspector' || tab === 'history' || STATE.currentScan)));
+      });
+      if (tab === 'history') renderHistory();
+      if (tab === 'overview' && STATE.currentScan) setTimeout(() => renderRadarChart(STATE.currentScan.pillars), 30);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- Live Public APIs (Dual DoH + RDAP + IP Geo + CT Logs) ----------
+    async function fetchWithTimeout(url, opts = {}, ms = 6500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { ...opts, signal: controller.signal });
+        clearTimeout(timer);
+        return res;
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
+
+    async function fetchDoH(name, type) {
+      // Primary: Google Public DoH
+      try {
+        const res = await fetchWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`, {}, 5500);
+        if (res.ok) {
+          const j = await res.json();
+          return { ok: true, provider: 'Google DoH', type, name, status: j.Status, ad: Boolean(j.AD), answers: Array.isArray(j.Answer) ? j.Answer : [], raw: j };
+        }
+      } catch {}
+      // Automatic Fallback: Cloudflare DoH
+      try {
+        const res = await fetchWithTimeout(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`, { headers: { Accept: 'application/dns-json' } }, 5500);
+        if (res.ok) {
+          const j = await res.json();
+          return { ok: true, provider: 'Cloudflare DoH', type, name, status: j.Status, ad: Boolean(j.AD), answers: Array.isArray(j.Answer) ? j.Answer : [], raw: j };
+        }
+      } catch {}
+      return { ok: false, provider: 'None', type, name, status: -1, ad: false, answers: [] };
+    }
+
+    async function fetchRdap(domain) {
+      try {
+        const res = await fetchWithTimeout(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {}, 6500);
+        if (!res.ok) return { ok: false, error: `Registry returned HTTP ${res.status}` };
+        const data = await res.json();
+        const events = Array.isArray(data.events) ? data.events : [];
+        const getEvent = (a) => events.find((e) => e.eventAction === a)?.eventDate || null;
+        let registrar = '';
+        if (Array.isArray(data.entities)) {
+          const reg = data.entities.find((ent) => Array.isArray(ent.roles) && ent.roles.includes('registrar'));
+          if (reg?.vcardArray?.[1]) {
+            const fn = reg.vcardArray[1].find((item) => item[0] === 'fn');
+            if (fn?.[3]) registrar = String(fn[3]);
+          }
+          if (!registrar && reg?.handle) registrar = reg.handle;
+        }
+        return {
+          ok: true,
+          ldhName: data.ldhName || domain,
+          registrar: registrar || 'Not disclosed',
+          status: Array.isArray(data.status) ? data.status : [],
+          registered: getEvent('registration'),
+          expires: getEvent('expiration'),
+          updated: getEvent('last changed'),
+          dnssecSigned: Boolean(data.secureDNS?.delegationSigned),
+        };
+      } catch (err) {
+        return { ok: false, error: err?.name === 'AbortError' ? 'Timed out' : 'Unavailable for this TLD' };
+      }
+    }
+
+    async function fetchIpGeo(ip) {
+      if (!ip || ip.includes(':')) return { ok: false, error: 'No IPv4 address to geolocate' };
+      try {
+        const res = await fetchWithTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`, {}, 5500);
+        if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+        const d = await res.json();
+        if (d.success === false) return { ok: false, error: d.message || 'Lookup failed' };
+        return {
+          ok: true,
+          ip: d.ip || ip,
+          country: d.country || 'Unknown',
+          countryCode: d.country_code || '',
+          region: d.region || '',
+          city: d.city || '',
+          isp: d.connection?.isp || 'Unknown',
+          org: d.connection?.org || '',
+          asn: d.connection?.asn ? `AS${d.connection.asn}` : '',
+          timezone: d.timezone?.id || '',
+        };
+      } catch (err) {
+        return { ok: false, error: err?.name === 'AbortError' ? 'Timed out' : 'Unavailable' };
+      }
+    }
+
+    async function fetchCertTransparency(rootDomain) {
+      try {
+        const res = await fetchWithTimeout(`https://crt.sh/?q=%25.${encodeURIComponent(rootDomain)}&output=json`, {}, 6500);
+        if (!res.ok) return { ok: false, error: `CT log returned ${res.status}`, certs: [], subdomains: [] };
+        const data = await res.json();
+        if (!Array.isArray(data)) return { ok: false, error: 'Unexpected CT format', certs: [], subdomains: [] };
+        const subSet = new Set();
+        const certMap = new Map();
+        for (const item of data.slice(0, 120)) {
+          const names = String(item.name_value || '').split(/\r?\n/);
+          names.forEach((n) => {
+            const clean = n.trim().toLowerCase().replace(/^\*\./, '');
+            if (clean && clean.endsWith(rootDomain) && !clean.includes(' ')) subSet.add(clean);
+          });
+          const key = `${item.issuer_name}|${item.common_name}|${item.not_after}`;
+          if (!certMap.has(key) && item.issuer_name) {
+            const cnMatch = String(item.issuer_name).match(/O=([^,]+)/i) || String(item.issuer_name).match(/CN=([^,]+)/i);
+            certMap.set(key, {
+              commonName: item.common_name || rootDomain,
+              issuer: cnMatch ? cnMatch[1].trim() : String(item.issuer_name).slice(0, 42),
+              notBefore: item.not_before,
+              notAfter: item.not_after,
+            });
+          }
+        }
+        const certs = [...certMap.values()].sort((a, b) => new Date(b.notAfter) - new Date(a.notAfter)).slice(0, 6);
+        const subdomains = [...subSet].sort().slice(0, 28);
+        return { ok: true, certs, subdomains, totalCerts: data.length };
+      } catch (err) {
+        return { ok: false, error: err?.name === 'AbortError' ? 'CT log timed out' : 'Rate-limited / unavailable', certs: [], subdomains: [] };
+      }
+    }
+
+    // ---------- Stack Fingerprint from DNS ----------
+    function detectInfraStack(nsList, mxList, txtList, ipGeo) {
+      const joined = [...nsList, ...mxList, ...txtList, ipGeo?.isp || '', ipGeo?.org || ''].join(' ').toLowerCase();
+      const hits = [];
+      const rules = [
+        ['Cloudflare', /cloudflare/],
+        ['Google Workspace / Cloud', /google|aspmx\.l\.google|google-site-verification|1e100/],
+        ['Microsoft 365 / Azure', /outlook\.com|microsoft|ms=|azure/],
+        ['Amazon AWS / Route 53', /amazonaws|awsdns|amazon/],
+        ['Fastly CDN', /fastly/],
+        ['Akamai', /akamai/],
+        ['Vercel', /vercel/],
+        ['Netlify', /netlify/],
+        ['Shopify', /shopify/],
+        ['SendGrid', /sendgrid/],
+        ['Mailgun', /mailgun/],
+        ['Zoho Mail', /zoho/],
+        ['Stripe Verified', /stripe-verification/],
+        ['Meta / Facebook Verified', /facebook-domain-verification/],
+        ['Apple Verified', /apple-domain-verification/],
+        ['Atlassian Verified', /atlassian-domain-verification/],
+        ['DigitalOcean', /digitalocean/],
+        ['GitHub Pages', /github\.io|githubusercontent/],
+      ];
+      for (const [name, re] of rules) { if (re.test(joined)) hits.push(name); }
+      return hits;
+    }
+
+    // ---------- Analysis + Upgraded Phishing Engine ----------
+    function buildAnalysis(parsed, dnsMap, extra, rdap, ipGeo, ct) {
+      const checks = [];
+      const addCheck = (pillar, title, status, detail, rec = '') => checks.push({ pillar, title, status, detail, recommendation: rec });
+
+      const answersOf = (type) => (dnsMap[type]?.answers || []).map((a) => ({
+        name: a.name, type: DNS_CODE_MAP[a.type] || String(a.type), ttl: a.TTL, data: String(a.data || '').replace(/^"|"$/g, ''),
+      }));
+
+      const aRecs = answersOf('A');
+      const aaaaRecs = answersOf('AAAA');
+      const mxRecs = answersOf('MX');
+      const nsRecs = answersOf('NS');
+      const txtRecs = answersOf('TXT');
+      const caaRecs = answersOf('CAA');
+      const dsRecs = answersOf('DS');
+      const cnameRecs = answersOf('CNAME');
+      const dmarcAnswers = (extra.dmarc?.answers || []).filter((a) => a.type === 16).map((a) => String(a.data || '').replace(/^"|"$/g, '').replace(/"\s+"/g, ''));
+      const mtaStsAnswers = (extra.mtasts?.answers || []).filter((a) => a.type === 16);
+      const bimiAnswers = (extra.bimi?.answers || []).filter((a) => a.type === 16);
+
+      const dnsProviders = [...new Set(Object.values(dnsMap).filter((r) => r.ok).map((r) => r.provider))];
+      const dnsLive = dnsProviders.length > 0;
+      const adFlag = Boolean(dnsMap.A?.ad || dnsMap.NS?.ad || dsRecs.length > 0 || rdap.dnssecSigned);
+
+      // URL & Transport
+      addCheck('URL & Transport', 'HTTPS Protocol', parsed.protocol === 'https' ? 'pass' : 'fail',
+        parsed.protocol === 'https' ? 'Uses encrypted HTTPS scheme.' : 'Uses insecure unencrypted HTTP scheme.',
+        parsed.protocol === 'https' ? '' : 'Switch to HTTPS immediately; do not submit passwords or payments over HTTP.');
+      addCheck('URL & Transport', 'Hostname Type', parsed.isIpLiteral ? 'warn' : 'pass',
+        parsed.isIpLiteral ? 'Points directly to a raw IP literal.' : `Standard domain hostname (${parsed.hostname}).`);
+      addCheck('URL & Transport', 'Punycode / IDN Safety', parsed.hasPunycode ? 'warn' : 'pass',
+        parsed.hasPunycode ? 'Contains xn-- punycode encoding (possible lookalike).' : 'No punycode homograph encoding detected.');
+      addCheck('URL & Transport', 'Embedded Credentials', parsed.hasCredentials ? 'fail' : 'pass',
+        parsed.hasCredentials ? 'Contains @ username/password obfuscation syntax.' : 'Clean URL authority (no @ credential trick).');
+      if (parsed.isShortener) addCheck('URL & Transport', 'URL Shortener', 'warn', `${parsed.rootDomain} masks the true final URL.`);
+      if (!parsed.isDefaultPort) addCheck('URL & Transport', 'Custom Port', 'warn', `Uses non-standard port :${parsed.port}.`);
+      const trackingFound = parsed.params.filter((p) => TRACKING_PARAMS.includes(p.key.toLowerCase()));
+      if (trackingFound.length) addCheck('URL & Transport', 'Tracking Parameters', 'warn', `Detected ${trackingFound.length} tracker(s): ${trackingFound.map((t) => t.key).join(', ')}.`, 'Use "Copy Clean URL" in the URL tab to strip trackers.');
+      addCheck('URL & Transport', 'Hostname Entropy', parsed.hostEntropy > 3.7 ? 'warn' : 'pass', `Shannon entropy: ${parsed.hostEntropy} bits/char.`);
+
+      // DNS Infra
+      if (aRecs.length > 0) addCheck('DNS Infrastructure', 'IPv4 (A) Resolution', 'pass', `Resolved ${aRecs.length} IPv4 address(es): ${aRecs.slice(0, 3).map((r) => r.data).join(', ')}.`);
+      else if (cnameRecs.length > 0) addCheck('DNS Infrastructure', 'CNAME Resolution', 'pass', `Resolves via alias to ${cnameRecs[0].data}.`);
+      else addCheck('DNS Infrastructure', 'IPv4 (A) Resolution', 'warn', dnsLive ? 'No active A record returned.' : 'DNS lookup could not be reached.');
+
+      addCheck('DNS Infrastructure', 'IPv6 (AAAA) Dual-Stack', aaaaRecs.length ? 'pass' : 'warn',
+        aaaaRecs.length ? `${aaaaRecs.length} IPv6 record(s) configured.` : 'No AAAA record found.',
+        aaaaRecs.length ? '' : 'Enable IPv6 for modern network compatibility.');
+      addCheck('DNS Infrastructure', 'Nameserver Redundancy', nsRecs.length >= 2 ? 'pass' : 'warn',
+        nsRecs.length ? `${nsRecs.length} authoritative nameserver(s) active.` : 'No NS records returned.');
+
+      // DNSSEC & SSL/CAA
+      addCheck('DNSSEC & SSL', 'DNSSEC Validation', adFlag ? 'pass' : 'warn',
+        adFlag ? 'DNSSEC delegation signing / AD flag verified.' : 'No DNSSEC signature detected.',
+        adFlag ? '' : 'Enable DNSSEC to defend against DNS cache poisoning.');
+      addCheck('DNSSEC & SSL', 'CAA Certificate Control', caaRecs.length ? 'pass' : 'warn',
+        caaRecs.length ? `${caaRecs.length} CAA rule(s) restrict certificate issuance.` : 'No CAA record configured.',
+        caaRecs.length ? '' : 'Publish a CAA record to control which CAs can issue SSL certificates.');
+      if (ct.ok && ct.certs.length) {
+        addCheck('DNSSEC & SSL', 'CT Log Certificates', 'pass', `Found ${ct.totalCerts} Certificate Transparency entries (${ct.subdomains.length} unique subdomains).`);
+      }
+
+      // Email Auth
+      const spfRecord = txtRecs.find((r) => r.data.toLowerCase().includes('v=spf1'));
+      const dmarcRecord = dmarcAnswers.find((d) => d.toLowerCase().includes('v=dmarc1'));
+      addCheck('Email Security', 'MX Mail Routing', mxRecs.length ? 'pass' : 'warn',
+        mxRecs.length ? `${mxRecs.length} mail server(s) configured.` : 'No MX records detected.');
+      if (spfRecord) {
+        const strict = spfRecord.data.includes('-all') || spfRecord.data.includes('~all');
+        addCheck('Email Security', 'SPF Policy', strict ? 'pass' : 'warn', spfRecord.data.slice(0, 110), strict ? '' : 'Tighten SPF record with "-all" or "~all".');
+      } else {
+        addCheck('Email Security', 'SPF Policy', 'fail', 'No SPF (v=spf1) record published.', 'Add an SPF TXT record to prevent email spoofing.');
+      }
+      if (dmarcRecord) {
+        const pm = dmarcRecord.match(/p=([a-zA-Z]+)/i);
+        const pol = pm ? pm[1].toLowerCase() : 'none';
+        addCheck('Email Security', 'DMARC Enforcement', (pol === 'reject' || pol === 'quarantine') ? 'pass' : 'warn', `Policy p=${pol}.`, (pol === 'none') ? 'Upgrade DMARC to p=quarantine or p=reject.' : '');
+      } else {
+        addCheck('Email Security', 'DMARC Enforcement', 'fail', 'No _dmarc TXT record published.', 'Publish a _dmarc record to protect against domain impersonation emails.');
+      }
+      if (mtaStsAnswers.length) addCheck('Email Security', 'MTA-STS Policy', 'pass', 'MTA-STS record published for encrypted mail transport.');
+      if (bimiAnswers.length) addCheck('Email Security', 'BIMI Brand Logo', 'pass', 'BIMI record detected for verified email branding.');
+
+      // Registration
+      let regScore = 60;
+      let domainAgeDays = null;
+      if (rdap.ok) {
+        regScore = 82;
+        if (rdap.registered) {
+          domainAgeDays = Math.max(0, Math.round((Date.now() - new Date(rdap.registered).getTime()) / 86400000));
+          if (domainAgeDays >= 365) {
+            regScore = 95;
+            addCheck('Domain Trust', 'Domain Age', 'pass', `Established domain (${(domainAgeDays / 365).toFixed(1)} years old, registered ${formatDate(rdap.registered)}).`);
+          } else if (domainAgeDays >= 90) {
+            regScore = 72;
+            addCheck('Domain Trust', 'Domain Age', 'warn', `Young domain (${domainAgeDays} days old).`);
+          } else {
+            regScore = 30;
+            addCheck('Domain Trust', 'Domain Age', 'fail', `Very newly registered domain (${domainAgeDays} days old).`, 'Newly created domains are high-risk for temporary phishing/scams.');
+          }
+        }
+        if (rdap.expires) {
+          const daysLeft = Math.round((new Date(rdap.expires).getTime() - Date.now()) / 86400000);
+          if (daysLeft < 0) { regScore = 20; addCheck('Domain Trust', 'Expiration', 'fail', `Expired on ${formatDate(rdap.expires)}.`); }
+          else if (daysLeft < 30) addCheck('Domain Trust', 'Expiration', 'warn', `Expires soon (${daysLeft} days left).`);
+          else addCheck('Domain Trust', 'Expiration', 'pass', `Active until ${formatDate(rdap.expires)} (${daysLeft} days left).`);
+        }
+        if (rdap.status.some((st) => st.toLowerCase().includes('transferprohibited'))) {
+          regScore = Math.min(100, regScore + 5);
+          addCheck('Domain Trust', 'Transfer Lock', 'pass', 'clientTransferProhibited registrar lock enabled.');
+        }
+      } else {
+        addCheck('Domain Trust', 'RDAP Metadata', 'warn', `RDAP lookup unavailable (${rdap.error}).`);
+      }
+
+      // Phishing & Safety Verdict Engine (with Levenshtein typosquatting!)
+      const phishingSignals = [];
+      let riskPoints = 0;
+      const addRisk = (pts, severity, title, reason) => { riskPoints += pts; phishingSignals.push({ severity, title, reason }); };
+      const hostLower = parsed.hostname.toLowerCase();
+      const sldNorm = normalizeLeet(parsed.sld);
+      const fullLower = parsed.normalized.toLowerCase();
+
+      if (parsed.hasCredentials) addRisk(45, 'high', 'Embedded @ credential trick', 'Hides the true destination domain behind "@" syntax.');
+      if (parsed.isIpLiteral) addRisk(parsed.protocol === 'http' ? 42 : 26, 'high', 'Raw IP address link', 'Official sites rarely direct users to raw numeric IPs.');
+
+      let brandMatched = false;
+      for (const b of BRAND_RULES) {
+        const isOfficial = b.official.some((off) => parsed.rootDomain === off || parsed.rootDomain.endsWith('.' + off));
+        if (isOfficial) continue;
+        if (hostLower.includes(b.brand) || sldNorm.includes(b.brand)) {
+          addRisk(45, 'high', `Possible "${b.brand}" impersonation`, `Hostname resembles "${b.brand}" while the real root domain is "${parsed.rootDomain}".`);
+          brandMatched = true;
+          break;
+        }
+      }
+      if (!brandMatched && parsed.sld.length >= 4 && !parsed.isIpLiteral) {
+        for (const target of TYPO_TARGETS) {
+          if (sldNorm !== target && Math.abs(sldNorm.length - target.length) <= 2) {
+            const dist = levenshtein(sldNorm, target);
+            if (dist === 1) {
+              addRisk(38, 'high', `Possible typosquatting ("${target}")`, `"${parsed.sld}" is only 1 character away from "${target}" — verify carefully!`);
+              break;
+            }
+          }
+        }
+      }
+
+      if (parsed.hasPunycode) addRisk(30, 'high', 'Punycode lookalike (xn--)', 'Internationalized encoding can disguise spoofed characters.');
+      if (parsed.protocol === 'http') addRisk(22, 'medium', 'Unencrypted HTTP link', 'Traffic can be intercepted; never enter passwords or OTPs on HTTP.');
+      const matchedLures = LURE_WORDS.filter((w) => fullLower.includes(w));
+      if (matchedLures.length >= 2) addRisk(28, 'high', 'Multiple phishing/lure keywords', `Contains urgency/account keywords: ${matchedLures.slice(0, 4).join(', ')}.`);
+      else if (matchedLures.length === 1 && (parsed.subdomain || RISKY_TLDS.has(parsed.tld) || !rdap.ok)) addRisk(14, 'medium', `Sensitive keyword (${matchedLures[0]})`, 'Double-check you are on the exact official domain before signing in.');
+      if (RISKY_TLDS.has(parsed.tld)) addRisk(18, 'medium', `Higher-risk TLD (.${parsed.tld})`, 'Commonly abused for short-lived spam and phishing domains.');
+      if (parsed.isShortener) addRisk(20, 'medium', 'Shortened / masked URL', 'Hides final destination — expand or verify before opening.');
+      if (RISKY_EXT.test(parsed.pathname + (parsed.params.length ? '?' + parsed.params.map((p) => p.key).join('&') : ''))) addRisk(22, 'medium', 'Direct download / executable link', 'Points to a downloadable/installable file; trust source before opening.');
+      if (domainAgeDays !== null && domainAgeDays < 30) addRisk(35, 'high', `Newly registered (${domainAgeDays} days old)`, 'Phishing campaigns often use freshly registered domains.');
+      else if (domainAgeDays !== null && domainAgeDays < 180) addRisk(14, 'medium', `Young domain (${domainAgeDays} days old)`, 'Check independent reviews before sharing personal/payment details.');
+      if (dnsLive && !aRecs.length && !aaaaRecs.length && !cnameRecs.length) addRisk(16, 'medium', 'No active IP resolved', 'Domain did not resolve to any live server IP.');
+      if ((parsed.subdomain ? parsed.subdomain.split('.').length : 0) >= 3) addRisk(14, 'medium', 'Deep subdomain nesting', 'Long subdomain chains are sometimes used to hide the real root domain.');
+      if (parsed.hostEntropy > 3.7) addRisk(12, 'medium', `High hostname randomness (${parsed.hostEntropy})`, 'Unusual character randomness can indicate auto-generated domains.');
+
+      const riskScore = Math.min(100, riskPoints);
+      const hasHigh = phishingSignals.some((x) => x.severity === 'high');
+
+      // Pillar scores
+      const scorePillar = (name) => {
+        const list = checks.filter((c) => c.pillar === name);
+        if (!list.length) return 70;
+        return Math.round(list.reduce((sum, c) => sum + (c.status === 'pass' ? 100 : c.status === 'warn' ? 60 : 20), 0) / list.length);
+      };
+      const pillars = {
+        'URL Safety': Math.max(0, 100 - riskScore),
+        'Transport': scorePillar('URL & Transport'),
+        'DNS Infra': scorePillar('DNS Infrastructure'),
+        'DNSSEC/SSL': scorePillar('DNSSEC & SSL'),
+        'Email Auth': scorePillar('Email Security'),
+        'Domain Age': regScore,
+      };
+      const overallScore = Math.round(
+        pillars['URL Safety'] * 0.30 +
+        pillars['Transport'] * 0.15 +
+        pillars['DNS Infra'] * 0.15 +
+        pillars['DNSSEC/SSL'] * 0.12 +
+        pillars['Email Auth'] * 0.15 +
+        pillars['Domain Age'] * 0.13
+      );
+      const grade = overallScore >= 90 ? 'A+' : overallScore >= 82 ? 'A' : overallScore >= 72 ? 'B' : overallScore >= 58 ? 'C' : overallScore >= 42 ? 'D' : 'F';
+
+      let verdict;
+      if (riskScore >= 38 || (hasHigh && overallScore < 76)) {
+        verdict = {
+          level: 'high',
+          label: 'High Risk — Suspicious / Avoid',
+          shortLabel: 'High Risk',
+          phishingLabel: 'Likely Phishing / Unsafe',
+          shouldUse: 'Do NOT enter passwords, OTPs, card numbers, or download files from this link.',
+          summary: 'Multiple phishing, impersonation, or critical risk indicators were detected. Verify directly through the official app or website.',
+          riskScore, domainAgeDays, signals: phishingSignals,
+        };
+      } else if (riskScore >= 16 || overallScore < 65 || phishingSignals.length >= 2) {
+        verdict = {
+          level: 'caution',
+          label: 'Caution — Verify Before Using',
+          shortLabel: 'Caution',
+          phishingLabel: 'Moderate Risk',
+          shouldUse: 'Check the exact domain spelling carefully before logging in or submitting sensitive data.',
+          summary: 'A few security hygiene or trust warnings were found. Normal browsing may be fine, but double-check legitimacy first.',
+          riskScore, domainAgeDays, signals: phishingSignals,
+        };
+      } else {
+        verdict = {
+          level: 'safe',
+          label: 'Low Risk — Looks Safe to Use',
+          shortLabel: 'Likely Safe',
+          phishingLabel: 'No Phishing Signs',
+          shouldUse: 'Safe for normal browsing based on live DNS, domain age, and URL safety signals.',
+          summary: 'No impersonation, typosquatting, suspicious redirects, or major URL risk flags were triggered.',
+          riskScore, domainAgeDays, signals: phishingSignals,
+        };
+      }
+
+      const flatRecords = [];
+      for (const def of DNS_TYPES) for (const ans of answersOf(def.type)) flatRecords.push(ans);
+      for (const d of dmarcAnswers) flatRecords.push({ name: `_dmarc.${parsed.rootDomain}`, type: 'DMARC', ttl: extra.dmarc?.answers?.[0]?.TTL ?? '—', data: d });
+      if (mtaStsAnswers.length) flatRecords.push({ name: `_mta-sts.${parsed.rootDomain}`, type: 'MTA-STS', ttl: mtaStsAnswers[0].TTL ?? '—', data: String(mtaStsAnswers[0].data).replace(/^"|"$/g, '') });
+      if (bimiAnswers.length) flatRecords.push({ name: `default._bimi.${parsed.rootDomain}`, type: 'BIMI', ttl: bimiAnswers[0].TTL ?? '—', data: String(bimiAnswers[0].data).replace(/^"|"$/g, '') });
+
+      const stack = detectInfraStack(nsRecs.map((r) => r.data), mxRecs.map((r) => r.data), txtRecs.map((r) => r.data), ipGeo);
+
+      return {
+        parsed, dnsMap, extra, rdap, ipGeo, ct, stack, checks, pillars, overallScore, grade, verdict, flatRecords,
+        dnsProviders, dnsLive, adFlag,
+        counts: {
+          pass: checks.filter((c) => c.status === 'pass').length,
+          warn: checks.filter((c) => c.status === 'warn').length,
+          fail: checks.filter((c) => c.status === 'fail').length,
+          ipv4: aRecs.length, ipv6: aaaaRecs.length, mx: mxRecs.length, ns: nsRecs.length, txt: txtRecs.length, caa: caaRecs.length,
+        },
+        primaryIps: aRecs.map((r) => r.data),
+        mailServers: mxRecs.map((r) => r.data),
+        nameservers: nsRecs.map((r) => r.data),
+      };
+    }
+
+    // ---------- Rendering Helpers ----------
+    function scoreColor(s) { return s >= 80 ? '#22C58B' : s >= 60 ? '#FFB020' : '#FF5C75'; }
+    function statusChip(st) {
+      if (st === 'pass') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-nx-emerald/15 text-nx-emerald shrink-0">PASS</span>';
+      if (st === 'warn') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-nx-amber/15 text-nx-amber shrink-0">WARN</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-nx-coral/15 text-nx-coral shrink-0">ISSUE</span>';
+    }
+
+    function renderScan(scan) {
+      STATE.currentScan = scan;
+      $('emptyState').classList.add('hidden');
+      $('exportHtmlBtn').disabled = false;
+      $('exportJsonBtn').disabled = false;
+      $('copySummaryBtn').disabled = false;
+
+      // Summary bar
+      $('summaryDomain').textContent = scan.parsed.hostname;
+      $('summaryUrl').textContent = scan.parsed.normalized;
+      $('summaryTimestamp').textContent = new Date(scan.scannedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('summaryLatency').textContent = `${scan.latencyMs} ms`;
+      $('summaryIpCount').textContent = `${scan.counts.ipv4} IPv4 • ${scan.counts.ipv6} IPv6`;
+      $('summarySourceBadge').textContent = scan.dnsProviders.length ? scan.dnsProviders.join(' + ') : 'Local Heuristic';
+      $('summaryGeoTag').innerHTML = scan.ipGeo.ok
+        ? `<i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${escapeHtml(scan.ipGeo.city ? `${scan.ipGeo.city}, ${scan.ipGeo.country}` : scan.ipGeo.country)}`
+        : '';
+
+      const col = scoreColor(scan.overallScore);
+      const gb = $('summaryGradeBadge');
+      gb.textContent = `Grade ${scan.grade}`;
+      gb.style.backgroundColor = `${col}22`;
+      gb.style.color = col;
+
+      const ring = $('scoreRing');
+      ring.style.stroke = col;
+      ring.style.strokeDashoffset = String(263.89 - (scan.overallScore / 100) * 263.89);
+      $('scoreNumber').textContent = String(scan.overallScore);
+      $('statPassed').textContent = String(scan.counts.pass);
+      $('statWarnings').textContent = String(scan.counts.warn);
+      $('statIssues').textContent = String(scan.counts.fail);
+
+      // Safety Verdict Card
+      const v = scan.verdict;
+      const vs = v.level === 'safe'
+        ? { border: 'border-nx-emerald/35', bg: 'bg-nx-emerald/10', text: 'text-nx-emerald', badge: 'bg-nx-emerald/20 text-nx-emerald', icon: 'shield-check' }
+        : v.level === 'caution'
+          ? { border: 'border-nx-amber/35', bg: 'bg-nx-amber/10', text: 'text-nx-amber', badge: 'bg-nx-amber/20 text-nx-amber', icon: 'alert-triangle' }
+          : { border: 'border-nx-coral/40', bg: 'bg-nx-coral/10', text: 'text-nx-coral', badge: 'bg-nx-coral/20 text-nx-coral', icon: 'shield-alert' };
+      const ageLabel = v.domainAgeDays === null ? 'Unknown age' : v.domainAgeDays >= 365 ? `${(v.domainAgeDays / 365).toFixed(1)} yrs old` : `${v.domainAgeDays} days old`;
+
+      $('safetyVerdictCard').className = `nx-card p-4 sm:p-6 border ${vs.border}`;
+      $('safetyVerdictCard').innerHTML = `
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl ${vs.bg} ${vs.text} flex items-center justify-center shrink-0">
+            <i data-lucide="${vs.icon}" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0 space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${vs.badge}">${escapeHtml(v.phishingLabel)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">Phishing Risk ${v.riskScore}/100</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300">${escapeHtml(ageLabel)}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold tracking-tight ${vs.text}">${escapeHtml(v.label)}</h3>
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">Should you use it? <span class="font-normal text-slate-600 dark:text-slate-300">${escapeHtml(v.shouldUse)}</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(v.summary)}</p>
+          </div>
+        </div>
+        ${v.signals.length ? `
+          <div class="mt-4 pt-4 border-t border-slate-200/70 dark:border-white/10">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Detected Risk Signals (${v.signals.length})</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${v.signals.map((sig) => {
+                const sc = sig.severity === 'high' ? 'border-nx-coral/30 bg-nx-coral/10 text-nx-coral' : 'border-nx-amber/30 bg-nx-amber/10 text-nx-amber';
+                return `<div class="rounded-2xl p-3 border ${sc} text-xs">
+                  <p class="font-bold">${escapeHtml(sig.title)}</p>
+                  <p class="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(sig.reason)}</p>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : `<div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center gap-2 text-xs text-nx-emerald"><i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Zero phishing heuristics triggered (no impersonation, typosquatting, lure keywords, or @ syntax).</span></div>`}
+        <p class="mt-3 text-[11px] text-slate-400">Note: Computed from live DNS/RDAP/CT/IP signals &amp; heuristics — not a substitute for real-time malware blocklists.</p>
+      `;
+
+      // KPIs
+      const kpis = [
+        { label: 'Transport', value: scan.parsed.protocol.toUpperCase(), sub: scan.parsed.protocol === 'https' ? 'Encrypted' : 'Unencrypted', icon: 'lock', tone: scan.parsed.protocol === 'https' ? 'text-nx-emerald bg-nx-emerald/15' : 'text-nx-coral bg-nx-coral/15' },
+        { label: 'DNS Records', value: String(scan.flatRecords.length), sub: `${scan.counts.ns} NS • ${scan.counts.mx} MX`, icon: 'network', tone: 'text-nx-blue bg-nx-blue/15' },
+        { label: 'DNSSEC', value: scan.adFlag ? 'Signed' : 'Unsigned', sub: `${scan.counts.caa} CAA • ${scan.ct.ok ? scan.ct.subdomains.length + ' subs' : 'CT n/a'}`, icon: 'shield-check', tone: scan.adFlag ? 'text-nx-emerald bg-nx-emerald/15' : 'text-nx-amber bg-nx-amber/15' },
+        { label: 'Phishing Risk', value: `${v.riskScore}/100`, sub: v.shortLabel, icon: 'shield-alert', tone: v.level === 'safe' ? 'text-nx-emerald bg-nx-emerald/15' : v.level === 'caution' ? 'text-nx-amber bg-nx-amber/15' : 'text-nx-coral bg-nx-coral/15' },
+      ];
+      $('overviewKpis').innerHTML = kpis.map((k) => `
+        <div class="nx-card p-4 sm:p-5 flex items-start justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">${k.label}</p>
+            <p class="text-lg sm:text-2xl font-extrabold tracking-tight mt-0.5 truncate">${escapeHtml(k.value)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(k.sub)}</p>
+          </div>
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center shrink-0 ${k.tone}"><i data-lucide="${k.icon}" class="w-4 h-4 sm:w-5 sm:h-5"></i></div>
+        </div>
+      `).join('');
+
+      // Top findings
+      const rank = { fail: 0, warn: 1, pass: 2 };
+      const top = [...scan.checks].sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 6);
+      $('overviewFindings').innerHTML = top.map((c) => `
+        <div class="nx-subcard p-3 flex items-start justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="font-semibold text-xs sm:text-sm truncate">${escapeHtml(c.title)} <span class="text-[10px] font-normal text-slate-400">• ${escapeHtml(c.pillar)}</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(c.detail)}</p>
+          </div>
+          ${statusChip(c.status)}
+        </div>
+      `).join('');
+
+      // IP Geo / ASN
+      if (scan.ipGeo.ok) {
+        $('ipGeoBadge').textContent = 'Live Verified';
+        $('ipGeoBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-nx-emerald/15 text-nx-emerald';
+        $('ipGeoContainer').innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="nx-subcard p-3"><p class="text-slate-400">Primary IP</p><p class="font-mono font-semibold mt-0.5 break-all">${escapeHtml(scan.ipGeo.ip)}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">Location</p><p class="font-semibold mt-0.5">${escapeHtml([scan.ipGeo.city, scan.ipGeo.country].filter(Boolean).join(', '))}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">ISP / Host</p><p class="font-semibold mt-0.5 break-words">${escapeHtml(scan.ipGeo.isp)}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">ASN / Org</p><p class="font-mono font-semibold mt-0.5 break-words">${escapeHtml([scan.ipGeo.asn, scan.ipGeo.org].filter(Boolean).join(' ') || '—')}</p></div>
+          </div>
+        `;
+      } else {
+        $('ipGeoBadge').textContent = 'Unavailable';
+        $('ipGeoBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-nx-amber/15 text-nx-amber';
+        $('ipGeoContainer').innerHTML = `<div class="nx-subcard p-3.5 text-slate-400">${escapeHtml(scan.ipGeo.error || 'No public IP geolocation returned.')}</div>`;
+      }
+
+      // RDAP
+      if (scan.rdap.ok) {
+        $('rdapStatusBadge').textContent = 'Live Verified';
+        $('rdapStatusBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-nx-emerald/15 text-nx-emerald';
+        $('rdapContainer').innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="nx-subcard p-3"><p class="text-slate-400">Registrar</p><p class="font-semibold mt-0.5 break-words">${escapeHtml(scan.rdap.registrar)}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">Registered</p><p class="font-semibold mt-0.5">${escapeHtml(formatDate(scan.rdap.registered))}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">Expires</p><p class="font-semibold mt-0.5">${escapeHtml(formatDate(scan.rdap.expires))}</p></div>
+            <div class="nx-subcard p-3"><p class="text-slate-400">Updated</p><p class="font-semibold mt-0.5">${escapeHtml(formatDate(scan.rdap.updated))}</p></div>
+          </div>
+        `;
+      } else {
+        $('rdapStatusBadge').textContent = 'Unavailable';
+        $('rdapStatusBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-nx-amber/15 text-nx-amber';
+        $('rdapContainer').innerHTML = `<div class="nx-subcard p-3.5 text-slate-400">${escapeHtml(scan.rdap.error)}.</div>`;
+      }
+
+      // Stack
+      $('stackContainer').innerHTML = scan.stack.length
+        ? scan.stack.map((st) => `<span class="px-3 py-1.5 rounded-full font-semibold bg-nx-violet/15 text-nx-violet border border-nx-violet/20">${escapeHtml(st)}</span>`).join('')
+        : '<span class="text-slate-400">No common cloud/email providers fingerprinted from public DNS records.</span>';
+
+      // CT preview
+      if (scan.ct.ok && scan.ct.certs.length) {
+        $('ctBadge').textContent = `${scan.ct.subdomains.length} subs`;
+        $('ctBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-nx-emerald/15 text-nx-emerald';
+        $('ctPreviewContainer').innerHTML = scan.ct.certs.slice(0, 3).map((c) => `
+          <div class="nx-subcard p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-mono font-semibold truncate">${escapeHtml(c.commonName)}</p>
+              <p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.issuer)}</p>
+            </div>
+            <span class="text-[10px] font-mono text-nx-emerald shrink-0">→ ${escapeHtml(formatDate(c.notAfter))}</span>
+          </div>
+        `).join('') + `<button type="button" data-goto="dns" class="text-[11px] font-semibold text-nx-blue hover:underline pt-1 inline-block">Explore all ${scan.ct.subdomains.length} discovered subdomains →</button>`;
+      } else {
+        $('ctBadge').textContent = 'Unavailable';
+        $('ctBadge').className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-500';
+        $('ctPreviewContainer').innerHTML = `<div class="nx-subcard p-3.5 text-slate-400">${escapeHtml(scan.ct.error || 'CT log lookup did not return certificates.')}</div>`;
+      }
+
+      renderDnsTab();
+      renderSecurityTab();
+      renderUrlTab();
+      renderRadarChart(scan.pillars);
+      switchTab(STATE.activeTab === 'inspector' || STATE.activeTab === 'history' ? 'overview' : STATE.activeTab);
+    }
+
+    function renderRadarChart(pillars) {
+      const ctx = $('radarChart');
+      if (!ctx || !window.Chart) return;
+      if (STATE.radarChart) STATE.radarChart.destroy();
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
+      STATE.radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: Object.keys(pillars),
+          datasets: [{
+            data: Object.values(pillars),
+            backgroundColor: 'rgba(56,135,254,0.22)',
+            borderColor: '#3887FE',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#00D2D3',
+            pointBorderColor: '#fff',
+            pointRadius: 4,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { stepSize: 25, display: false },
+              grid: { color: gridColor },
+              angleLines: { color: gridColor },
+              pointLabels: { color: isDark ? '#CBD5E1' : '#334155', font: { family: 'Inter', size: 11, weight: '600' } },
+            },
+          },
+        },
+      });
+    }
+
+    function renderDnsTab() {
+      const scan = STATE.currentScan;
+      if (!scan) return;
+      const types = ['ALL', ...new Set(scan.flatRecords.map((r) => r.type))];
+      $('dnsFilterBar').innerHTML = types.map((t) => `<button type="button" data-dns-type="${t}" class="dns-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${STATE.dnsFilter === t ? 'bg-nx-blue text-white' : 'bg-slate-200/70 dark:bg-white/10'}">${t}</button>`).join('');
+      const list = STATE.dnsFilter === 'ALL' ? scan.flatRecords : scan.flatRecords.filter((r) => r.type === STATE.dnsFilter);
+      $('dnsRecordsList').innerHTML = list.length ? list.map((r) => `
+        <div class="nx-subcard p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="px-2 py-1 rounded-xl text-[10px] font-bold font-mono bg-nx-blue/15 text-nx-blue shrink-0 w-16 text-center">${escapeHtml(r.type)}</span>
+            <div class="min-w-0">
+              <p class="font-mono text-[11px] text-slate-400 truncate">${escapeHtml(r.name)}</p>
+              <p class="font-mono text-xs sm:text-sm font-medium break-all mt-0.5">${escapeHtml(r.data)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <span class="text-[11px] font-mono text-slate-400">TTL ${escapeHtml(r.ttl)}</span>
+            <button type="button" data-copy="${escapeHtml(r.data)}" class="copy-chip p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 text-slate-400 hover:text-nx-blue transition" aria-label="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+      `).join('') : '<div class="nx-subcard p-6 text-center text-xs text-slate-400">No DNS records matched this filter.</div>';
+
+      // CT Full
+      if (scan.ct.ok && (scan.ct.subdomains.length || scan.ct.certs.length)) {
+        $('ctFullContainer').innerHTML = `
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Subdomains from CT Logs (${scan.ct.subdomains.length})</p>
+            <div class="flex flex-wrap gap-1.5">${scan.ct.subdomains.map((sd) => `<button type="button" data-rescan="https://${escapeHtml(sd)}" class="rescan-btn px-2.5 py-1 rounded-lg font-mono text-[11px] bg-nx-cyan/10 text-nx-cyan hover:bg-nx-cyan/20 transition">${escapeHtml(sd)}</button>`).join('')}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">${scan.ct.certs.map((c) => `
+            <div class="nx-subcard p-3 text-xs">
+              <p class="font-mono font-bold truncate">${escapeHtml(c.commonName)}</p>
+              <p class="text-slate-400 truncate mt-0.5">${escapeHtml(c.issuer)}</p>
+              <p class="text-[11px] font-mono text-slate-500 mt-1">${escapeHtml(formatDate(c.notBefore))} → ${escapeHtml(formatDate(c.notAfter))}</p>
+            </div>
+          `).join('')}</div>
+        `;
+      } else {
+        $('ctFullContainer').innerHTML = `<div class="nx-subcard p-4 text-xs text-slate-400">${escapeHtml(scan.ct.error || 'No CT log entries retrieved.')}</div>`;
+      }
+
+      const raw = {};
+      for (const [k, v] of Object.entries(scan.dnsMap)) raw[k] = { provider: v.provider, AD: v.ad, answers: v.answers };
+      raw.DMARC = scan.extra.dmarc?.answers || [];
+      $('rawDnsPre').textContent = JSON.stringify(raw, null, 2);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSecurityTab() {
+      const scan = STATE.currentScan;
+      if (!scan) return;
+      document.querySelectorAll('.sec-filter-btn').forEach((b) => {
+        const active = b.dataset.secFilter === STATE.secFilter;
+        b.className = `sec-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${active ? 'bg-nx-blue text-white' : 'bg-slate-200/70 dark:bg-white/10'}`;
+      });
+      const list = STATE.secFilter === 'all' ? scan.checks : scan.checks.filter((c) => c.status === STATE.secFilter);
+      $('securityChecksList').innerHTML = list.length ? list.map((c) => `
+        <div class="nx-subcard p-4 space-y-1.5">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-nx-blue uppercase tracking-wider">${escapeHtml(c.pillar)}</p>
+              <h4 class="font-bold text-sm">${escapeHtml(c.title)}</h4>
+            </div>
+            ${statusChip(c.status)}
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(c.detail)}</p>
+          ${c.recommendation ? `<p class="text-xs text-nx-amber flex items-start gap-1.5 pt-1"><i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>${escapeHtml(c.recommendation)}</span></p>` : ''}
+        </div>
+      `).join('') : '<div class="nx-subcard p-6 text-center text-xs text-slate-400">No items match this filter.</div>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderUrlTab() {
+      const p = STATE.currentScan?.parsed;
+      if (!p) return;
+      $('urlToolPreview').textContent = `Defanged: ${p.defanged}`;
+      const fields = [
+        ['Protocol', p.protocol.toUpperCase()], ['Root Domain', p.rootDomain],
+        ['Subdomain', p.subdomain || '(none)'], ['TLD', p.tld || '(none)'],
+        ['Port', `${p.port}${p.isDefaultPort ? ' (default)' : ' (custom)'}`], ['Path', p.pathname],
+        ['Hash', p.hash || '(none)'], ['Length', `${p.normalized.length} chars`],
+      ];
+      $('urlAnatomyGrid').innerHTML = fields.map(([k, v]) => `
+        <div class="nx-subcard p-3"><p class="text-[11px] text-slate-400">${k}</p><p class="font-mono text-xs sm:text-sm font-semibold mt-0.5 break-all">${escapeHtml(v)}</p></div>
+      `).join('');
+
+      $('urlParamsSection').innerHTML = p.params.length
+        ? `<h4 class="font-bold text-sm mb-2">Query Parameters (${p.params.length})</h4><div class="space-y-2">${p.params.map((item) => {
+            const tr = TRACKING_PARAMS.includes(item.key.toLowerCase());
+            return `<div class="nx-subcard p-3 flex items-center justify-between gap-2 text-xs"><span class="font-mono font-semibold ${tr ? 'text-nx-amber' : 'text-nx-blue'}">${escapeHtml(item.key)}${tr ? ' (tracker)' : ''}</span><span class="font-mono text-slate-500 dark:text-slate-300 truncate max-w-[55%]">${escapeHtml(item.value)}</span></div>`;
+          }).join('')}</div>`
+        : '<div class="nx-subcard p-3.5 text-xs text-slate-400">No query parameters found.</div>';
+
+      const pct = Math.min(100, Math.round((p.hostEntropy / 5) * 100));
+      $('urlEntropyBox').innerHTML = `
+        <div class="flex items-center justify-between text-xs"><span class="font-semibold">Hostname Entropy</span><span class="font-mono font-bold">${p.hostEntropy} bits/char</span></div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${p.hostEntropy > 3.7 ? 'bg-nx-amber' : 'bg-nx-emerald'}" style="width:${pct}%"></div></div>
+        <p class="text-[11px] text-slate-400">Values above 3.7 can indicate auto-generated or disposable domains.</p>
+      `;
+
+      const heur = [
+        ['HTTPS Transport', p.protocol === 'https' ? 'pass' : 'fail', p.protocol === 'https' ? 'Encrypted' : 'Insecure HTTP'],
+        ['IP Literal Host', p.isIpLiteral ? 'warn' : 'pass', p.isIpLiteral ? 'Raw IP used' : 'Domain name'],
+        ['Punycode / IDN', p.hasPunycode ? 'warn' : 'pass', p.hasPunycode ? 'Contains xn--' : 'ASCII clean'],
+        ['Embedded @ Auth', p.hasCredentials ? 'fail' : 'pass', p.hasCredentials ? 'Phishing trick' : 'None'],
+        ['URL Shortener', p.isShortener ? 'warn' : 'pass', p.isShortener ? 'Masked target' : 'Direct URL'],
+        ['TLD Reputation', RISKY_TLDS.has(p.tld) ? 'warn' : 'pass', RISKY_TLDS.has(p.tld) ? `Higher-abuse .${p.tld}` : `Standard .${p.tld}`],
+      ];
+      $('urlHeuristicsList').innerHTML = heur.map(([l, st, n]) => `
+        <div class="nx-subcard p-3 flex items-center justify-between gap-2 text-xs"><div><p class="font-semibold">${l}</p><p class="text-[11px] text-slate-400">${n}</p></div>${statusChip(st)}</div>
+      `).join('');
+    }
+
+    // ---------- Progress & Scan Orchestrator ----------
+    const STEP_LABELS = ['URL Parse', 'Dual DoH', 'Email/DMARC', 'IP/ASN Geo', 'RDAP/CT', 'Verdict'];
+    function setProgress(pct, msg, idx) {
+      $('progressBar').style.width = `${pct}%`;
+      $('progressPct').textContent = `${pct}%`;
+      $('progressStatus').textContent = msg;
+      $('progressSteps').innerHTML = STEP_LABELS.map((l, i) => {
+        const done = i < idx, curr = i === idx;
+        const cls = done ? 'bg-nx-emerald/15 text-nx-emerald border-nx-emerald/30' : curr ? 'bg-nx-blue/15 text-nx-blue border-nx-blue/40' : 'bg-slate-200/50 dark:bg-white/5 text-slate-400 border-transparent';
+        const ic = done ? 'check-circle-2' : curr ? 'loader-2' : 'circle';
+        return `<div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border ${cls} font-medium"><i data-lucide="${ic}" class="w-3 h-3 ${curr ? 'animate-spin' : ''} shrink-0"></i><span class="truncate">${l}</span></div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function performFullScan(rawUrl, onProgress = null) {
+      const parsed = parseTargetUrl(rawUrl);
+      const t0 = performance.now();
+      if (onProgress) onProgress(12, 'Parsing URL, entropy & impersonation rules...', 0);
+
+      if (onProgress) onProgress(30, 'Querying Dual-DoH DNS (Google + Cloudflare fallback)...', 1);
+      const coreTypes = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME', 'SOA'];
+      const dnsMap = {};
+      const coreRes = await Promise.all(coreTypes.map((t) => fetchDoH((t === 'MX' || t === 'NS' || t === 'TXT' || t === 'SOA') ? parsed.rootDomain : parsed.hostname, t)));
+      coreRes.forEach((r) => { dnsMap[r.type] = r; });
+
+      if (onProgress) onProgress(52, 'Checking DMARC, MTA-STS, BIMI, CAA & DNSSEC...', 2);
+      const [dmarc, mtasts, bimi, caa, ds] = await Promise.all([
+        fetchDoH(`_dmarc.${parsed.rootDomain}`, 'TXT'),
+        fetchDoH(`_mta-sts.${parsed.rootDomain}`, 'TXT'),
+        fetchDoH(`default._bimi.${parsed.rootDomain}`, 'TXT'),
+        fetchDoH(parsed.rootDomain, 'CAA'),
+        fetchDoH(parsed.rootDomain, 'DS'),
+      ]);
+      dnsMap.CAA = caa; dnsMap.DS = ds;
+
+      const primaryIp = parsed.isIpLiteral ? parsed.hostname : (dnsMap.A?.answers?.[0]?.data || '');
+      if (onProgress) onProgress(70, 'Resolving IP Geolocation & ASN intelligence...', 3);
+      const ipGeo = await fetchIpGeo(primaryIp);
+
+      if (onProgress) onProgress(85, 'Fetching RDAP domain age & SSL CT logs...', 4);
+      const [rdap, ct] = await Promise.all([fetchRdap(parsed.rootDomain), fetchCertTransparency(parsed.rootDomain)]);
+
+      if (onProgress) onProgress(96, 'Running phishing & trust verdict engine...', 5);
+      const analysis = buildAnalysis(parsed, dnsMap, { dmarc, mtasts, bimi }, rdap, ipGeo, ct);
+      analysis.scannedAt = new Date().toISOString();
+      analysis.latencyMs = Math.round(performance.now() - t0);
+      return analysis;
+    }
+
+    async function runScan(rawUrl) {
+      if (STATE.isScanning) return;
+      try { parseTargetUrl(rawUrl); } catch (e) { showToast(e.message, 'error'); return; }
+      STATE.isScanning = true;
+      $('scanBtn').disabled = true;
+      $('scanBtnText').textContent = 'Scanning...';
+      $('scanProgressCard').classList.remove('hidden');
+      $('progressTarget').textContent = parseTargetUrl(rawUrl).hostname;
+      $('emptyState').classList.add('hidden');
+      try {
+        const analysis = await performFullScan(rawUrl, setProgress);
+        setProgress(100, 'Complete!', 6);
+        await new Promise((r) => setTimeout(r, 180));
+        $('scanProgressCard').classList.add('hidden');
+        STATE.history = [
+          { id: Date.now(), hostname: analysis.parsed.hostname, url: analysis.parsed.normalized, score: analysis.overallScore, grade: analysis.grade, verdict: analysis.verdict.shortLabel, verdictLevel: analysis.verdict.level, scannedAt: analysis.scannedAt },
+          ...STATE.history.filter((h) => h.hostname !== analysis.parsed.hostname),
+        ].slice(0, 25);
+        saveHistory();
+        STATE.dnsFilter = 'ALL'; STATE.secFilter = 'all';
+        renderScan(analysis);
+        showToast(`${analysis.parsed.hostname}: ${analysis.verdict.shortLabel} (${analysis.overallScore}/100)`, analysis.verdict.level === 'high' ? 'error' : 'success');
+      } finally {
+        STATE.isScanning = false;
+        $('scanBtn').disabled = false;
+        $('scanBtnText').textContent = 'Auto Scan';
+      }
+    }
+
+    // ---------- Batch Scanner ----------
+    async function runBatchScan() {
+      const lines = $('batchInput').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 10);
+      if (!lines.length) { showToast('Enter at least 1 link or domain.', 'error'); return; }
+      $('runBatchBtn').disabled = true;
+      $('runBatchText').textContent = 'Scanning...';
+      $('batchResultsWrap').classList.remove('hidden');
+      $('exportBatchCsvBtn').classList.add('hidden');
+      STATE.batchResults = [];
+      $('batchTableBody').innerHTML = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        $('batchProgressLabel').textContent = `Scanning ${i + 1} / ${lines.length}...`;
+        try {
+          const res = await performFullScan(lines[i], null);
+          STATE.batchResults.push(res);
+          const vCol = res.verdict.level === 'safe' ? 'text-nx-emerald bg-nx-emerald/15' : res.verdict.level === 'caution' ? 'text-nx-amber bg-nx-amber/15' : 'text-nx-coral bg-nx-coral/15';
+          const ipLabel = res.ipGeo.ok ? `${res.ipGeo.ip} (${res.ipGeo.countryCode || res.ipGeo.country})` : (res.primaryIps[0] || '—');
+          $('batchTableBody').insertAdjacentHTML('beforeend', `
+            <tr>
+              <td class="py-2.5 pr-3 font-mono font-semibold truncate max-w-[180px]">${escapeHtml(res.parsed.hostname)}</td>
+              <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${vCol}">${escapeHtml(res.verdict.shortLabel)}</span></td>
+              <td class="py-2.5 px-2 font-mono font-bold">${res.verdict.riskScore}/100</td>
+              <td class="py-2.5 px-2 font-mono font-bold">${res.overallScore}/100 (${res.grade})</td>
+              <td class="py-2.5 px-2 font-mono text-[11px] text-slate-400">${escapeHtml(ipLabel)}</td>
+              <td class="py-2.5 pl-2 text-right"><button type="button" data-batch-idx="${STATE.batchResults.length - 1}" class="open-batch-btn px-2.5 py-1 rounded-full bg-nx-blue/15 text-nx-blue font-semibold text-[11px] hover:bg-nx-blue/25 transition">Open</button></td>
+            </tr>
+          `);
+        } catch (err) {
+          $('batchTableBody').insertAdjacentHTML('beforeend', `<tr><td colspan="6" class="py-2.5 text-nx-coral font-mono text-[11px]">Invalid URL: ${escapeHtml(lines[i])}</td></tr>`);
+        }
+      }
+      $('batchProgressLabel').textContent = `Done (${STATE.batchResults.length} scanned)`;
+      $('runBatchBtn').disabled = false;
+      $('runBatchText').textContent = 'Run Batch Scan';
+      if (STATE.batchResults.length) $('exportBatchCsvBtn').classList.remove('hidden');
+      showToast('Batch scan completed', 'success');
+    }
+
+    function exportBatchCsv() {
+      if (!STATE.batchResults.length) return;
+      const rows = [['Hostname', 'URL', 'Verdict', 'PhishingRisk', 'OverallScore', 'Grade', 'IPv4', 'Country', 'ISP']];
+      STATE.batchResults.forEach((r) => rows.push([
+        r.parsed.hostname, r.parsed.normalized, r.verdict.shortLabel, r.verdict.riskScore, r.overallScore, r.grade,
+        r.primaryIps[0] || '', r.ipGeo.ok ? r.ipGeo.country : '', r.ipGeo.ok ? r.ipGeo.isp : '',
+      ]));
+      const csv = rows.map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'nexusscan-batch-report.csv';
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast('Batch CSV exported', 'success');
+    }
+
+    // ---------- Inspector ----------
+    function runInspector() {
+      const headersText = $('headersInput').value.trim();
+      const htmlText = $('htmlInput').value.trim();
+      if (!headersText && !htmlText) { showToast('Paste HTTP headers or HTML source first.', 'error'); return; }
+
+      const hMap = {};
+      headersText.split(/\r?\n/).forEach((line) => {
+        const i = line.indexOf(':');
+        if (i > 0) hMap[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+      });
+      const secHeaders = [
+        ['strict-transport-security', 'HSTS', 'Enforces HTTPS connections.'],
+        ['content-security-policy', 'CSP', 'Mitigates XSS & script injection.'],
+        ['x-content-type-options', 'X-Content-Type-Options', 'Should be nosniff.'],
+        ['x-frame-options', 'X-Frame-Options', 'Prevents clickjacking.'],
+        ['referrer-policy', 'Referrer-Policy', 'Controls referrer leakage.'],
+        ['permissions-policy', 'Permissions-Policy', 'Restricts browser APIs.'],
+        ['cross-origin-opener-policy', 'COOP', 'Isolates browsing context.'],
+      ];
+      let present = 0;
+      const hItems = secHeaders.map(([k, lbl, desc]) => {
+        const val = hMap[k]; if (val) present++;
+        return `<div class="nx-subcard p-3 space-y-1"><div class="flex items-center justify-between"><span class="font-semibold text-xs sm:text-sm">${lbl}</span>${statusChip(val ? 'pass' : 'warn')}</div><p class="text-[11px] font-mono ${val ? 'text-nx-emerald break-all' : 'text-slate-400'}">${val ? escapeHtml(val.slice(0, 120)) : 'Missing — ' + desc}</p></div>`;
+      });
+      if (hMap['content-security-policy'] && /unsafe-inline|unsafe-eval/.test(hMap['content-security-policy'])) {
+        hItems.push(`<div class="nx-subcard p-3 text-xs flex items-center justify-between"><span>Weak CSP (unsafe-inline / unsafe-eval)</span>${statusChip('warn')}</div>`);
+      }
+      ['server', 'x-powered-by'].forEach((k) => {
+        if (hMap[k]) hItems.push(`<div class="nx-subcard p-3 text-xs space-y-1"><div class="flex justify-between"><span>Header Disclosure (${k})</span>${statusChip('warn')}</div><p class="font-mono text-nx-amber">${escapeHtml(hMap[k])}</p></div>`);
+      });
+      $('inspectorHeaderScore').textContent = `${present}/${secHeaders.length} present`;
+      $('inspectorHeadersList').innerHTML = hItems.join('');
+
+      const tech = []; const htmlItems = [];
+      if (htmlText) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const title = doc.querySelector('title')?.textContent?.trim() || '';
+        const desc = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '';
+        const vp = doc.querySelector('meta[name="viewport"]')?.getAttribute('content')?.trim() || '';
+        const pwForms = doc.querySelectorAll('input[type="password"]').length;
+        const insecureAssets = doc.querySelectorAll('script[src^="http://"], img[src^="http://"], link[href^="http://"]').length;
+        const lower = htmlText.toLowerCase();
+        [['Next.js', /__next|_next\/static/], ['React', /react-dom|data-reactroot/], ['Vue.js', /data-v-|vue\.js/], ['WordPress', /wp-content|wp-includes/], ['Shopify', /cdn\.shopify\.com/], ['Tailwind CSS', /tailwind/], ['Bootstrap', /bootstrap/], ['Cloudflare', /cloudflare|cf-beacon/], ['Google Analytics', /gtag\(|google-analytics/]].forEach(([n, re]) => { if (re.test(lower)) tech.push(n); });
+        htmlItems.push(`<div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="nx-subcard p-3"><p class="text-slate-400">Title</p><p class="font-semibold mt-0.5 line-clamp-2">${escapeHtml(title || 'Missing')}</p></div>
+          <div class="nx-subcard p-3"><p class="text-slate-400">Description</p><p class="font-semibold mt-0.5 line-clamp-2">${escapeHtml(desc || 'Missing')}</p></div>
+          <div class="nx-subcard p-3"><p class="text-slate-400">Viewport</p><p class="font-semibold mt-0.5">${vp ? 'Configured' : 'Missing'}</p></div>
+          <div class="nx-subcard p-3"><p class="text-slate-400">Password Fields</p><p class="font-semibold mt-0.5">${pwForms} found</p></div>
+        </div>`);
+        if (insecureAssets) htmlItems.push(`<div class="nx-subcard p-3 text-xs flex justify-between items-center"><span>Mixed Content (${insecureAssets} http:// asset)</span>${statusChip('fail')}</div>`);
+        htmlItems.push(`<div class="nx-subcard p-3"><p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tech Signals</p><div class="flex flex-wrap gap-1.5">${tech.length ? tech.map((t) => `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-nx-cyan/15 text-nx-cyan">${escapeHtml(t)}</span>`).join('') : '<span class="text-xs text-slate-400">None detected in snippet.</span>'}</div></div>`);
+      } else { htmlItems.push('<div class="nx-subcard p-4 text-xs text-slate-400">No HTML pasted.</div>'); }
+      $('inspectorTechCount').textContent = `${tech.length} tech signal(s)`;
+      $('inspectorHtmlList').innerHTML = htmlItems.join('');
+      $('inspectorResults').classList.remove('hidden');
+      showToast('Deep inspection complete', 'success');
+    }
+
+    function loadSampleInspector() {
+      $('headersInput').value = "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\nContent-Security-Policy: default-src 'self'; img-src 'self' https: data:\nX-Content-Type-Options: nosniff\nX-Frame-Options: DENY\nReferrer-Policy: strict-origin-when-cross-origin\nServer: cloudflare";
+      $('htmlInput').value = '<!DOCTYPE html><html><head><title>Sample Web App</title><meta name="description" content="Modern secure site"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/_next/static/main.js"><\/script></head><body></body></html>';
+      runInspector();
+    }
+
+    // ---------- History & Exports ----------
+    function renderHistory() {
+      if (!STATE.history.length) {
+        $('historyList').innerHTML = '<div class="nx-subcard p-8 text-center text-sm text-slate-400">No scans yet. Enter any link above to start.</div>';
+        return;
+      }
+      $('historyList').innerHTML = STATE.history.map((item) => {
+        const col = item.verdictLevel === 'high' ? '#FF5C75' : item.verdictLevel === 'caution' ? '#FFB020' : scoreColor(item.score);
+        return `<div class="nx-subcard p-3 flex items-center justify-between gap-2.5">
+          <button type="button" data-rescan="${escapeHtml(item.url)}" class="rescan-btn flex items-center gap-3 min-w-0 text-left flex-1">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${col}22;color:${col}">${escapeHtml(item.grade)}</div>
+            <div class="min-w-0">
+              <p class="font-bold font-mono text-xs sm:text-sm truncate">${escapeHtml(item.hostname)}</p>
+              <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.verdict || '')} • ${item.score}/100 • ${escapeHtml(formatDate(item.scannedAt))}</p>
+            </div>
+          </button>
+          <button type="button" data-del-history="${item.id}" class="del-history-btn p-2 rounded-full text-slate-400 hover:text-nx-coral hover:bg-nx-coral/10 transition" aria-label="Delete"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exportJson() {
+      if (!STATE.currentScan) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(STATE.currentScan, null, 2)], { type: 'application/json' }));
+      a.download = `nexusscan-${STATE.currentScan.parsed.hostname}.json`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast('JSON exported', 'success');
+    }
+
+    function exportHtmlReport() {
+      const s = STATE.currentScan;
+      if (!s) return;
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>NexusScan Report — ${escapeHtml(s.parsed.hostname)}</title><style>body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#0f172a;line-height:1.5}h1,h2{margin:.2rem 0}.box{border:1px solid #e2e8f0;border-radius:14px;padding:1rem;margin:1rem 0}.safe{border-color:#22c55e;background:#f0fdf4}.caution{border-color:#f59e0b;background:#fffbeb}.high{border-color:#ef4444;background:#fef2f2}table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}</style></head><body><h1>NexusScan Pro Security Report</h1><p><strong>Target:</strong> ${escapeHtml(s.parsed.normalized)} | <strong>Date:</strong> ${escapeHtml(formatDate(s.scannedAt))}</p><div class="box ${escapeHtml(s.verdict.level)}"><h2>${escapeHtml(s.verdict.label)}</h2><p><strong>Should you use it?</strong> ${escapeHtml(s.verdict.shouldUse)}</p><p><strong>Phishing Risk:</strong> ${s.verdict.riskScore}/100 | <strong>Overall Score:</strong> ${s.overallScore}/100 (${escapeHtml(s.grade)})</p></div><div class="box"><h2>Detected Signals</h2><ul>${s.verdict.signals.map((x) => `<li><strong>${escapeHtml(x.title)}:</strong> ${escapeHtml(x.reason)}</li>`).join('') || '<li>No phishing signals triggered.</li>'}</ul></div><div class="box"><h2>DNS Records (${s.flatRecords.length})</h2><table><tr><th>Type</th><th>Name</th><th>Value</th></tr>${s.flatRecords.map((r) => `<tr><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.data)}</td></tr>`).join('')}</table></div></body></html>`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      a.download = `nexusscan-report-${s.parsed.hostname}.html`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast('HTML report downloaded', 'success');
+    }
+
+    function copySummary() {
+      const s = STATE.currentScan;
+      if (!s) return;
+      const lines = [
+        `NexusScan Pro Report — ${s.parsed.hostname}`,
+        `Verdict: ${s.verdict.label} (Phishing Risk: ${s.verdict.riskScore}/100)`,
+        `Should you use it? ${s.verdict.shouldUse}`,
+        `Score: ${s.overallScore}/100 (Grade ${s.grade})`,
+        `IP / Geo: ${s.ipGeo.ok ? `${s.ipGeo.ip} (${s.ipGeo.country}, ${s.ipGeo.isp})` : (s.primaryIps[0] || 'None')}`,
+        `Stack: ${s.stack.join(', ') || 'None detected'}`,
+        `DNSSEC: ${s.adFlag ? 'Signed' : 'Unsigned'} | CT Subdomains: ${s.ct.ok ? s.ct.subdomains.length : 'N/A'}`,
+      ];
+      copyText(lines.join('\n'), 'Report summary copied');
+    }
+
+    // ---------- Init ----------
+    function init() {
+      loadPreferences();
+      if (window.lucide) lucide.createIcons();
+      $('themeToggleBtn').addEventListener('click', toggleTheme);
+      $('exportJsonBtn').addEventListener('click', exportJson);
+      $('exportHtmlBtn').addEventListener('click', exportHtmlReport);
+      $('copySummaryBtn').addEventListener('click', copySummary);
+
+      const urlInput = $('urlInput');
+      const clearBtn = $('clearInputBtn');
+      urlInput.addEventListener('input', () => clearBtn.classList.toggle('hidden', !urlInput.value));
+      clearBtn.addEventListener('click', () => { urlInput.value = ''; clearBtn.classList.add('hidden'); urlInput.focus(); });
+      $('scanForm').addEventListener('submit', (e) => { e.preventDefault(); runScan(urlInput.value); });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('click', () => {
+        urlInput.value = btn.dataset.preset; clearBtn.classList.remove('hidden'); runScan(btn.dataset.preset);
+      }));
+
+      $('openBatchBtn').addEventListener('click', () => { $('batchPanel').classList.toggle('hidden'); if (window.lucide) lucide.createIcons(); });
+      $('closeBatchBtn').addEventListener('click', () => $('batchPanel').classList.add('hidden'));
+      $('runBatchBtn').addEventListener('click', runBatchScan);
+      $('exportBatchCsvBtn').addEventListener('click', exportBatchCsv);
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.body.addEventListener('click', (e) => {
+        const goto = e.target.closest('[data-goto]'); if (goto) { switchTab(goto.dataset.goto); return; }
+        const dnsBtn = e.target.closest('.dns-filter-btn'); if (dnsBtn) { STATE.dnsFilter = dnsBtn.dataset.dnsType; renderDnsTab(); return; }
+        const secBtn = e.target.closest('.sec-filter-btn'); if (secBtn) { STATE.secFilter = secBtn.dataset.secFilter; renderSecurityTab(); return; }
+        const copyChip = e.target.closest('.copy-chip'); if (copyChip) { copyText(copyChip.dataset.copy, 'Value copied'); return; }
+        const openBatch = e.target.closest('.open-batch-btn');
+        if (openBatch) {
+          const item = STATE.batchResults[Number(openBatch.dataset.batchIdx)];
+          if (item) { renderScan(item); $('batchPanel').classList.add('hidden'); switchTab('overview'); }
+          return;
+        }
+        const rescan = e.target.closest('.rescan-btn');
+        if (rescan) { urlInput.value = rescan.dataset.rescan; clearBtn.classList.remove('hidden'); switchTab('overview'); runScan(rescan.dataset.rescan); return; }
+        const del = e.target.closest('.del-history-btn');
+        if (del) { STATE.history = STATE.history.filter((h) => h.id !== Number(del.dataset.delHistory)); saveHistory(); renderHistory(); showToast('Removed'); }
+      });
+
+      $('defangUrlBtn').addEventListener('click', () => { if (STATE.currentScan) copyText(STATE.currentScan.parsed.defanged, 'Defanged URL copied'); });
+      $('cleanUrlBtn').addEventListener('click', () => { if (STATE.currentScan) copyText(STATE.currentScan.parsed.cleanUrl, 'Clean URL copied'); });
+      $('copyRawDnsBtn').addEventListener('click', () => copyText($('rawDnsPre').textContent, 'Raw DNS JSON copied'));
+      $('analyzeInspectorBtn').addEventListener('click', runInspector);
+      $('loadSampleInspectorBtn').addEventListener('click', loadSampleInspector);
+      $('clearInspectorBtn').addEventListener('click', () => { $('headersInput').value = ''; $('htmlInput').value = ''; $('inspectorResults').classList.add('hidden'); });
+      $('clearHistoryBtn').addEventListener('click', () => { STATE.history = []; saveHistory(); renderHistory(); showToast('History cleared'); });
+    }
+
+    init();
+  </script>
+</body>
+</html>
