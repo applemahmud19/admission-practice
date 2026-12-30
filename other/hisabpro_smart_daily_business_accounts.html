@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HisabPro — Smart Daily & Business Accounts</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-soft: #f7f7fb;
+      --surface-hover: #ececf2;
+      --text: #0f1115;
+      --text-muted: #6c7280;
+      --border: rgba(15, 17, 21, 0.08);
+      --accent: #0381fe;
+      --accent-soft: rgba(3, 129, 254, 0.12);
+      --accent-text: #ffffff;
+      --income: #10b981;
+      --income-soft: rgba(16, 185, 129, 0.12);
+      --expense: #ef4444;
+      --expense-soft: rgba(239, 68, 68, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.035), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.05);
+      --radius-card: 26px;
+      --radius-pill: 999px;
+      --nav-bg: rgba(255, 255, 255, 0.86);
+    }
+
+    html.dark {
+      --bg: #000000;
+      --surface: #17171a;
+      --surface-soft: #212126;
+      --surface-hover: #2a2a31;
+      --text: #f5f5f7;
+      --text-muted: #989ca6;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent-soft: rgba(3, 129, 254, 0.2);
+      --income-soft: rgba(16, 185, 129, 0.18);
+      --expense-soft: rgba(239, 68, 68, 0.18);
+      --warning-soft: rgba(245, 158, 11, 0.2);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+      --shadow-float: 0 14px 38px rgba(0, 0, 0, 0.72);
+      --nav-bg: rgba(23, 23, 26, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .one-card {
+      background-color: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .one-card-soft {
+      background-color: var(--surface-soft);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .pressable {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease;
+    }
+    .pressable:active {
+      transform: scale(0.97);
+    }
+
+    .one-btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      transition: transform 0.16s ease, opacity 0.16s ease, filter 0.16s ease;
+    }
+    .one-btn-primary:hover {
+      filter: brightness(1.06);
+    }
+    .one-btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .one-input {
+      background-color: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 15px;
+      width: 100%;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.22s ease;
+    }
+    .one-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .chip-active {
+      background-color: var(--accent) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .chip-idle {
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .chip-idle:hover {
+      background-color: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .glass-nav {
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .view-enter {
+      animation: viewFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes viewFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sheet-backdrop {
+      background-color: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: fadeIn 0.2s ease both;
+    }
+    .sheet-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-float);
+      animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .divider-item + .divider-item {
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .one-card { box-shadow: none !important; border: 1px solid #ddd !important; }
+    }
+
+    /* Custom subtle range/scroll on desktop */
+    @media (min-width: 1024px) {
+      .app-main {
+        padding-left: 272px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Desktop Sidebar (One UI Tablet/Desktop style) -->
+    <aside class="no-print hidden lg:flex fixed top-0 left-0 bottom-0 w-64 p-4 flex-col z-30">
+      <div class="one-card flex-1 flex flex-col p-4">
+        <div class="flex items-center gap-3 px-2 pt-1 pb-5">
+          <div class="w-11 h-11 rounded-[16px] flex items-center justify-center text-white shadow-sm" style="background: var(--accent);">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-lg tracking-tight leading-tight">HisabPro</div>
+            <div class="text-xs truncate" style="color: var(--text-muted);" data-i18n="appTagline">Smart Accounts</div>
+          </div>
+        </div>
+
+        <nav id="desktop-nav" class="flex flex-col gap-1.5 flex-1"></nav>
+
+        <div class="pt-4 mt-2 border-t" style="border-color: var(--border);">
+          <button id="btn-quick-add-desktop" class="one-btn-primary w-full py-3.5 px-4 flex items-center justify-center gap-2 text-sm shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span data-i18n="addEntry">New Entry</span>
+          </button>
+          <div class="mt-3 flex items-center justify-between px-2">
+            <div id="autosave-pill-desktop" class="flex items-center gap-1.5 text-xs font-medium" style="color: var(--text-muted);">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span data-i18n="saved">Auto-saved</span>
+            </div>
+            <button id="btn-theme-toggle-side" class="p-2 rounded-full pressable" style="background: var(--surface-soft); color: var(--text);" title="Toggle Dark Mode">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="app-main flex-1 pb-28 lg:pb-10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+
+        <!-- One UI Large Collapsible Header -->
+        <header class="mb-5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 id="page-title" class="text-[28px] sm:text-[34px] font-bold tracking-tight leading-tight">Dashboard</h1>
+                <span id="autosave-badge" class="no-print inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--income-soft); color: var(--income);">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" id="autosave-dot"></span>
+                  <span id="autosave-text">Saved</span>
+                </span>
+              </div>
+              <p id="page-subtitle" class="text-sm mt-0.5" style="color: var(--text-muted);">Daily life, online & offline business overview</p>
+            </div>
+            <div class="no-print flex items-center gap-2 shrink-0 pt-1">
+              <button id="btn-lang-toggle" class="pressable px-3 py-2 rounded-full text-xs font-bold border" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+                বাং
+              </button>
+              <button id="btn-theme-toggle" class="lg:hidden pressable w-9 h-9 rounded-full flex items-center justify-center border" style="background: var(--surface); border-color: var(--border); color: var(--text);" title="Theme">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+              </button>
+              <button id="btn-open-settings" class="pressable w-9 h-9 rounded-full flex items-center justify-center border" style="background: var(--surface); border-color: var(--border); color: var(--text);" title="Settings">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Account Workspace Switcher (One UI Pills) -->
+          <div class="no-print mt-4 flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1" id="account-switcher"></div>
+        </header>
+
+        <!-- Dynamic View Root -->
+        <main id="view-root" class="view-enter"></main>
+      </div>
+    </div>
+
+    <!-- Floating Mobile Action Button (One UI style) -->
+    <button id="btn-fab" class="no-print lg:hidden fixed right-5 bottom-24 z-30 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-xl pressable" style="background: var(--accent);">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+
+    <!-- Bottom Floating Navigation Bar (Mobile / Tablet) -->
+    <nav class="no-print lg:hidden fixed bottom-3 left-3 right-3 z-30 flex justify-center pointer-events-none">
+      <div id="mobile-nav" class="glass-nav pointer-events-auto rounded-full px-2 py-1.5 flex items-center gap-1 max-w-md w-full justify-between"></div>
+    </nav>
+
+    <!-- Modal / Bottom Sheet Container -->
+    <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'hisabpro_oneui_state_v1';
+
+      const ACCENT_PRESETS = [
+        { id: 'blue', name: 'One UI Blue', hex: '#0381fe', soft: 'rgba(3, 129, 254, 0.14)' },
+        { id: 'emerald', name: 'Emerald', hex: '#10b981', soft: 'rgba(16, 185, 129, 0.14)' },
+        { id: 'violet', name: 'Violet', hex: '#7c3aed', soft: 'rgba(124, 58, 237, 0.14)' },
+        { id: 'coral', name: 'Coral', hex: '#f43f5e', soft: 'rgba(244, 63, 94, 0.14)' },
+        { id: 'amber', name: 'Amber', hex: '#d97706', soft: 'rgba(217, 119, 6, 0.14)' }
+      ];
+
+      const ACCOUNTS = [
+        { id: 'all', icon: 'layers', en: 'All', bn: 'সবগুলো' },
+        { id: 'daily', icon: 'home', en: 'Daily Life', bn: 'ব্যক্তিগত' },
+        { id: 'online', icon: 'shopping-bag', en: 'Online Biz', bn: 'অনলাইন ব্যবসা' },
+        { id: 'offline', icon: 'store', en: 'Offline Shop', bn: 'অফলাইন দোকান' }
+      ];
+
+      const WALLETS = [
+        { id: 'cash', icon: 'banknote', en: 'Cash', bn: 'নগদ', color: '#10b981' },
+        { id: 'bkash', icon: 'smartphone', en: 'bKash', bn: 'বিকাশ', color: '#e2136e' },
+        { id: 'nagad', icon: 'smartphone', en: 'Nagad', bn: 'নগদ (অ্যাপ)', color: '#f26522' },
+        { id: 'rocket', icon: 'zap', en: 'Rocket', bn: 'রকেট', color: '#8c3494' },
+        { id: 'bank', icon: 'landmark', en: 'Bank', bn: 'ব্যাংক', color: '#0381fe' },
+        { id: 'card', icon: 'credit-card', en: 'Card', bn: 'কার্ড', color: '#6366f1' }
+      ];
+
+      const CATEGORIES = {
+        daily: {
+          income: ['Salary', 'Freelance', 'Gift / Bonus', 'Rent Received', 'Other Income'],
+          expense: ['Groceries', 'Food & Dining', 'Transport', 'Bills & Utilities', 'Rent', 'Health', 'Shopping', 'Mobile / Net', 'Family', 'Education', 'Other']
+        },
+        online: {
+          income: ['Product Sale', 'COD Received', 'Prepaid Order', 'Wholesale', 'Other Income'],
+          expense: ['Product Purchase', 'Facebook / Ad Boost', 'Courier & Delivery', 'Packaging', 'Return Loss', 'Staff / Moderator', 'Software / Tools', 'Other']
+        },
+        offline: {
+          income: ['Shop Sale', 'Service Charge', 'Bulk Sale', 'Due Collected', 'Other Income'],
+          expense: ['Supplier Stock', 'Shop Rent', 'Electricity / Bill', 'Staff Salary', 'Maintenance', 'Transport / Carry', 'Tea & Misc', 'Other']
+        }
+      };
+
+      const I18N = {
+        en: {
+          appTagline: 'Smart Accounts',
+          addEntry: 'New Entry',
+          saved: 'Saved',
+          saving: 'Saving...',
+          navHome: 'Home',
+          navLedger: 'Ledger',
+          navDues: 'Dues',
+          navBusiness: 'Business',
+          navReports: 'Reports',
+          titleHome: 'Dashboard',
+          subHome: 'Daily life, online & offline business overview',
+          titleLedger: 'Ledger',
+          subLedger: 'Every income, expense & wallet transfer',
+          titleDues: 'Baki Khata',
+          subDues: 'Receivables & payables with one-tap settle',
+          titleBusiness: 'Business Hub',
+          subBusiness: 'Online orders, COD status & shop inventory',
+          titleReports: 'Reports',
+          subReports: 'Profit analytics, breakdown & CSV backup',
+          netBalance: 'Net Balance',
+          income: 'Income',
+          expense: 'Expense',
+          netProfit: 'Net Profit',
+          wallets: 'Wallets',
+          recentTx: 'Recent Activity',
+          seeAll: 'See all',
+          today: 'Today',
+          week: '7 Days',
+          month: 'This Month',
+          allTime: 'All Time',
+          receivable: 'I Will Get',
+          payable: 'I Owe',
+          noData: 'No records yet',
+          noDataSub: 'Tap + to add your first entry.',
+          quickTemplates: 'Quick Add',
+          transfer: 'Transfer',
+          searchPlaceholder: 'Search note, category, party...',
+          allTypes: 'All Types',
+          allWallets: 'All Wallets',
+          edit: 'Edit',
+          delete: 'Delete',
+          settle: 'Settle',
+          remind: 'Reminder',
+          ordersTab: 'Online Orders',
+          stockTab: 'Shop Stock',
+          newOrder: 'New Order',
+          newProduct: 'Add Product',
+          sellOne: 'Quick Sell',
+          deliveredLog: 'Deliver & Log',
+          settings: 'Settings',
+          darkMode: 'Dark Mode',
+          language: 'Language',
+          currency: 'Currency',
+          accentColor: 'Accent Theme',
+          exportCsv: 'Export CSV',
+          backupJson: 'Backup JSON',
+          restoreJson: 'Restore JSON',
+          clearAll: 'Reset All Data',
+          loadDemo: 'Load Sample Data',
+          printReport: 'Print Summary'
+        },
+        bn: {
+          appTagline: 'স্মার্ট হিসাব খাতা',
+          addEntry: 'নতুন হিসাব',
+          saved: 'সেভড',
+          saving: 'সেভ হচ্ছে...',
+          navHome: 'হোম',
+          navLedger: 'খাতা',
+          navDues: 'বাকি',
+          navBusiness: 'ব্যবসা',
+          navReports: 'রিপোর্ট',
+          titleHome: 'ড্যাশবোর্ড',
+          subHome: 'ব্যক্তিগত, অনলাইন ও অফলাইন ব্যবসার সারাংশ',
+          titleLedger: 'হিসাব খাতা',
+          subLedger: 'সব আয়, ব্যয় ও ওয়ালেট ট্রান্সফার',
+          titleDues: 'বাকি খাতা',
+          subDues: 'পাওনা ও দেনার হিসাব — এক ক্লিকে পরিশোধ',
+          titleBusiness: 'বিজনেস হাব',
+          subBusiness: 'অনলাইন অর্ডার, সিওডি ও দোকানের স্টক',
+          titleReports: 'রিপোর্ট',
+          subReports: 'লাভ-ক্ষতি বিশ্লেষণ ও ব্যাকআপ',
+          netBalance: 'মোট ব্যালেন্স',
+          income: 'মোট আয়',
+          expense: 'মোট ব্যয়',
+          netProfit: 'নিট লাভ',
+          wallets: 'ওয়ালেট সমূহ',
+          recentTx: 'সাম্প্রতিক লেনদেন',
+          seeAll: 'সব দেখুন',
+          today: 'আজ',
+          week: '৭ দিন',
+          month: 'এই মাস',
+          allTime: 'সব সময়',
+          receivable: 'আমি পাবো',
+          payable: 'আমি দেবো',
+          noData: 'কোনো তথ্য নেই',
+          noDataSub: '+ বাটনে ক্লিক করে প্রথম হিসাব যোগ করুন।',
+          quickTemplates: 'দ্রুত যোগ',
+          transfer: 'ট্রান্সফার',
+          searchPlaceholder: 'নোট, ক্যাটাগরি বা নাম খুঁজুন...',
+          allTypes: 'সব ধরন',
+          allWallets: 'সব ওয়ালেট',
+          edit: 'এডিট',
+          delete: 'মুছুন',
+          settle: 'পরিশোধ',
+          remind: 'তাগাদা',
+          ordersTab: 'অনলাইন অর্ডার',
+          stockTab: 'দোকানের স্টক',
+          newOrder: 'নতুন অর্ডার',
+          newProduct: 'পণ্য যোগ',
+          sellOne: 'বিক্রি করুন',
+          deliveredLog: 'ডেলিভার ও সেভ',
+          settings: 'সেটিংস',
+          darkMode: 'ডার্ক মোড',
+          language: 'ভাষা',
+          currency: 'মুদ্রা',
+          accentColor: 'থিম কালার',
+          exportCsv: 'CSV ডাউনলোড',
+          backupJson: 'ব্যাকআপ JSON',
+          restoreJson: 'রিস্টোর JSON',
+          clearAll: 'সব ডেটা মুছুন',
+          loadDemo: 'নমুনা ডেটা লোড',
+          printReport: 'প্রিন্ট রিপোর্ট'
+        }
+      };
+
+      const todayISO = (offsetDays = 0) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().slice(0, 10);
+      };
+
+      const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+      function buildSampleState() {
+        return {
+          settings: {
+            lang: 'en',
+            theme: 'light',
+            currency: '৳',
+            accent: 'blue',
+            lastSavedAt: new Date().toISOString()
+          },
+          activeView: 'home',
+          activeAccount: 'all',
+          dateRange: 'month',
+          businessTab: 'orders',
+          filters: { search: '', type: 'all', wallet: 'all' },
+          transactions: [
+            { id: uid(), type: 'income', account: 'daily', category: 'Salary', wallet: 'bank', amount: 45000, date: todayISO(-12), note: 'Monthly salary credit', party: 'Employer' },
+            { id: uid(), type: 'expense', account: 'daily', category: 'Rent', wallet: 'bank', amount: 14000, date: todayISO(-10), note: 'Flat rent', party: 'House Owner' },
+            { id: uid(), type: 'expense', account: 'daily', category: 'Groceries', wallet: 'cash', amount: 2850, date: todayISO(-2), note: 'Weekly bazar & vegetables', party: 'Local Market' },
+            { id: uid(), type: 'expense', account: 'daily', category: 'Mobile / Net', wallet: 'bkash', amount: 1200, date: todayISO(-1), note: 'Broadband & mobile recharge', party: 'ISP' },
+            { id: uid(), type: 'expense', account: 'daily', category: 'Food & Dining', wallet: 'nagad', amount: 460, date: todayISO(0), note: 'Lunch & coffee', party: 'Cafe' },
+
+            { id: uid(), type: 'income', account: 'online', category: 'COD Received', wallet: 'bkash', amount: 6400, date: todayISO(-5), note: 'Pathao COD payout (4 orders)', party: 'Pathao Courier' },
+            { id: uid(), type: 'expense', account: 'online', category: 'Facebook / Ad Boost', wallet: 'card', amount: 3200, date: todayISO(-4), note: 'Winter jacket campaign boost', party: 'Meta Ads' },
+            { id: uid(), type: 'expense', account: 'online', category: 'Product Purchase', wallet: 'bank', amount: 9500, date: todayISO(-8), note: 'Batch restock — hoodies', party: 'Sadarghat Wholesale' },
+            { id: uid(), type: 'income', account: 'online', category: 'Prepaid Order', wallet: 'nagad', amount: 3150, date: todayISO(0), note: '2 prepaid orders delivered', party: 'Tanvir / Nadia' },
+            { id: uid(), type: 'expense', account: 'online', category: 'Courier & Delivery', wallet: 'bkash', amount: 420, date: todayISO(0), note: 'Steadfast parcel charges', party: 'Steadfast' },
+
+            { id: uid(), type: 'income', account: 'offline', category: 'Shop Sale', wallet: 'cash', amount: 8900, date: todayISO(-3), note: 'Daily counter sales', party: 'Walk-in Customers' },
+            { id: uid(), type: 'income', account: 'offline', category: 'Shop Sale', wallet: 'cash', amount: 5400, date: todayISO(0), note: 'Morning counter sales', party: 'Walk-in Customers' },
+            { id: uid(), type: 'expense', account: 'offline', category: 'Supplier Stock', wallet: 'cash', amount: 6200, date: todayISO(-6), note: 'Fresh accessories stock', party: 'Karim Traders' },
+            { id: uid(), type: 'expense', account: 'offline', category: 'Electricity / Bill', wallet: 'bkash', amount: 1850, date: todayISO(-7), note: 'Shop electricity bill', party: 'DPDC' },
+            { id: uid(), type: 'income', account: 'offline', category: 'Bulk Sale', wallet: 'rocket', amount: 4500, date: todayISO(-1), note: 'Office supply bulk order', party: 'Rahman Enterprise' }
+          ],
+          dues: [
+            { id: uid(), kind: 'receivable', account: 'online', party: 'Rakib Hasan', phone: '01711-223344', total: 2400, paid: 600, date: todayISO(-4), note: '2 Polo T-shirts (pending)', settled: false },
+            { id: uid(), kind: 'receivable', account: 'offline', party: 'Sumon Mia', phone: '01819-556677', total: 3500, paid: 0, date: todayISO(-9), note: 'Regular shop baki', settled: false },
+            { id: uid(), kind: 'payable', account: 'offline', party: 'Karim Traders', phone: '01912-889900', total: 8000, paid: 3000, date: todayISO(-6), note: 'Supplier invoice #412', settled: false }
+          ],
+          orders: [
+            { id: uid(), code: 'ORD-1041', customer: 'Farhana Akter', phone: '01755-123456', item: 'Oversized Hoodie (Black)', qty: 2, salePrice: 2500, costPrice: 1400, delivery: 120, wallet: 'bkash', status: 'shipped', date: todayISO(-1), logged: false },
+            { id: uid(), code: 'ORD-1042', customer: 'Mahmudul Islam', phone: '01688-654321', item: 'Leather Wallet Gift Box', qty: 1, salePrice: 1350, costPrice: 700, delivery: 80, wallet: 'nagad', status: 'pending', date: todayISO(0), logged: false },
+            { id: uid(), code: 'ORD-1040', customer: 'Nadia Chowdhury', phone: '01822-334455', item: 'Cotton Kurta Set', qty: 1, salePrice: 1850, costPrice: 1050, delivery: 120, wallet: 'bkash', status: 'delivered', date: todayISO(-2), logged: true }
+          ],
+          products: [
+            { id: uid(), name: 'Oversized Hoodie', sku: 'HD-01', buy: 700, sell: 1250, stock: 18, lowAlert: 5 },
+            { id: uid(), name: 'Leather Wallet', sku: 'WL-04', buy: 700, sell: 1350, stock: 4, lowAlert: 5 },
+            { id: uid(), name: 'Polo T-Shirt', sku: 'PL-12', buy: 420, sell: 850, stock: 26, lowAlert: 6 },
+            { id: uid(), name: 'Phone Stand Pro', sku: 'PS-09', buy: 190, sell: 450, stock: 3, lowAlert: 5 }
+          ],
+          templates: [
+            { id: uid(), label: 'Tea & Snacks', type: 'expense', account: 'offline', category: 'Tea & Misc', wallet: 'cash', amount: 120 },
+            { id: uid(), label: 'Courier Fee', type: 'expense', account: 'online', category: 'Courier & Delivery', wallet: 'bkash', amount: 120 },
+            { id: uid(), label: 'Shop Cash Sale', type: 'income', account: 'offline', category: 'Shop Sale', wallet: 'cash', amount: 1500 },
+            { id: uid(), label: 'Rickshaw / Bus', type: 'expense', account: 'daily', category: 'Transport', wallet: 'cash', amount: 80 }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildSampleState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.settings || !Array.isArray(parsed.transactions)) {
+            return buildSampleState();
+          }
+          return parsed;
+        } catch (err) {
+          return buildSampleState();
+        }
+      }
+
+      let state = loadState();
+      let charts = {};
+      let undoSnapshot = null;
+      let saveTimer = null;
+
+      function t(key) {
+        const lang = state.settings.lang === 'bn' ? 'bn' : 'en';
+        return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+      }
+
+      function accLabel(id) {
+        const a = ACCOUNTS.find(x => x.id === id);
+        if (!a) return id;
+        return state.settings.lang === 'bn' ? a.bn : a.en;
+      }
+
+      function walletObj(id) {
+        return WALLETS.find(w => w.id === id) || WALLETS[0];
+      }
+
+      function walletLabel(id) {
+        const w = walletObj(id);
+        return state.settings.lang === 'bn' ? w.bn : w.en;
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtMoney(n) {
+        const num = Number(n) || 0;
+        const abs = Math.abs(num);
+        const formatted = abs.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        return (num < 0 ? '-' : '') + (state.settings.currency || '৳') + formatted;
+      }
+
+      function fmtDateLabel(iso) {
+        if (!iso) return '';
+        if (iso === todayISO(0)) return state.settings.lang === 'bn' ? 'আজ' : 'Today';
+        if (iso === todayISO(-1)) return state.settings.lang === 'bn' ? 'গতকাল' : 'Yesterday';
+        try {
+          const d = new Date(iso + 'T00:00:00');
+          return d.toLocaleDateString(state.settings.lang === 'bn' ? 'bn-BD' : 'en-GB', {
+            day: 'numeric', month: 'short', year: 'numeric'
+          });
+        } catch (e) {
+          return iso;
+        }
+      }
+
+      function saveState(instant = false) {
+        state.settings.lastSavedAt = new Date().toISOString();
+        const badgeText = document.getElementById('autosave-text');
+        const dot = document.getElementById('autosave-dot');
+        if (badgeText) badgeText.textContent = t('saving');
+        if (dot) dot.classList.add('animate-pulse');
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Storage full or restricted
+        }
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          const bt = document.getElementById('autosave-text');
+          const d = document.getElementById('autosave-dot');
+          if (bt) bt.textContent = t('saved');
+          if (d) d.classList.remove('animate-pulse');
+        }, instant ? 180 : 420);
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        if (state.settings.theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        const preset = ACCENT_PRESETS.find(p => p.id === state.settings.accent) || ACCENT_PRESETS[0];
+        root.style.setProperty('--accent', preset.hex);
+        root.style.setProperty('--accent-soft', state.settings.theme === 'dark' ? preset.soft.replace('0.14', '0.24') : preset.soft);
+
+        const langBtn = document.getElementById('btn-lang-toggle');
+        if (langBtn) langBtn.textContent = state.settings.lang === 'bn' ? 'EN' : 'বাং';
+
+        const themeIcon = state.settings.theme === 'dark' ? 'sun' : 'moon';
+        ['btn-theme-toggle', 'btn-theme-toggle-side'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = `<i data-lucide="${themeIcon}" class="w-4 h-4"></i>`;
+        });
+      }
+
+      function showToast(msg, type = 'success', actionLabel = null, onAction = null) {
+        const root = document.getElementById('toast-root');
+        if (!root) return;
+        const el = document.createElement('div');
+        const bg = type === 'danger' ? '#ef4444' : type === 'warning' ? '#d97706' : '#111827';
+        el.className = 'pointer-events-auto rounded-full px-4 py-2.5 text-white text-sm font-medium shadow-xl flex items-center justify-between gap-3';
+        el.style.background = bg;
+        el.style.animation = 'sheetUp 0.22s ease both';
+        el.innerHTML = `<span class="truncate">${esc(msg)}</span>`;
+        if (actionLabel && typeof onAction === 'function') {
+          const btn = document.createElement('button');
+          btn.className = 'text-xs font-bold underline shrink-0 text-sky-300';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            onAction();
+            el.remove();
+          });
+          el.appendChild(btn);
+        }
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, actionLabel ? 4500 : 2400);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(state.settings.lang === 'bn' ? 'কপি করা হয়েছে!' : 'Copied to clipboard!');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(state.settings.lang === 'bn' ? 'কপি করা হয়েছে!' : 'Copied to clipboard!');
+        } catch (e) {
+          showToast('Copy failed', 'danger');
+        }
+        ta.remove();
+      }
+
+      function inDateRange(iso) {
+        if (!iso || state.dateRange === 'all') return true;
+        const today = todayISO(0);
+        if (state.dateRange === 'today') return iso === today;
+        if (state.dateRange === 'week') return iso >= todayISO(-6) && iso <= today;
+        if (state.dateRange === 'month') return iso.slice(0, 7) === today.slice(0, 7);
+        return true;
+      }
+
+      function getFilteredTransactions(ignoreSearch = false) {
+        const q = (state.filters.search || '').trim().toLowerCase();
+        return state.transactions
+          .filter(tx => {
+            if (state.activeAccount !== 'all' && tx.account !== state.activeAccount) return false;
+            if (!ignoreSearch && !inDateRange(tx.date)) return false;
+            if (!ignoreSearch && state.filters.type !== 'all' && tx.type !== state.filters.type) return false;
+            if (!ignoreSearch && state.filters.wallet !== 'all' && tx.wallet !== state.filters.wallet && tx.toWallet !== state.filters.wallet) return false;
+            if (!ignoreSearch && q) {
+              const hay = `${tx.note || ''} ${tx.category || ''} ${tx.party || ''} ${tx.account || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+      }
+
+      function computeMetrics(txList) {
+        let income = 0, expense = 0;
+        txList.forEach(tx => {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') income += amt;
+          else if (tx.type === 'expense') expense += amt;
+          else if (tx.type === 'transfer' && Number(tx.fee) > 0) expense += Number(tx.fee);
+        });
+        return { income, expense, net: income - expense };
+      }
+
+      function computeWalletBalances() {
+        const bal = {};
+        WALLETS.forEach(w => bal[w.id] = 0);
+        state.transactions.forEach(tx => {
+          if (state.activeAccount !== 'all' && tx.account !== state.activeAccount) return;
+          const amt = Number(tx.amount) || 0;
+          const fee = Number(tx.fee) || 0;
+          if (tx.type === 'income') {
+            bal[tx.wallet] = (bal[tx.wallet] || 0) + amt;
+          } else if (tx.type === 'expense') {
+            bal[tx.wallet] = (bal[tx.wallet] || 0) - amt;
+          } else if (tx.type === 'transfer') {
+            bal[tx.wallet] = (bal[tx.wallet] || 0) - amt - fee;
+            if (tx.toWallet) bal[tx.toWallet] = (bal[tx.toWallet] || 0) + amt;
+          }
+        });
+        return bal;
+      }
+
+      function computeDueTotals() {
+        let receivable = 0, payable = 0;
+        state.dues.forEach(d => {
+          if (state.activeAccount !== 'all' && d.account !== state.activeAccount) return;
+          const rem = Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0));
+          if (rem <= 0) return;
+          if (d.kind === 'receivable') receivable += rem;
+          else payable += rem;
+        });
+        return { receivable, payable };
+      }
+
+      function destroyCharts() {
+        Object.keys(charts).forEach(k => {
+          if (charts[k] && typeof charts[k].destroy === 'function') {
+            charts[k].destroy();
+          }
+          delete charts[k];
+        });
+      }
+
+      function renderNav() {
+        const items = [
+          { id: 'home', icon: 'home', label: t('navHome') },
+          { id: 'ledger', icon: 'list-ordered', label: t('navLedger') },
+          { id: 'dues', icon: 'users', label: t('navDues') },
+          { id: 'business', icon: 'briefcase', label: t('navBusiness') },
+          { id: 'reports', icon: 'bar-chart-3', label: t('navReports') }
+        ];
+
+        const desktop = document.getElementById('desktop-nav');
+        if (desktop) {
+          desktop.innerHTML = items.map(it => {
+            const active = state.activeView === it.id;
+            return `
+              <button data-nav="${it.id}" class="pressable flex items-center gap-3 px-4 py-3 rounded-[18px] text-sm font-semibold w-full text-left"
+                style="background: ${active ? 'var(--accent-soft)' : 'transparent'}; color: ${active ? 'var(--accent)' : 'var(--text-muted)'};">
+                <i data-lucide="${it.icon}" class="w-4.5 h-4.5"></i>
+                <span>${esc(it.label)}</span>
+              </button>`;
+          }).join('');
+        }
+
+        const mobile = document.getElementById('mobile-nav');
+        if (mobile) {
+          mobile.innerHTML = items.map(it => {
+            const active = state.activeView === it.id;
+            return `
+              <button data-nav="${it.id}" class="pressable flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full text-[11px] font-semibold"
+                style="background: ${active ? 'var(--accent-soft)' : 'transparent'}; color: ${active ? 'var(--accent)' : 'var(--text-muted)'};">
+                <i data-lucide="${it.icon}" class="w-[18px] h-[18px] mb-0.5"></i>
+                <span class="truncate max-w-full">${esc(it.label)}</span>
+              </button>`;
+          }).join('');
+        }
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeView = btn.dataset.nav;
+            saveState(true);
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderHeader() {
+        const titles = {
+          home: ['titleHome', 'subHome'],
+          ledger: ['titleLedger', 'subLedger'],
+          dues: ['titleDues', 'subDues'],
+          business: ['titleBusiness', 'subBusiness'],
+          reports: ['titleReports', 'subReports']
+        };
+        const [tk, sk] = titles[state.activeView] || titles.home;
+        document.getElementById('page-title').textContent = t(tk);
+        document.getElementById('page-subtitle').textContent = t(sk);
+
+        const switcher = document.getElementById('account-switcher');
+        if (switcher) {
+          switcher.innerHTML = ACCOUNTS.map(acc => {
+            const active = state.activeAccount === acc.id;
+            const label = state.settings.lang === 'bn' ? acc.bn : acc.en;
+            return `
+              <button data-account="${acc.id}" class="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold ${active ? 'chip-active' : 'chip-idle'}">
+                <i data-lucide="${acc.icon}" class="w-3.5 h-3.5"></i>
+                <span>${esc(label)}</span>
+              </button>`;
+          }).join('');
+          switcher.querySelectorAll('[data-account]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.activeAccount = btn.dataset.account;
+              saveState(true);
+              render();
+            });
+          });
+        }
+      }
+
+      function renderDateRangePills() {
+        const opts = [
+          { id: 'today', label: t('today') },
+          { id: 'week', label: t('week') },
+          { id: 'month', label: t('month') },
+          { id: 'all', label: t('allTime') }
+        ];
+        return `
+          <div class="inline-flex items-center p-1 rounded-full border" style="background: var(--surface-soft); border-color: var(--border);">
+            ${opts.map(o => `
+              <button data-range="${o.id}" class="pressable px-3 py-1.5 rounded-full text-xs font-semibold"
+                style="background: ${state.dateRange === o.id ? 'var(--surface)' : 'transparent'}; color: ${state.dateRange === o.id ? 'var(--text)' : 'var(--text-muted)'}; box-shadow: ${state.dateRange === o.id ? '0 1px 4px rgba(0,0,0,0.08)' : 'none'};">
+                ${esc(o.label)}
+              </button>
+            `).join('')}
+          </div>`;
+      }
+
+      function bindDateRangePills(container) {
+        container.querySelectorAll('[data-range]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.dateRange = btn.dataset.range;
+            saveState(true);
+            render();
+          });
+        });
+      }
+
+      function txRowHTML(tx) {
+        const isInc = tx.type === 'income';
+        const isTr = tx.type === 'transfer';
+        const color = isInc ? 'var(--income)' : isTr ? 'var(--accent)' : 'var(--expense)';
+        const bg = isInc ? 'var(--income-soft)' : isTr ? 'var(--accent-soft)' : 'var(--expense-soft)';
+        const icon = isInc ? 'arrow-down-left' : isTr ? 'arrow-left-right' : 'arrow-up-right';
+        const sign = isInc ? '+' : isTr ? '' : '-';
+        const title = isTr ? `${walletLabel(tx.wallet)} → ${walletLabel(tx.toWallet)}` : (tx.category || 'Entry');
+        return `
+          <div class="divider-item flex items-center gap-3 px-4 py-3.5 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors cursor-pointer" data-tx-open="${esc(tx.id)}">
+            <div class="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style="background: ${bg}; color: ${color};">
+              <i data-lucide="${icon}" class="w-4.5 h-4.5"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-[15px] truncate">${esc(title)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0" style="background: var(--surface-soft); color: var(--text-muted);">${esc(accLabel(tx.account))}</span>
+              </div>
+              <div class="text-xs truncate mt-0.5" style="color: var(--text-muted);">
+                ${esc(tx.note || tx.party || walletLabel(tx.wallet))} · ${esc(walletLabel(tx.wallet))}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-[15px]" style="color: ${color};">${sign}${fmtMoney(tx.amount)}</div>
+              <div class="text-[11px]" style="color: var(--text-muted);">${esc(fmtDateLabel(tx.date))}</div>
+            </div>
+          </div>`;
+      }
+
+      /* ================= HOME VIEW ================= */
+      function renderHome(root) {
+        const scopedAll = state.transactions.filter(tx => state.activeAccount === 'all' || tx.account === state.activeAccount);
+        const totalBal = computeMetrics(scopedAll).net;
+        const rangeTx = scopedAll.filter(tx => inDateRange(tx.date));
+        const { income, expense, net } = computeMetrics(rangeTx);
+        const wallets = computeWalletBalances();
+        const dues = computeDueTotals();
+        const recent = [...scopedAll].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id)).slice(0, 6);
+
+        root.innerHTML = `
+          <div class="space-y-4 sm:space-y-5">
+            <!-- Hero Balance Card -->
+            <section class="one-card p-5 sm:p-6 relative overflow-hidden">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">${esc(t('netBalance'))} · ${esc(accLabel(state.activeAccount))}</div>
+                  <div class="text-[34px] sm:text-[42px] font-extrabold tracking-tight leading-tight mt-1">${fmtMoney(totalBal)}</div>
+                </div>
+                ${renderDateRangePills()}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="one-card-soft p-4 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style="background: var(--income-soft); color: var(--income);">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium" style="color: var(--text-muted);">${esc(t('income'))}</div>
+                    <div class="text-lg font-bold truncate" style="color: var(--income);">${fmtMoney(income)}</div>
+                  </div>
+                </div>
+                <div class="one-card-soft p-4 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style="background: var(--expense-soft); color: var(--expense);">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium" style="color: var(--text-muted);">${esc(t('expense'))}</div>
+                    <div class="text-lg font-bold truncate" style="color: var(--expense);">${fmtMoney(expense)}</div>
+                  </div>
+                </div>
+                <div class="one-card-soft p-4 flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent);">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium" style="color: var(--text-muted);">${esc(t('netProfit'))}</div>
+                    <div class="text-lg font-bold truncate" style="color: ${net >= 0 ? 'var(--accent)' : 'var(--expense)'};">${fmtMoney(net)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="mt-4 flex flex-wrap gap-2">
+                <button id="qa-income" class="pressable inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold text-white" style="background: var(--income);">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> ${esc(t('income'))}
+                </button>
+                <button id="qa-expense" class="pressable inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold text-white" style="background: var(--expense);">
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i> ${esc(t('expense'))}
+                </button>
+                <button id="qa-transfer" class="pressable inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold border" style="background: var(--surface-soft); border-color: var(--border); color: var(--text);">
+                  <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> ${esc(t('transfer'))}
+                </button>
+              </div>
+            </section>
+
+            <!-- Wallets Strip -->
+            <section>
+              <div class="flex items-center justify-between px-1 mb-2.5">
+                <h2 class="text-sm font-bold" style="color: var(--text-muted);">${esc(t('wallets'))}</h2>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                ${WALLETS.map(w => `
+                  <button data-wallet-filter="${w.id}" class="one-card pressable p-3.5 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="w-8 h-8 rounded-[12px] flex items-center justify-center text-white" style="background: ${w.color};">
+                        <i data-lucide="${w.icon}" class="w-4 h-4"></i>
+                      </span>
+                    </div>
+                    <div class="text-xs font-medium truncate" style="color: var(--text-muted);">${esc(walletLabel(w.id))}</div>
+                    <div class="text-[15px] font-bold truncate mt-0.5">${fmtMoney(wallets[w.id] || 0)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- Pending Dues Quick Strip -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button id="go-dues-rec" class="one-card pressable p-4 flex items-center justify-between text-left">
+                <div>
+                  <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('receivable'))}</div>
+                  <div class="text-xl font-bold mt-0.5" style="color: var(--income);">${fmtMoney(dues.receivable)}</div>
+                </div>
+                <div class="w-10 h-10 rounded-[14px] flex items-center justify-center" style="background: var(--income-soft); color: var(--income);">
+                  <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+                </div>
+              </button>
+              <button id="go-dues-pay" class="one-card pressable p-4 flex items-center justify-between text-left">
+                <div>
+                  <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('payable'))}</div>
+                  <div class="text-xl font-bold mt-0.5" style="color: var(--expense);">${fmtMoney(dues.payable)}</div>
+                </div>
+                <div class="w-10 h-10 rounded-[14px] flex items-center justify-center" style="background: var(--expense-soft); color: var(--expense);">
+                  <i data-lucide="arrow-up-circle" class="w-5 h-5"></i>
+                </div>
+              </button>
+            </section>
+
+            <!-- Quick Templates -->
+            <section class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
+              <span class="text-xs font-semibold shrink-0 px-1" style="color: var(--text-muted);">${esc(t('quickTemplates'))}:</span>
+              ${state.templates.map(tpl => `
+                <button data-tpl="${esc(tpl.id)}" class="pressable shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+                  <span class="w-2 h-2 rounded-full" style="background: ${tpl.type === 'income' ? 'var(--income)' : 'var(--expense)'};"></span>
+                  <span>${esc(tpl.label)}</span>
+                  <span style="color: var(--text-muted);">${fmtMoney(tpl.amount)}</span>
+                </button>
+              `).join('')}
+            </section>
+
+            <!-- Charts Grid -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="one-card p-5 lg:col-span-2">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-[15px]">${state.settings.lang === 'bn' ? 'আয় বনাম ব্যয় ট্রেন্ড (৭ দিন)' : 'Cashflow Trend (Last 7 Days)'}</h3>
+                </div>
+                <div class="relative h-64">
+                  <canvas id="chart-home-trend"></canvas>
+                </div>
+              </div>
+              <div class="one-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-bold text-[15px]">${state.settings.lang === 'bn' ? 'খরচের খাত' : 'Expense Breakdown'}</h3>
+                </div>
+                <div class="relative h-64 flex items-center justify-center">
+                  <canvas id="chart-home-cat"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- Recent Transactions -->
+            <section class="one-card overflow-hidden">
+              <div class="flex items-center justify-between px-5 pt-4 pb-2">
+                <h3 class="font-bold text-[16px]">${esc(t('recentTx'))}</h3>
+                <button id="go-ledger" class="text-xs font-semibold" style="color: var(--accent);">${esc(t('seeAll'))}</button>
+              </div>
+              ${recent.length ? `<div>${recent.map(txRowHTML).join('')}</div>` : emptyStateHTML()}
+            </section>
+          </div>
+        `;
+
+        bindDateRangePills(root);
+        document.getElementById('qa-income').addEventListener('click', () => openTxModal({ type: 'income' }));
+        document.getElementById('qa-expense').addEventListener('click', () => openTxModal({ type: 'expense' }));
+        document.getElementById('qa-transfer').addEventListener('click', () => openTxModal({ type: 'transfer' }));
+        document.getElementById('go-ledger').addEventListener('click', () => { state.activeView = 'ledger'; saveState(true); render(); });
+        document.getElementById('go-dues-rec').addEventListener('click', () => { state.activeView = 'dues'; saveState(true); render(); });
+        document.getElementById('go-dues-pay').addEventListener('click', () => { state.activeView = 'dues'; saveState(true); render(); });
+
+        root.querySelectorAll('[data-wallet-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.filters.wallet = btn.dataset.walletFilter;
+            state.activeView = 'ledger';
+            saveState(true);
+            render();
+          });
+        });
+
+        root.querySelectorAll('[data-tpl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tpl = state.templates.find(x => x.id === btn.dataset.tpl);
+            if (!tpl) return;
+            state.transactions.unshift({
+              id: uid(),
+              type: tpl.type,
+              account: tpl.account,
+              category: tpl.category,
+              wallet: tpl.wallet,
+              amount: Number(tpl.amount),
+              date: todayISO(0),
+              note: tpl.label,
+              party: ''
+            });
+            saveState();
+            showToast(`${tpl.label} (${fmtMoney(tpl.amount)}) added!`);
+            render();
+          });
+        });
+
+        root.querySelectorAll('[data-tx-open]').forEach(el => {
+          el.addEventListener('click', () => {
+            const tx = state.transactions.find(x => x.id === el.dataset.txOpen);
+            if (tx) openTxModal(tx, true);
+          });
+        });
+
+        renderHomeCharts(scopedAll, rangeTx);
+      }
+
+      function renderHomeCharts(scopedAll, rangeTx) {
+        if (typeof Chart === 'undefined') return;
+        const isDark = state.settings.theme === 'dark';
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,17,21,0.06)';
+        const textColor = isDark ? '#989ca6' : '#6c7280';
+
+        // 7-day trend
+        const labels = [];
+        const incArr = [];
+        const expArr = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = todayISO(-i);
+          labels.push(d.slice(5));
+          const dayTx = scopedAll.filter(x => x.date === d);
+          const m = computeMetrics(dayTx);
+          incArr.push(m.income);
+          expArr.push(m.expense);
+        }
+
+        const trendCtx = document.getElementById('chart-home-trend');
+        if (trendCtx) {
+          charts.homeTrend = new Chart(trendCtx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: t('income'), data: incArr, backgroundColor: '#10b981', borderRadius: 8, maxBarThickness: 22 },
+                { label: t('expense'), data: expArr, backgroundColor: '#ef4444', borderRadius: 8, maxBarThickness: 22 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { color: textColor, boxWidth: 10, usePointStyle: true } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: textColor } },
+                y: { grid: { color: gridColor }, ticks: { color: textColor } }
+              }
+            }
+          });
+        }
+
+        // Category breakdown
+        const catMap = {};
+        rangeTx.filter(x => x.type === 'expense').forEach(x => {
+          const c = x.category || 'Other';
+          catMap[c] = (catMap[c] || 0) + (Number(x.amount) || 0);
+        });
+        const catLabels = Object.keys(catMap);
+        const catVals = Object.values(catMap);
+
+        const catCtx = document.getElementById('chart-home-cat');
+        if (catCtx) {
+          if (!catLabels.length) {
+            catCtx.parentElement.innerHTML = `<div class="text-center text-sm" style="color: var(--text-muted);">${esc(t('noData'))}</div>`;
+          } else {
+            charts.homeCat = new Chart(catCtx, {
+              type: 'doughnut',
+              data: {
+                labels: catLabels,
+                datasets: [{
+                  data: catVals,
+                  backgroundColor: ['#0381fe', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#6366f1'],
+                  borderWidth: 0
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 10, font: { size: 11 } } }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      /* ================= LEDGER VIEW ================= */
+      function renderLedger(root) {
+        const list = getFilteredTransactions();
+        const { income, expense, net } = computeMetrics(list);
+
+        // Group by date
+        const grouped = {};
+        list.forEach(tx => {
+          const d = tx.date || 'Other';
+          if (!grouped[d]) grouped[d] = [];
+          grouped[d].push(tx);
+        });
+        const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+
+        root.innerHTML = `
+          <div class="space-y-4">
+            <section class="one-card p-4 sm:p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+                  <input id="ledger-search" type="text" class="one-input pl-10" placeholder="${esc(t('searchPlaceholder'))}" value="${esc(state.filters.search)}" />
+                </div>
+                <select id="ledger-type" class="one-input sm:w-36">
+                  <option value="all" ${state.filters.type === 'all' ? 'selected' : ''}>${esc(t('allTypes'))}</option>
+                  <option value="income" ${state.filters.type === 'income' ? 'selected' : ''}>${esc(t('income'))}</option>
+                  <option value="expense" ${state.filters.type === 'expense' ? 'selected' : ''}>${esc(t('expense'))}</option>
+                  <option value="transfer" ${state.filters.type === 'transfer' ? 'selected' : ''}>${esc(t('transfer'))}</option>
+                </select>
+                <select id="ledger-wallet" class="one-input sm:w-36">
+                  <option value="all" ${state.filters.wallet === 'all' ? 'selected' : ''}>${esc(t('allWallets'))}</option>
+                  ${WALLETS.map(w => `<option value="${w.id}" ${state.filters.wallet === w.id ? 'selected' : ''}>${esc(walletLabel(w.id))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                ${renderDateRangePills()}
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                  <span style="color: var(--income);">+${fmtMoney(income)}</span>
+                  <span style="color: var(--expense);">-${fmtMoney(expense)}</span>
+                  <span style="color: var(--accent);">= ${fmtMoney(net)}</span>
+                </div>
+              </div>
+            </section>
+
+            ${dates.length ? dates.map(d => `
+              <section>
+                <div class="px-2 pb-1.5 text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">${esc(fmtDateLabel(d))}</div>
+                <div class="one-card overflow-hidden">
+                  ${grouped[d].map(txRowHTML).join('')}
+                </div>
+              </section>
+            `).join('') : `<div class="one-card">${emptyStateHTML()}</div>`}
+          </div>
+        `;
+
+        bindDateRangePills(root);
+        const searchEl = document.getElementById('ledger-search');
+        searchEl.addEventListener('input', () => {
+          state.filters.search = searchEl.value;
+          saveState(false);
+          const pos = searchEl.selectionStart;
+          render();
+          const newEl = document.getElementById('ledger-search');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(pos, pos); }
+        });
+        document.getElementById('ledger-type').addEventListener('change', (e) => {
+          state.filters.type = e.target.value;
+          saveState(true);
+          render();
+        });
+        document.getElementById('ledger-wallet').addEventListener('change', (e) => {
+          state.filters.wallet = e.target.value;
+          saveState(true);
+          render();
+        });
+        root.querySelectorAll('[data-tx-open]').forEach(el => {
+          el.addEventListener('click', () => {
+            const tx = state.transactions.find(x => x.id === el.dataset.txOpen);
+            if (tx) openTxModal(tx, true);
+          });
+        });
+      }
+
+      /* ================= DUES (BAKI KHATA) VIEW ================= */
+      function renderDues(root) {
+        const list = state.dues.filter(d => state.activeAccount === 'all' || d.account === state.activeAccount);
+        const { receivable, payable } = computeDueTotals();
+
+        root.innerHTML = `
+          <div class="space-y-4">
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="one-card p-5">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('receivable'))}</div>
+                <div class="text-2xl font-extrabold mt-1" style="color: var(--income);">${fmtMoney(receivable)}</div>
+              </div>
+              <div class="one-card p-5">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('payable'))}</div>
+                <div class="text-2xl font-extrabold mt-1" style="color: var(--expense);">${fmtMoney(payable)}</div>
+              </div>
+            </section>
+
+            <div class="flex justify-end">
+              <button id="btn-add-due" class="one-btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                ${state.settings.lang === 'bn' ? 'নতুন বাকি যোগ করুন' : 'Add Due Record'}
+              </button>
+            </div>
+
+            ${list.length ? `
+              <section class="one-card overflow-hidden">
+                ${list.map(d => {
+                  const rem = Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0));
+                  const pct = d.total > 0 ? Math.min(100, Math.round((d.paid / d.total) * 100)) : 0;
+                  const isRec = d.kind === 'receivable';
+                  const badgeColor = isRec ? 'var(--income)' : 'var(--expense)';
+                  const badgeBg = isRec ? 'var(--income-soft)' : 'var(--expense-soft)';
+                  return `
+                    <div class="divider-item p-4 sm:p-5">
+                      <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-[16px]">${esc(d.party)}</span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: ${badgeBg}; color: ${badgeColor};">
+                              ${isRec ? t('receivable') : t('payable')}
+                            </span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--surface-soft); color: var(--text-muted);">${esc(accLabel(d.account))}</span>
+                          </div>
+                          <div class="text-xs mt-1" style="color: var(--text-muted);">
+                            ${d.phone ? esc(d.phone) + ' · ' : ''}${esc(d.note || '')} · ${esc(fmtDateLabel(d.date))}
+                          </div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-lg font-extrabold" style="color: ${rem > 0 ? badgeColor : 'var(--text-muted)'};">${rem > 0 ? fmtMoney(rem) : (state.settings.lang === 'bn' ? 'পরিশোধিত' : 'Settled')}</div>
+                          <div class="text-[11px]" style="color: var(--text-muted);">${fmtMoney(d.paid)} / ${fmtMoney(d.total)}</div>
+                        </div>
+                      </div>
+                      <div class="w-full h-2 rounded-full mt-3 overflow-hidden" style="background: var(--surface-soft);">
+                        <div class="h-full rounded-full transition-all" style="width: ${pct}%; background: ${badgeColor};"></div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 mt-3">
+                        ${rem > 0 ? `
+                          <button data-due-settle="${esc(d.id)}" class="pressable px-3.5 py-1.5 rounded-full text-xs font-semibold text-white" style="background: ${badgeColor};">
+                            ${esc(t('settle'))}
+                          </button>
+                          <button data-due-remind="${esc(d.id)}" class="pressable px-3.5 py-1.5 rounded-full text-xs font-semibold border" style="background: var(--surface-soft); border-color: var(--border); color: var(--text);">
+                            ${esc(t('remind'))}
+                          </button>
+                        ` : ''}
+                        <button data-due-del="${esc(d.id)}" class="pressable px-3 py-1.5 rounded-full text-xs font-semibold ml-auto" style="color: var(--expense);">
+                          ${esc(t('delete'))}
+                        </button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </section>
+            ` : `<div class="one-card">${emptyStateHTML()}</div>`}
+          </div>
+        `;
+
+        document.getElementById('btn-add-due').addEventListener('click', () => openDueModal());
+        root.querySelectorAll('[data-due-settle]').forEach(b => {
+          b.addEventListener('click', () => {
+            const due = state.dues.find(x => x.id === b.dataset.dueSettle);
+            if (due) openSettleDueModal(due);
+          });
+        });
+        root.querySelectorAll('[data-due-remind]').forEach(b => {
+          b.addEventListener('click', () => {
+            const due = state.dues.find(x => x.id === b.dataset.dueRemind);
+            if (!due) return;
+            const rem = Math.max(0, due.total - due.paid);
+            const msg = state.settings.lang === 'bn'
+              ? `আসসালামু আলাইকুম ${due.party}, আপনার কাছে বাকি রয়েছে ${fmtMoney(rem)} (${due.note || 'হিসাব'})। সুবিধামতো পরিশোধ করলে কৃতজ্ঞ থাকবো। ধন্যবাদ!`
+              : `Assalamu Alaikum ${due.party}, friendly reminder that a balance of ${fmtMoney(rem)} is due (${due.note || 'Account'}). Please let me know when convenient. Thanks!`;
+            copyText(msg);
+          });
+        });
+        root.querySelectorAll('[data-due-del]').forEach(b => {
+          b.addEventListener('click', () => {
+            openConfirmModal(
+              state.settings.lang === 'bn' ? 'বাকি রেকর্ডটি মুছবেন?' : 'Delete due record?',
+              () => {
+                state.dues = state.dues.filter(x => x.id !== b.dataset.dueDel);
+                saveState();
+                showToast('Deleted');
+                render();
+              }
+            );
+          });
+        });
+      }
+
+      /* ================= BUSINESS HUB VIEW ================= */
+      function renderBusiness(root) {
+        const isOrders = state.businessTab === 'orders';
+        const statusStyles = {
+          pending: { bg: 'var(--warning-soft)', color: 'var(--warning)', en: 'Pending', bn: 'পেন্ডিং' },
+          shipped: { bg: 'var(--accent-soft)', color: 'var(--accent)', en: 'Shipped', bn: 'পাঠানো হয়েছে' },
+          delivered: { bg: 'var(--income-soft)', color: 'var(--income)', en: 'Delivered', bn: 'ডেলিভার্ড' },
+          returned: { bg: 'var(--expense-soft)', color: 'var(--expense)', en: 'Returned', bn: 'রিটার্ন' }
+        };
+
+        const estProfit = state.orders
+          .filter(o => o.status !== 'returned')
+          .reduce((sum, o) => sum + ((Number(o.salePrice) || 0) - (Number(o.costPrice) || 0) - (Number(o.delivery) || 0)), 0);
+
+        root.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="inline-flex p-1 rounded-full border" style="background: var(--surface); border-color: var(--border);">
+                <button id="tab-orders" class="pressable px-4 py-2 rounded-full text-xs font-semibold ${isOrders ? 'chip-active' : ''}" style="${isOrders ? '' : 'color: var(--text-muted);'}">
+                  ${esc(t('ordersTab'))} (${state.orders.length})
+                </button>
+                <button id="tab-stock" class="pressable px-4 py-2 rounded-full text-xs font-semibold ${!isOrders ? 'chip-active' : ''}" style="${!isOrders ? '' : 'color: var(--text-muted);'}">
+                  ${esc(t('stockTab'))} (${state.products.length})
+                </button>
+              </div>
+              <button id="btn-biz-add" class="one-btn-primary px-4 py-2.5 text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                ${esc(isOrders ? t('newOrder') : t('newProduct'))}
+              </button>
+            </div>
+
+            ${isOrders ? `
+              <div class="one-card p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-semibold" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'অর্ডার থেকে আনুমানিক লাভ' : 'Projected Order Profit'}</div>
+                  <div class="text-2xl font-extrabold" style="color: var(--income);">${fmtMoney(estProfit)}</div>
+                </div>
+                <div class="text-xs font-medium" style="color: var(--text-muted);">
+                  ${state.orders.filter(o => o.status === 'pending').length} Pending · ${state.orders.filter(o => o.status === 'shipped').length} Shipped · ${state.orders.filter(o => o.status === 'delivered').length} Delivered
+                </div>
+              </div>
+
+              ${state.orders.length ? `
+                <div class="space-y-3">
+                  ${state.orders.map(o => {
+                    const st = statusStyles[o.status] || statusStyles.pending;
+                    const profit = (Number(o.salePrice) || 0) - (Number(o.costPrice) || 0) - (Number(o.delivery) || 0);
+                    return `
+                      <div class="one-card p-4 sm:p-5">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background: var(--surface-soft); color: var(--text-muted);">${esc(o.code)}</span>
+                              <span class="font-bold text-[15px]">${esc(o.customer)}</span>
+                              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: ${st.bg}; color: ${st.color};">${state.settings.lang === 'bn' ? st.bn : st.en}</span>
+                            </div>
+                            <div class="text-sm mt-1">${esc(o.item)} × ${o.qty}</div>
+                            <div class="text-xs mt-0.5" style="color: var(--text-muted);">${esc(o.phone || '')} · ${esc(walletLabel(o.wallet))} · ${esc(fmtDateLabel(o.date))}</div>
+                          </div>
+                          <div class="text-right">
+                            <div class="font-extrabold text-lg">${fmtMoney(o.salePrice)}</div>
+                            <div class="text-xs font-semibold" style="color: ${profit >= 0 ? 'var(--income)' : 'var(--expense)'};">
+                              ${state.settings.lang === 'bn' ? 'লাভ' : 'Profit'}: ${fmtMoney(profit)}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t" style="border-color: var(--border);">
+                          <select data-order-status="${esc(o.id)}" class="one-input !w-auto !py-1.5 !px-3 text-xs font-semibold">
+                            ${Object.keys(statusStyles).map(k => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${state.settings.lang === 'bn' ? statusStyles[k].bn : statusStyles[k].en}</option>`).join('')}
+                          </select>
+                          ${!o.logged && o.status !== 'returned' ? `
+                            <button data-order-log="${esc(o.id)}" class="pressable px-3.5 py-1.5 rounded-full text-xs font-semibold text-white" style="background: var(--income);">
+                              ${esc(t('deliveredLog'))}
+                            </button>
+                          ` : o.logged ? `<span class="text-xs font-semibold" style="color: var(--income);">✓ Logged</span>` : ''}
+                          <button data-order-del="${esc(o.id)}" class="pressable text-xs font-semibold ml-auto" style="color: var(--expense);">${esc(t('delete'))}</button>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              ` : `<div class="one-card">${emptyStateHTML()}</div>`}
+            ` : `
+              ${state.products.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${state.products.map(p => {
+                    const low = p.stock <= p.lowAlert;
+                    const margin = (Number(p.sell) || 0) - (Number(p.buy) || 0);
+                    return `
+                      <div class="one-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="font-bold text-[16px] truncate">${esc(p.name)}</div>
+                            <div class="text-xs mt-0.5" style="color: var(--text-muted);">SKU: ${esc(p.sku || '-')} · ${state.settings.lang === 'bn' ? 'কেনা' : 'Buy'}: ${fmtMoney(p.buy)}</div>
+                          </div>
+                          <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full" style="background: ${low ? 'var(--expense-soft)' : 'var(--income-soft)'}; color: ${low ? 'var(--expense)' : 'var(--income)'};">
+                            ${p.stock} ${state.settings.lang === 'bn' ? 'পিস' : 'in stock'}
+                          </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border);">
+                          <div>
+                            <div class="text-lg font-extrabold">${fmtMoney(p.sell)}</div>
+                            <div class="text-[11px] font-semibold" style="color: var(--income);">+${fmtMoney(margin)} / unit</div>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <button data-prod-restock="${esc(p.id)}" class="pressable px-3 py-1.5 rounded-full text-xs font-semibold border" style="background: var(--surface-soft); border-color: var(--border); color: var(--text);">+1</button>
+                            <button data-prod-sell="${esc(p.id)}" class="pressable px-3.5 py-1.5 rounded-full text-xs font-semibold text-white" style="background: var(--accent);" ${p.stock <= 0 ? 'disabled' : ''}>${esc(t('sellOne'))}</button>
+                            <button data-prod-del="${esc(p.id)}" class="pressable p-1.5 rounded-full" style="color: var(--expense);" title="Delete">
+                              <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>`;
+                  }).join('')}
+                </div>
+              ` : `<div class="one-card">${emptyStateHTML()}</div>`}
+            `}
+          </div>
+        `;
+
+        document.getElementById('tab-orders').addEventListener('click', () => { state.businessTab = 'orders'; saveState(true); render(); });
+        document.getElementById('tab-stock').addEventListener('click', () => { state.businessTab = 'stock'; saveState(true); render(); });
+        document.getElementById('btn-biz-add').addEventListener('click', () => isOrders ? openOrderModal() : openProductModal());
+
+        root.querySelectorAll('[data-order-status]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const o = state.orders.find(x => x.id === sel.dataset.orderStatus);
+            if (o) { o.status = sel.value; saveState(); render(); }
+          });
+        });
+        root.querySelectorAll('[data-order-log]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const o = state.orders.find(x => x.id === btn.dataset.orderLog);
+            if (!o || o.logged) return;
+            o.status = 'delivered';
+            o.logged = true;
+            state.transactions.unshift({
+              id: uid(),
+              type: 'income',
+              account: 'online',
+              category: 'Product Sale',
+              wallet: o.wallet || 'bkash',
+              amount: Number(o.salePrice) || 0,
+              date: todayISO(0),
+              note: `${o.code}: ${o.item} (x${o.qty})`,
+              party: o.customer
+            });
+            saveState();
+            showToast(`${o.code} delivered & logged!`);
+            render();
+          });
+        });
+        root.querySelectorAll('[data-order-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openConfirmModal(state.settings.lang === 'bn' ? 'অর্ডারটি মুছবেন?' : 'Delete order?', () => {
+              state.orders = state.orders.filter(x => x.id !== btn.dataset.orderDel);
+              saveState();
+              render();
+            });
+          });
+        });
+
+        root.querySelectorAll('[data-prod-restock]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.products.find(x => x.id === btn.dataset.prodRestock);
+            if (p) { p.stock += 1; saveState(); render(); }
+          });
+        });
+        root.querySelectorAll('[data-prod-sell]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = state.products.find(x => x.id === btn.dataset.prodSell);
+            if (!p || p.stock <= 0) return;
+            p.stock -= 1;
+            state.transactions.unshift({
+              id: uid(),
+              type: 'income',
+              account: state.activeAccount === 'online' ? 'online' : 'offline',
+              category: state.activeAccount === 'online' ? 'Product Sale' : 'Shop Sale',
+              wallet: 'cash',
+              amount: Number(p.sell) || 0,
+              date: todayISO(0),
+              note: `Quick sale: ${p.name}`,
+              party: 'Walk-in'
+            });
+            saveState();
+            showToast(`Sold 1 × ${p.name} (${fmtMoney(p.sell)})`);
+            render();
+          });
+        });
+        root.querySelectorAll('[data-prod-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openConfirmModal(state.settings.lang === 'bn' ? 'পণ্যটি মুছবেন?' : 'Delete product?', () => {
+              state.products = state.products.filter(x => x.id !== btn.dataset.prodDel);
+              saveState();
+              render();
+            });
+          });
+        });
+      }
+
+      /* ================= REPORTS VIEW ================= */
+      function renderReports(root) {
+        const rangeTx = state.transactions.filter(tx => (state.activeAccount === 'all' || tx.account === state.activeAccount) && inDateRange(tx.date));
+        const { income, expense, net } = computeMetrics(rangeTx);
+        const savingsRate = income > 0 ? Math.round((net / income) * 100) : 0;
+
+        root.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              ${renderDateRangePills()}
+              <div class="no-print flex flex-wrap gap-2">
+                <button id="rep-csv" class="pressable px-4 py-2 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> ${esc(t('exportCsv'))}
+                </button>
+                <button id="rep-json" class="pressable px-4 py-2 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+                  <i data-lucide="database" class="w-3.5 h-3.5"></i> ${esc(t('backupJson'))}
+                </button>
+                <button id="rep-print" class="pressable px-4 py-2 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5" style="background: var(--surface); border-color: var(--border); color: var(--text);">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> ${esc(t('printReport'))}
+                </button>
+              </div>
+            </div>
+
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="one-card p-4">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('income'))}</div>
+                <div class="text-xl font-extrabold mt-1" style="color: var(--income);">${fmtMoney(income)}</div>
+              </div>
+              <div class="one-card p-4">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('expense'))}</div>
+                <div class="text-xl font-extrabold mt-1" style="color: var(--expense);">${fmtMoney(expense)}</div>
+              </div>
+              <div class="one-card p-4">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${esc(t('netProfit'))}</div>
+                <div class="text-xl font-extrabold mt-1" style="color: var(--accent);">${fmtMoney(net)}</div>
+              </div>
+              <div class="one-card p-4">
+                <div class="text-xs font-semibold" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'সেভিংস / মার্জিন' : 'Savings / Margin'}</div>
+                <div class="text-xl font-extrabold mt-1">${savingsRate}%</div>
+              </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="one-card p-5">
+                <h3 class="font-bold text-[15px] mb-3">${state.settings.lang === 'bn' ? 'অ্যাকাউন্ট ভিত্তিক তুলনা' : 'Account Comparison'}</h3>
+                <div class="relative h-64">
+                  <canvas id="chart-rep-acc"></canvas>
+                </div>
+              </div>
+              <div class="one-card p-5">
+                <h3 class="font-bold text-[15px] mb-3">${state.settings.lang === 'bn' ? 'ওয়ালেট ব্যালেন্স' : 'Wallet Distribution'}</h3>
+                <div class="relative h-64">
+                  <canvas id="chart-rep-wal"></canvas>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+
+        bindDateRangePills(root);
+        document.getElementById('rep-csv').addEventListener('click', exportCSV);
+        document.getElementById('rep-json').addEventListener('click', exportJSON);
+        document.getElementById('rep-print').addEventListener('click', () => window.print());
+
+        if (typeof Chart !== 'undefined') {
+          const isDark = state.settings.theme === 'dark';
+          const textColor = isDark ? '#989ca6' : '#6c7280';
+          const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,17,21,0.06)';
+
+          const accIds = ['daily', 'online', 'offline'];
+          const accInc = accIds.map(id => computeMetrics(state.transactions.filter(x => x.account === id && inDateRange(x.date))).income);
+          const accExp = accIds.map(id => computeMetrics(state.transactions.filter(x => x.account === id && inDateRange(x.date))).expense);
+
+          charts.repAcc = new Chart(document.getElementById('chart-rep-acc'), {
+            type: 'bar',
+            data: {
+              labels: accIds.map(accLabel),
+              datasets: [
+                { label: t('income'), data: accInc, backgroundColor: '#10b981', borderRadius: 10 },
+                { label: t('expense'), data: accExp, backgroundColor: '#ef4444', borderRadius: 10 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: textColor } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: textColor } },
+                y: { grid: { color: gridColor }, ticks: { color: textColor } }
+              }
+            }
+          });
+
+          const walBal = computeWalletBalances();
+          charts.repWal = new Chart(document.getElementById('chart-rep-wal'), {
+            type: 'bar',
+            data: {
+              labels: WALLETS.map(w => walletLabel(w.id)),
+              datasets: [{
+                label: t('netBalance'),
+                data: WALLETS.map(w => walBal[w.id] || 0),
+                backgroundColor: WALLETS.map(w => w.color),
+                borderRadius: 10
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: textColor } },
+                y: { grid: { color: gridColor }, ticks: { color: textColor } }
+              }
+            }
+          });
+        }
+      }
+
+      function emptyStateHTML() {
+        return `
+          <div class="p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center" style="background: var(--surface-soft); color: var(--text-muted);">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <div class="font-bold text-sm">${esc(t('noData'))}</div>
+            <div class="text-xs mt-1" style="color: var(--text-muted);">${esc(t('noDataSub'))}</div>
+          </div>`;
+      }
+
+      /* ================= MODALS / BOTTOM SHEETS ================= */
+      function openSheet(html, onBind) {
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.innerHTML = `
+          <div class="sheet-backdrop fixed inset-0" data-close-sheet="1"></div>
+          <div class="sheet-panel relative z-10 w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+            <div class="w-10 h-1 rounded-full mx-auto mb-4 sm:hidden" style="background: var(--border);"></div>
+            ${html}
+          </div>`;
+        root.querySelectorAll('[data-close-sheet]').forEach(el => el.addEventListener('click', closeSheet));
+        if (typeof onBind === 'function') onBind(root);
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeSheet() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.innerHTML = '';
+      }
+
+      function openConfirmModal(message, onYes) {
+        openSheet(`
+          <div class="text-center py-2 space-y-4">
+            <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center" style="background: var(--expense-soft); color: var(--expense);">
+              <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold">${esc(message)}</h3>
+            <div class="flex gap-2.5 pt-2">
+              <button data-close-sheet="1" class="flex-1 py-3 rounded-full text-sm font-semibold border" style="background: var(--surface-soft); border-color: var(--border); color: var(--text);">
+                ${state.settings.lang === 'bn' ? 'বাতিল' : 'Cancel'}
+              </button>
+              <button id="confirm-yes" class="flex-1 py-3 rounded-full text-sm font-semibold text-white" style="background: var(--expense);">
+                ${esc(t('delete'))}
+              </button>
+            </div>
+          </div>
+        `, (root) => {
+          root.querySelector('#confirm-yes').addEventListener('click', () => {
+            closeSheet();
+            onYes();
+          });
+        });
+      }
+
+      function openTxModal(preset = {}, isEdit = false) {
+        const type = preset.type || 'expense';
+        const account = preset.account || (state.activeAccount === 'all' ? 'daily' : state.activeAccount);
+        const wallet = preset.wallet || 'cash';
+        const toWallet = preset.toWallet || 'bkash';
+        const catOptions = (tType, acc) => (CATEGORIES[acc] && CATEGORIES[acc][tType]) || CATEGORIES.daily.expense;
+
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${isEdit ? (state.settings.lang === 'bn' ? 'হিসাব এডিট' : 'Edit Entry') : t('addEntry')}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <form id="tx-form" class="space-y-3.5">
+            <div class="grid grid-cols-3 gap-2 p-1 rounded-full" style="background: var(--surface-soft);">
+              ${['income', 'expense', 'transfer'].map(tp => `
+                <button type="button" data-tx-type="${tp}" class="py-2 rounded-full text-xs font-bold transition-all ${type === tp ? 'chip-active' : ''}" style="${type === tp ? '' : 'color: var(--text-muted);'}">
+                  ${esc(t(tp === 'transfer' ? 'transfer' : tp))}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'পরিমাণ' : 'Amount'} (${state.settings.currency})</label>
+                <input id="tx-amount" type="number" step="0.01" min="0.01" required class="one-input font-bold text-lg" placeholder="0" value="${preset.amount || ''}" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'তারিখ' : 'Date'}</label>
+                <input id="tx-date" type="date" required class="one-input" value="${preset.date || todayISO(0)}" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'খাত / ব্যবসা' : 'Account'}</label>
+                <select id="tx-account" class="one-input">
+                  ${['daily', 'online', 'offline'].map(id => `<option value="${id}" ${account === id ? 'selected' : ''}>${esc(accLabel(id))}</option>`).join('')}
+                </select>
+              </div>
+              <div id="cat-wrap" class="${type === 'transfer' ? 'hidden' : ''}">
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'ক্যাটাগরি' : 'Category'}</label>
+                <select id="tx-cat" class="one-input"></select>
+              </div>
+              <div id="fee-wrap" class="${type === 'transfer' ? '' : 'hidden'}">
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'ফি / চার্জ' : 'Fee (Optional)'}</label>
+                <input id="tx-fee" type="number" step="0.01" min="0" class="one-input" placeholder="0" value="${preset.fee || ''}" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}</label>
+                <select id="tx-wallet" class="one-input">
+                  ${WALLETS.map(w => `<option value="${w.id}" ${wallet === w.id ? 'selected' : ''}>${esc(walletLabel(w.id))}</option>`).join('')}
+                </select>
+              </div>
+              <div id="towallet-wrap" class="${type === 'transfer' ? '' : 'hidden'}">
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'কোন ওয়ালেটে' : 'To Wallet'}</label>
+                <select id="tx-towallet" class="one-input">
+                  ${WALLETS.map(w => `<option value="${w.id}" ${toWallet === w.id ? 'selected' : ''}>${esc(walletLabel(w.id))}</option>`).join('')}
+                </select>
+              </div>
+              <div id="party-wrap" class="${type === 'transfer' ? 'hidden' : ''}">
+                <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'ব্যক্তি / প্রতিষ্ঠান' : 'Party (Optional)'}</label>
+                <input id="tx-party" type="text" class="one-input" placeholder="e.g. Pathao, Shop" value="${esc(preset.party || '')}" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold block mb-1" style="color: var(--text-muted);">${state.settings.lang === 'bn' ? 'নোট / বিবরণ' : 'Note'}</label>
+              <input id="tx-note" type="text" class="one-input" placeholder="Write short details..." value="${esc(preset.note || '')}" />
+            </div>
+
+            <div class="flex gap-2.5 pt-2">
+              ${isEdit ? `
+                <button type="button" id="tx-delete" class="px-5 py-3.5 rounded-full text-sm font-semibold" style="background: var(--expense-soft); color: var(--expense);">
+                  ${esc(t('delete'))}
+                </button>` : ''}
+              <button type="submit" class="one-btn-primary flex-1 py-3.5 text-sm shadow-sm">
+                ${isEdit ? (state.settings.lang === 'bn' ? 'আপডেট করুন' : 'Update Entry') : (state.settings.lang === 'bn' ? 'সেভ করুন' : 'Save Entry')}
+              </button>
+            </div>
+          </form>
+        `, (root) => {
+          let curType = type;
+          const catSel = root.querySelector('#tx-cat');
+          const accSel = root.querySelector('#tx-account');
+          const refillCats = () => {
+            if (curType === 'transfer') return;
+            const list = catOptions(curType, accSel.value);
+            catSel.innerHTML = list.map(c => `<option value="${esc(c)}" ${preset.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+          };
+          refillCats();
+          accSel.addEventListener('change', refillCats);
+
+          root.querySelectorAll('[data-tx-type]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              curType = btn.dataset.txType;
+              root.querySelectorAll('[data-tx-type]').forEach(b => {
+                b.classList.toggle('chip-active', b.dataset.txType === curType);
+                b.style.color = b.dataset.txType === curType ? '' : 'var(--text-muted)';
+              });
+              const isTr = curType === 'transfer';
+              root.querySelector('#cat-wrap').classList.toggle('hidden', isTr);
+              root.querySelector('#party-wrap').classList.toggle('hidden', isTr);
+              root.querySelector('#fee-wrap').classList.toggle('hidden', !isTr);
+              root.querySelector('#towallet-wrap').classList.toggle('hidden', !isTr);
+              refillCats();
+            });
+          });
+
+          const delBtn = root.querySelector('#tx-delete');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => {
+              undoSnapshot = JSON.parse(JSON.stringify(state.transactions));
+              state.transactions = state.transactions.filter(x => x.id !== preset.id);
+              saveState();
+              closeSheet();
+              render();
+              showToast('Entry deleted', 'danger', 'Undo', () => {
+                if (undoSnapshot) { state.transactions = undoSnapshot; saveState(); render(); }
+              });
+            });
+          }
+
+          root.querySelector('#tx-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amount = parseFloat(root.querySelector('#tx-amount').value);
+            if (!amount || amount <= 0) return;
+            const payload = {
+              id: isEdit ? preset.id : uid(),
+              type: curType,
+              account: accSel.value,
+              category: curType === 'transfer' ? 'Transfer' : catSel.value,
+              wallet: root.querySelector('#tx-wallet').value,
+              toWallet: curType === 'transfer' ? root.querySelector('#tx-towallet').value : undefined,
+              fee: curType === 'transfer' ? (parseFloat(root.querySelector('#tx-fee').value) || 0) : 0,
+              amount,
+              date: root.querySelector('#tx-date').value || todayISO(0),
+              party: root.querySelector('#tx-party').value.trim(),
+              note: root.querySelector('#tx-note').value.trim()
+            };
+            if (isEdit) {
+              const idx = state.transactions.findIndex(x => x.id === preset.id);
+              if (idx >= 0) state.transactions[idx] = payload;
+            } else {
+              state.transactions.unshift(payload);
+            }
+            saveState();
+            closeSheet();
+            showToast(isEdit ? 'Entry updated!' : 'Entry saved!');
+            render();
+          });
+        });
+      }
+
+      function openDueModal() {
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${state.settings.lang === 'bn' ? 'নতুন বাকি রেকর্ড' : 'Add Due Record'}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="due-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <select id="due-kind" class="one-input">
+                <option value="receivable">${esc(t('receivable'))}</option>
+                <option value="payable">${esc(t('payable'))}</option>
+              </select>
+              <select id="due-account" class="one-input">
+                ${['daily', 'online', 'offline'].map(id => `<option value="${id}">${esc(accLabel(id))}</option>`).join('')}
+              </select>
+            </div>
+            <input id="due-party" type="text" required class="one-input" placeholder="${state.settings.lang === 'bn' ? 'কাস্টমার / ব্যক্তির নাম' : 'Person or Customer Name'}" />
+            <input id="due-phone" type="text" class="one-input" placeholder="Phone (01XXX-XXXXXX)" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="due-total" type="number" step="0.01" min="1" required class="one-input font-bold" placeholder="Total Amount" />
+              <input id="due-paid" type="number" step="0.01" min="0" class="one-input" placeholder="Paid Already" value="0" />
+            </div>
+            <input id="due-note" type="text" class="one-input" placeholder="Note / Invoice" />
+            <button type="submit" class="one-btn-primary w-full py-3.5 text-sm">${state.settings.lang === 'bn' ? 'সেভ করুন' : 'Save Due'}</button>
+          </form>
+        `, (root) => {
+          root.querySelector('#due-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const total = parseFloat(root.querySelector('#due-total').value) || 0;
+            const paid = parseFloat(root.querySelector('#due-paid').value) || 0;
+            state.dues.unshift({
+              id: uid(),
+              kind: root.querySelector('#due-kind').value,
+              account: root.querySelector('#due-account').value,
+              party: root.querySelector('#due-party').value.trim(),
+              phone: root.querySelector('#due-phone').value.trim(),
+              total,
+              paid: Math.min(total, paid),
+              date: todayISO(0),
+              note: root.querySelector('#due-note').value.trim(),
+              settled: paid >= total
+            });
+            saveState();
+            closeSheet();
+            showToast('Due saved!');
+            render();
+          });
+        });
+      }
+
+      function openSettleDueModal(due) {
+        const rem = Math.max(0, due.total - due.paid);
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${esc(t('settle'))} — ${esc(due.party)}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="settle-form" class="space-y-3">
+            <div class="one-card-soft p-3 text-sm">${state.settings.lang === 'bn' ? 'বাকি পরিমাণ' : 'Remaining'}: <strong>${fmtMoney(rem)}</strong></div>
+            <input id="settle-amt" type="number" step="0.01" min="0.01" max="${rem}" required class="one-input font-bold text-lg" value="${rem}" />
+            <select id="settle-wallet" class="one-input">
+              ${WALLETS.map(w => `<option value="${w.id}">${esc(walletLabel(w.id))}</option>`).join('')}
+            </select>
+            <button type="submit" class="one-btn-primary w-full py-3.5 text-sm">${state.settings.lang === 'bn' ? 'পরিশোধ ও খাতায় যোগ করুন' : 'Confirm & Log to Ledger'}</button>
+          </form>
+        `, (root) => {
+          root.querySelector('#settle-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amt = parseFloat(root.querySelector('#settle-amt').value) || 0;
+            if (amt <= 0) return;
+            due.paid = Math.min(due.total, (Number(due.paid) || 0) + amt);
+            due.settled = due.paid >= due.total;
+            state.transactions.unshift({
+              id: uid(),
+              type: due.kind === 'receivable' ? 'income' : 'expense',
+              account: due.account,
+              category: due.kind === 'receivable' ? 'Due Collected' : 'Supplier Stock',
+              wallet: root.querySelector('#settle-wallet').value,
+              amount: amt,
+              date: todayISO(0),
+              party: due.party,
+              note: `Due settlement: ${due.party}`
+            });
+            saveState();
+            closeSheet();
+            showToast(`Settled ${fmtMoney(amt)} & logged!`);
+            render();
+          });
+        });
+      }
+
+      function openOrderModal() {
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${esc(t('newOrder'))}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="order-form" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <input id="ord-cust" type="text" required class="one-input" placeholder="Customer Name" />
+              <input id="ord-phone" type="text" class="one-input" placeholder="Phone" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="ord-item" type="text" required class="one-input col-span-2" placeholder="Product Name" />
+              <input id="ord-qty" type="number" min="1" required class="one-input" value="1" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Sale</label>
+                <input id="ord-sale" type="number" step="0.01" min="0" required class="one-input font-bold" placeholder="1500" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Cost</label>
+                <input id="ord-cost" type="number" step="0.01" min="0" class="one-input" placeholder="900" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Delivery</label>
+                <input id="ord-del" type="number" step="0.01" min="0" class="one-input" value="120" />
+              </div>
+            </div>
+            <select id="ord-wallet" class="one-input">
+              ${WALLETS.map(w => `<option value="${w.id}">${esc(walletLabel(w.id))}</option>`).join('')}
+            </select>
+            <button type="submit" class="one-btn-primary w-full py-3.5 text-sm">Save Order</button>
+          </form>
+        `, (root) => {
+          root.querySelector('#order-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = 'ORD-' + (1043 + state.orders.length);
+            state.orders.unshift({
+              id: uid(),
+              code,
+              customer: root.querySelector('#ord-cust').value.trim(),
+              phone: root.querySelector('#ord-phone').value.trim(),
+              item: root.querySelector('#ord-item').value.trim(),
+              qty: parseInt(root.querySelector('#ord-qty').value, 10) || 1,
+              salePrice: parseFloat(root.querySelector('#ord-sale').value) || 0,
+              costPrice: parseFloat(root.querySelector('#ord-cost').value) || 0,
+              delivery: parseFloat(root.querySelector('#ord-del').value) || 0,
+              wallet: root.querySelector('#ord-wallet').value,
+              status: 'pending',
+              date: todayISO(0),
+              logged: false
+            });
+            saveState();
+            closeSheet();
+            showToast(`${code} added!`);
+            render();
+          });
+        });
+      }
+
+      function openProductModal() {
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${esc(t('newProduct'))}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="prod-form" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <input id="pr-name" type="text" required class="one-input col-span-2" placeholder="Product Name" />
+              <input id="pr-sku" type="text" class="one-input" placeholder="SKU" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Buy Price</label>
+                <input id="pr-buy" type="number" step="0.01" min="0" required class="one-input" placeholder="500" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Sell Price</label>
+                <input id="pr-sell" type="number" step="0.01" min="0" required class="one-input font-bold" placeholder="950" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Stock Qty</label>
+                <input id="pr-stock" type="number" min="0" required class="one-input" value="10" />
+              </div>
+            </div>
+            <button type="submit" class="one-btn-primary w-full py-3.5 text-sm">Add Product</button>
+          </form>
+        `, (root) => {
+          root.querySelector('#prod-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.products.unshift({
+              id: uid(),
+              name: root.querySelector('#pr-name').value.trim(),
+              sku: root.querySelector('#pr-sku').value.trim(),
+              buy: parseFloat(root.querySelector('#pr-buy').value) || 0,
+              sell: parseFloat(root.querySelector('#pr-sell').value) || 0,
+              stock: parseInt(root.querySelector('#pr-stock').value, 10) || 0,
+              lowAlert: 5
+            });
+            saveState();
+            closeSheet();
+            showToast('Product added!');
+            render();
+          });
+        });
+      }
+
+      function openSettingsModal() {
+        openSheet(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold">${esc(t('settings'))}</h3>
+            <button data-close-sheet="1" class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--surface-soft);"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="space-y-4">
+            <div class="one-card-soft p-4 flex items-center justify-between">
+              <span class="font-semibold text-sm">${esc(t('darkMode'))}</span>
+              <button id="set-theme" class="pressable px-4 py-1.5 rounded-full text-xs font-bold" style="background: var(--accent); color: #fff;">
+                ${state.settings.theme === 'dark' ? 'Dark' : 'Light'}
+              </button>
+            </div>
+            <div class="one-card-soft p-4 flex items-center justify-between">
+              <span class="font-semibold text-sm">${esc(t('language'))}</span>
+              <button id="set-lang" class="pressable px-4 py-1.5 rounded-full text-xs font-bold" style="background: var(--surface); border: 1px solid var(--border);">
+                ${state.settings.lang === 'bn' ? 'বাংলা' : 'English'}
+              </button>
+            </div>
+            <div class="one-card-soft p-4 flex items-center justify-between">
+              <span class="font-semibold text-sm">${esc(t('currency'))}</span>
+              <select id="set-curr" class="one-input !w-24 !py-1.5 font-bold">
+                ${['৳', '$', '₹', '€', '£'].map(c => `<option value="${c}" ${state.settings.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="one-card-soft p-4">
+              <div class="font-semibold text-sm mb-2.5">${esc(t('accentColor'))}</div>
+              <div class="flex items-center gap-2.5">
+                ${ACCENT_PRESETS.map(p => `
+                  <button data-accent="${p.id}" class="w-8 h-8 rounded-full pressable border-2" style="background: ${p.hex}; border-color: ${state.settings.accent === p.id ? 'var(--text)' : 'transparent'};" title="${esc(p.name)}"></button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button id="set-backup" class="pressable py-3 rounded-full text-xs font-bold border" style="background: var(--surface-soft); border-color: var(--border);">${esc(t('backupJson'))}</button>
+              <label class="pressable py-3 rounded-full text-xs font-bold border text-center cursor-pointer" style="background: var(--surface-soft); border-color: var(--border);">
+                ${esc(t('restoreJson'))}
+                <input id="set-restore" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="set-demo" class="pressable py-3 rounded-full text-xs font-bold border" style="background: var(--accent-soft); color: var(--accent); border-color: transparent;">${esc(t('loadDemo'))}</button>
+              <button id="set-clear" class="pressable py-3 rounded-full text-xs font-bold" style="background: var(--expense-soft); color: var(--expense);">${esc(t('clearAll'))}</button>
+            </div>
+          </div>
+        `, (root) => {
+          root.querySelector('#set-theme').addEventListener('click', () => {
+            state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+            saveState(true);
+            applyTheme();
+            render();
+            openSettingsModal();
+          });
+          root.querySelector('#set-lang').addEventListener('click', () => {
+            state.settings.lang = state.settings.lang === 'bn' ? 'en' : 'bn';
+            saveState(true);
+            applyTheme();
+            render();
+            openSettingsModal();
+          });
+          root.querySelector('#set-curr').addEventListener('change', (e) => {
+            state.settings.currency = e.target.value;
+            saveState(true);
+            render();
+          });
+          root.querySelectorAll('[data-accent]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.settings.accent = btn.dataset.accent;
+              saveState(true);
+              applyTheme();
+              render();
+              openSettingsModal();
+            });
+          });
+          root.querySelector('#set-backup').addEventListener('click', exportJSON);
+          root.querySelector('#set-restore').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result));
+                if (parsed && parsed.transactions) {
+                  state = parsed;
+                  saveState(true);
+                  applyTheme();
+                  closeSheet();
+                  render();
+                  showToast('Backup restored!');
+                } else {
+                  showToast('Invalid backup file', 'danger');
+                }
+              } catch (err) {
+                showToast('Could not parse file', 'danger');
+              }
+            };
+            reader.readAsText(file);
+          });
+          root.querySelector('#set-demo').addEventListener('click', () => {
+            state = buildSampleState();
+            saveState(true);
+            applyTheme();
+            closeSheet();
+            render();
+            showToast('Sample data loaded!');
+          });
+          root.querySelector('#set-clear').addEventListener('click', () => {
+            openConfirmModal(state.settings.lang === 'bn' ? 'সব হিসাব মুছে নতুন করে শুরু করবেন?' : 'Reset all data and start fresh?', () => {
+              state.transactions = [];
+              state.dues = [];
+              state.orders = [];
+              state.products = [];
+              saveState(true);
+              render();
+              showToast('All data cleared!');
+            });
+          });
+        });
+      }
+
+      /* ================= EXPORT HELPERS ================= */
+      function downloadBlob(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCSV() {
+        const headers = ['Date', 'Type', 'Account', 'Category', 'Wallet', 'Amount', 'Party', 'Note'];
+        const rows = state.transactions.map(x => [
+          x.date, x.type, x.account, x.category || '', x.wallet, x.amount,
+          '"' + String(x.party || '').replace(/"/g, '""') + '"',
+          '"' + String(x.note || '').replace(/"/g, '""') + '"'
+        ].join(','));
+        // UTF-8 BOM for proper Bangla display in Excel
+        downloadBlob('\uFEFF' + [headers.join(','), ...rows].join('\n'), `hisabpro_${todayISO(0)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV exported!');
+      }
+
+      function exportJSON() {
+        downloadBlob(JSON.stringify(state, null, 2), `hisabpro_backup_${todayISO(0)}.json`, 'application/json');
+        showToast('Backup downloaded!');
+      }
+
+      /* ================= MAIN RENDER ================= */
+      function render() {
+        destroyCharts();
+        renderHeader();
+        renderNav();
+        const root = document.getElementById('view-root');
+        if (!root) return;
+        if (state.activeView === 'home') renderHome(root);
+        else if (state.activeView === 'ledger') renderLedger(root);
+        else if (state.activeView === 'dues') renderDues(root);
+        else if (state.activeView === 'business') renderBusiness(root);
+        else if (state.activeView === 'reports') renderReports(root);
+        else renderHome(root);
+
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      }
+
+      /* ================= GLOBAL BINDINGS ================= */
+      function init() {
+        applyTheme();
+        render();
+
+        document.getElementById('btn-fab').addEventListener('click', () => openTxModal({ type: 'expense' }));
+        document.getElementById('btn-quick-add-desktop').addEventListener('click', () => openTxModal({ type: 'expense' }));
+        document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+
+        const toggleTheme = () => {
+          state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+          saveState(true);
+          applyTheme();
+          render();
+        };
+        document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('btn-theme-toggle-side').addEventListener('click', toggleTheme);
+
+        document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+          state.settings.lang = state.settings.lang === 'bn' ? 'en' : 'bn';
+          saveState(true);
+          applyTheme();
+          render();
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
