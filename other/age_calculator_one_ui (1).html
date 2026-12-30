@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Age Calculator — One UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-alt: #e8e8ee;
+      --surface-tint: #eef5ff;
+      --text: #0d0d0f;
+      --text-secondary: #63636b;
+      --text-tertiary: #8e8e96;
+      --border: rgba(0, 0, 0, 0.06);
+      --accent: #0381fe;
+      --accent-hover: #006ce0;
+      --accent-soft: rgba(3, 129, 254, 0.12);
+      --success: #1b9e56;
+      --success-soft: rgba(27, 158, 86, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --danger: #e53935;
+      --danger-soft: rgba(229, 57, 53, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --radius-card: 26px;
+      --radius-inner: 18px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.035), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-nav: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #17171a;
+      --surface-alt: #252529;
+      --surface-tint: #0d2137;
+      --text: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #3e91ff;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(62, 145, 255, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.45);
+      --shadow-nav: 0 12px 32px rgba(0, 0, 0, 0.7);
+      --nav-bg: rgba(28, 28, 32, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: 104px;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        padding-bottom: 48px;
+      }
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 28px 28px 36px;
+      }
+    }
+
+    /* One UI Viewing Area Header */
+    .oneui-header {
+      padding: 24px 8px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .oneui-header {
+        padding: 20px 6px 22px;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 900px) {
+      .header-top-row {
+        width: auto;
+        flex-direction: column;
+      }
+    }
+
+    .header-title {
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .header-subtitle {
+      margin-top: 6px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 900px) {
+      .header-actions-mobile {
+        display: none;
+      }
+    }
+
+    .header-actions-desktop {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .header-actions-desktop {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Desktop Top Pill Navigation */
+    .desktop-nav {
+      display: none;
+      background: var(--surface);
+      border-radius: var(--radius-pill);
+      padding: 5px;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .desktop-nav {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    .desktop-nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .nav-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Mobile Floating One UI Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-nav);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      z-index: 100;
+    }
+
+    @media (min-width: 900px) {
+      .mobile-nav {
+        display: none;
+      }
+    }
+
+    .mobile-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .mobile-nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Cards & Layout Grids */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 24px;
+      }
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card-badge.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .card-badge.warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .card-badge.purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.26s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-main {
+        grid-template-columns: 380px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-two {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Form Controls - One UI style */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-left: 4px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* One UI DD / MM / YYYY Segmented Date Picker */
+    .dmy-picker {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 46px;
+      padding: 5px 8px 5px 10px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dmy-picker:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .dmy-part {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .dmy-part:focus {
+      background: var(--surface);
+      color: var(--accent);
+    }
+
+    .dmy-day {
+      width: 48px;
+    }
+
+    .dmy-month {
+      flex: 1;
+      min-width: 78px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 6px 4px;
+    }
+
+    .dmy-month option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .dmy-year {
+      width: 64px;
+    }
+
+    .dmy-sep {
+      color: var(--text-tertiary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .dmy-cal-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dmy-cal-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .dmy-cal-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .dmy-native-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dmy-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn {
+      border: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background-color 0.2s ease;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-soft:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-ghost {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+    }
+
+    /* Hero Age Display */
+    .hero-age-card {
+      background: linear-gradient(145deg, #0381fe 0%, #2563eb 58%, #4f46e5 100%);
+      color: #ffffff;
+      border: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .hero-age-card {
+      background: linear-gradient(145deg, #0f4fb8 0%, #1d4ed8 52%, #3730a3 100%);
+    }
+
+    .hero-age-card::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -50px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    .hero-age-card::after {
+      content: "";
+      position: absolute;
+      bottom: -80px;
+      left: -40px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 18px;
+    }
+
+    .hero-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.28);
+      animation: pulse 1.8s infinite;
+    }
+
+    .live-dot.paused {
+      background: #fbbf24;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.15); opacity: 0.78; }
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-ymd {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 16px;
+    }
+
+    .ymd-box {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 16px 10px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .ymd-val {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .ymd-unit {
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0.86;
+      margin-top: 4px;
+    }
+
+    .hero-hms {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.16);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+
+    .hms-item {
+      text-align: center;
+    }
+
+    .hms-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .hms-unit {
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border-radius: var(--radius-inner);
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    /* Birthday Countdown */
+    .bday-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 96px;
+      height: 96px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-pct {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .ring-sub {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .bday-info {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .bday-main {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .bday-desc {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .bday-mini-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--bg);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .list-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .list-row-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .list-row-sub {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+    }
+
+    /* Slider - One UI Thick Track */
+    .oneui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .oneui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 4px solid var(--surface);
+      box-shadow: 0 2px 10px rgba(3, 129, 254, 0.4);
+      cursor: pointer;
+    }
+
+    .oneui-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 4px solid var(--surface);
+      box-shadow: 0 2px 10px rgba(3, 129, 254, 0.4);
+      cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent), #6366f1);
+      transition: width 0.35s ease;
+    }
+
+    /* Milestones Grid */
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .milestone-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .milestone-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .milestone-item.next-up {
+      background: var(--surface-tint);
+      border-color: var(--accent);
+    }
+
+    .milestone-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .milestone-date {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Planets Grid */
+    .planet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .planet-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .planet-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .planet-orb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: inset -6px -6px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .planet-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .planet-age {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 3px 0;
+    }
+
+    .planet-next {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+    }
+
+    /* Profile Attribute Cards */
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .attr-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .attr-card {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .attr-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .attr-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .attr-icon.purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .attr-icon.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .attr-icon.warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .attr-icon.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .planet-orb svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .attr-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .attr-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .attr-sub {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* Saved Profiles List */
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .saved-meta {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .saved-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .saved-dob {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Error notice */
+    .inline-alert {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .inline-alert.show {
+      display: block;
+    }
+
+    /* Compare Highlight */
+    .compare-hero {
+      background: var(--surface-tint);
+      border: 1px solid rgba(3, 129, 254, 0.2);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .compare-big {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .compare-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f1f24;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f4f4f5;
+      color: #111113;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 900px) {
+      .toast {
+        bottom: 28px;
+      }
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-tertiary);
+      margin-top: 26px;
+      padding: 0 12px;
+    }
+
+    /* === Mobile View Polish === */
+    html,
+    body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    .grid-main > *,
+    .grid-two > *,
+    .stack > *,
+    .card,
+    .stat-tile,
+    .milestone-item,
+    .list-row,
+    .saved-item,
+    .bday-info {
+      min-width: 0;
+    }
+
+    .card-title-row {
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 899px) {
+      body {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+
+      .app-shell {
+        padding: 12px 14px 20px;
+      }
+
+      .oneui-header {
+        padding: 14px 4px 12px;
+        gap: 10px;
+      }
+
+      .header-title {
+        font-size: 1.85rem;
+      }
+
+      .header-subtitle {
+        font-size: 0.85rem;
+        margin-top: 3px;
+      }
+
+      .card {
+        padding: 18px 16px;
+        border-radius: 24px;
+      }
+
+      .card-title-row {
+        margin-bottom: 14px;
+      }
+
+      .hero-age-card {
+        padding: 18px 16px;
+      }
+
+      .hero-ymd {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .ymd-box {
+        padding: 13px 6px;
+        border-radius: 16px;
+      }
+
+      .ymd-val {
+        font-size: clamp(1.65rem, 8vw, 2.3rem);
+      }
+
+      .hero-hms {
+        padding: 10px 8px;
+        gap: 6px;
+        border-radius: 16px;
+      }
+
+      .hms-val {
+        font-size: 1.1rem;
+      }
+
+      .stats-grid {
+        gap: 8px;
+      }
+
+      .stat-tile {
+        padding: 12px;
+        border-radius: 16px;
+      }
+
+      .stat-value {
+        font-size: clamp(0.96rem, 4vw, 1.15rem);
+      }
+
+      .bday-layout {
+        flex-wrap: nowrap;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .ring-wrap,
+      .ring-wrap svg {
+        width: 82px;
+        height: 82px;
+      }
+
+      .bday-info {
+        min-width: 0;
+      }
+
+      .bday-main {
+        font-size: 1.18rem;
+        line-height: 1.2;
+      }
+
+      .bday-desc {
+        font-size: 0.8rem;
+      }
+
+      .mobile-nav {
+        width: calc(100% - 24px);
+        max-width: 420px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        padding: 5px;
+      }
+
+      .mobile-nav-btn {
+        min-height: 50px;
+        justify-content: center;
+        font-size: 0.68rem;
+      }
+
+      .milestone-item {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .saved-item {
+        flex-wrap: wrap;
+      }
+
+      .compare-hero {
+        padding: 16px 14px;
+        border-radius: 18px;
+      }
+
+      .compare-big {
+        font-size: clamp(1.35rem, 6vw, 1.8rem);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .app-shell {
+        padding: 10px 10px 18px;
+      }
+
+      .card {
+        padding: 16px 13px;
+        border-radius: 22px;
+      }
+
+      .dmy-picker {
+        padding: 4px 5px 4px 6px;
+        gap: 2px;
+      }
+
+      .dmy-part {
+        font-size: 0.86rem;
+        padding: 6px 1px;
+      }
+
+      .dmy-day {
+        width: 34px;
+      }
+
+      .dmy-month {
+        min-width: 66px;
+        font-size: 0.82rem;
+      }
+
+      .dmy-year {
+        width: 50px;
+      }
+
+      .dmy-sep {
+        font-size: 0.84rem;
+      }
+
+      .dmy-cal-btn {
+        width: 30px;
+        height: 30px;
+      }
+
+      .dmy-cal-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .input-control {
+        font-size: 0.9rem;
+        padding: 9px 12px;
+      }
+
+      .chip {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+      }
+
+      .attr-grid {
+        gap: 8px;
+      }
+
+      .attr-card {
+        padding: 13px 12px;
+        border-radius: 18px;
+      }
+
+      .planet-grid {
+        gap: 8px;
+      }
+
+      .planet-card {
+        padding: 13px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- One UI Header -->
+    <header class="oneui-header">
+      <div class="header-top-row">
+        <div>
+          <h1 class="header-title">Age Calculator</h1>
+          <p class="header-subtitle">Live precision, future time-travel &amp; cosmic insights</p>
+        </div>
+        <div class="header-actions header-actions-mobile">
+          <button class="icon-btn" id="shareBtnMobile" title="Copy Age Summary" aria-label="Copy age summary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
+          <button class="icon-btn" id="themeBtnMobile" title="Toggle Dark Mode" aria-label="Toggle theme">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-actions header-actions-desktop">
+        <button class="btn btn-soft btn-sm" id="shareBtnDesktop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Summary
+        </button>
+        <button class="icon-btn" id="themeBtnDesktop" title="Toggle Dark Mode" aria-label="Toggle theme">
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Segmented Pill Navigation -->
+    <div class="desktop-nav-wrap">
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-pill active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Overview
+        </button>
+        <button class="nav-pill" data-tab="future">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          Future &amp; Milestones
+        </button>
+        <button class="nav-pill" data-tab="compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Compare &amp; Planets
+        </button>
+        <button class="nav-pill" data-tab="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Zodiac &amp; Saved
+        </button>
+      </nav>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="grid-main">
+        <!-- Left Input Card -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Birth Details</div>
+              <span class="card-badge" id="bornDayBadge">Tuesday</span>
+            </div>
+
+            <div class="field">
+              <label for="dobInput">Date of Birth (DD/MM/YYYY)</label>
+              <input type="date" id="dobInput" class="input-control tabular" value="2002-05-14" />
+            </div>
+
+            <div class="field">
+              <label for="tobInput">Birth Time (Optional)</label>
+              <input type="time" id="tobInput" class="input-control tabular" value="09:30" />
+            </div>
+
+            <div class="field">
+              <label>Calculate Age As Of</label>
+              <div class="segmented">
+                <button class="seg-btn active" id="modeLiveBtn" type="button">Live Today</button>
+                <button class="seg-btn" id="modeCustomBtn" type="button">Future / Custom</button>
+              </div>
+            </div>
+
+            <div id="customTargetWrap" style="display: none;">
+              <div class="field">
+                <label for="targetDateInput">Target Date (DD/MM/YYYY)</label>
+                <input type="date" id="targetDateInput" class="input-control tabular" />
+              </div>
+              <div class="chip-row" aria-label="Quick future jumps">
+                <button class="chip" type="button" data-jump-years="1">+1Y</button>
+                <button class="chip" type="button" data-jump-years="5">+5Y</button>
+                <button class="chip" type="button" data-jump-years="10">+10Y</button>
+                <button class="chip" type="button" data-jump-years="25">+25Y</button>
+                <button class="chip" type="button" data-set-year="2035">2035</button>
+                <button class="chip" type="button" data-set-year="2050">2050</button>
+                <button class="chip" type="button" data-set-year="2075">2075</button>
+              </div>
+            </div>
+
+            <div class="inline-alert" id="dateError"></div>
+          </div>
+
+          <!-- Next Birthday Countdown -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Next Birthday</div>
+              <span class="card-badge success" id="nextBdayDayBadge">—</span>
+            </div>
+            <div class="bday-layout">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-alt)" stroke-width="9"></circle>
+                  <circle id="bdayRing" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="100"></circle>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-pct tabular" id="bdayPct">0%</span>
+                  <span class="ring-sub">YEAR</span>
+                </div>
+              </div>
+              <div class="bday-info">
+                <div class="bday-main tabular" id="bdayCountdownMain">— days left</div>
+                <div class="bday-desc" id="bdayCountdownSub">—</div>
+                <div class="bday-desc tabular" id="bdayExactTick" style="margin-top:6px; font-weight:600; color:var(--accent);">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Output Column -->
+        <div class="stack">
+          <!-- Hero Exact Age Card -->
+          <div class="card hero-age-card">
+            <div class="hero-top">
+              <div class="hero-label">
+                <span class="live-dot" id="liveDot"></span>
+                <span id="heroStatusText">Exact Age (Live)</span>
+              </div>
+              <span class="hero-pill" id="heroGenerationBadge">—</span>
+            </div>
+
+            <div class="hero-ymd">
+              <div class="ymd-box">
+                <div class="ymd-val tabular" id="ageYears">0</div>
+                <div class="ymd-unit">Years</div>
+              </div>
+              <div class="ymd-box">
+                <div class="ymd-val tabular" id="ageMonths">0</div>
+                <div class="ymd-unit">Months</div>
+              </div>
+              <div class="ymd-box">
+                <div class="ymd-val tabular" id="ageDays">0</div>
+                <div class="ymd-unit">Days</div>
+              </div>
+            </div>
+
+            <div class="hero-hms">
+              <div class="hms-item">
+                <div class="hms-val tabular" id="ageHours">00</div>
+                <div class="hms-unit">Hours</div>
+              </div>
+              <div class="hms-item">
+                <div class="hms-val tabular" id="ageMinutes">00</div>
+                <div class="hms-unit">Minutes</div>
+              </div>
+              <div class="hms-item">
+                <div class="hms-val tabular" id="ageSeconds">00</div>
+                <div class="hms-unit">Seconds</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Breakdown Card -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Lifetime Totals</div>
+              <span class="card-badge purple" id="leapDaysBadge">0 leap days</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <div class="stat-label">Total Months</div>
+                <div class="stat-value tabular" id="totalMonths">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Total Weeks</div>
+                <div class="stat-value tabular" id="totalWeeks">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Total Days</div>
+                <div class="stat-value tabular" id="totalDays">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Total Hours</div>
+                <div class="stat-value tabular" id="totalHours">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Total Minutes</div>
+                <div class="stat-value tabular" id="totalMinutes">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Total Seconds</div>
+                <div class="stat-value tabular" id="totalSeconds">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming 5 Birthdays -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Upcoming 5 Birthdays</div>
+              <span class="card-badge">Day of Week</span>
+            </div>
+            <div class="bday-mini-list" id="upcomingBirthdaysList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FUTURE & MILESTONES -->
+    <section class="tab-panel" id="tab-future">
+      <div class="stack">
+        <!-- Time Travel Slider -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Future Time-Travel Slider</div>
+            <span class="card-badge" id="sliderYearBadge">Year —</span>
+          </div>
+          <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;">
+            Slide forward or backward to preview your exact age, life stage, and birthday weekday in any year.
+          </p>
+          <input type="range" id="timeTravelSlider" class="oneui-slider" min="0" max="120" value="30" />
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-tertiary); margin-top:6px;">
+            <span id="sliderMinLabel">Birth</span>
+            <span>+30 yrs</span>
+            <span>+60 yrs</span>
+            <span>+90 yrs</span>
+            <span>+120 yrs</span>
+          </div>
+          <div class="compare-hero" style="margin-top:16px;">
+            <div class="compare-big tabular" id="sliderAgeOutput">— Years Old</div>
+            <div class="compare-sub" id="sliderMetaOutput">—</div>
+          </div>
+        </div>
+
+        <!-- Life Progress & Fun Estimates -->
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Life Progress Bar</div>
+              <span class="card-badge success tabular" id="lifePctBadge">0%</span>
+            </div>
+            <div class="field">
+              <label for="lifeExpSlider">Target Lifespan Assumption: <strong id="lifeExpLabel" class="tabular">75 years</strong></label>
+              <input type="range" id="lifeExpSlider" class="oneui-slider" min="60" max="110" value="75" />
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="lifeProgressFill" style="width: 30%;"></div>
+            </div>
+            <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-top:12px;">
+              <div class="stat-tile">
+                <div class="stat-label">Weeks Lived</div>
+                <div class="stat-value tabular" id="weeksLived">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Weeks Remaining</div>
+                <div class="stat-value tabular" id="weeksLeft">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">Estimated Life Stats</div>
+              <span class="card-badge warning">Approx.</span>
+            </div>
+            <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="stat-tile">
+                <div class="stat-label">Heartbeats (~72/m)</div>
+                <div class="stat-value tabular" id="statHeart">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Breaths (~16/m)</div>
+                <div class="stat-value tabular" id="statBreath">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Sleep (~8h/day)</div>
+                <div class="stat-value tabular" id="statSleep">0</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Sun Orbit Travel</div>
+                <div class="stat-value tabular" id="statOrbit">0</div>
+              </div>
+            </div>
+            <p style="font-size:0.74rem; color:var(--text-tertiary); margin-top:10px;">
+              Calculated using typical average rates from your exact age duration.
+            </p>
+          </div>
+        </div>
+
+        <!-- Milestone Dates -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Major Life Milestones</div>
+            <span class="card-badge">Past &amp; Future</span>
+          </div>
+          <div class="milestone-grid" id="milestoneGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE & PLANETS -->
+    <section class="tab-panel" id="tab-compare">
+      <div class="stack">
+        <!-- Age Difference Calculator -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Age Difference &amp; Double-Age Date</div>
+            <span class="card-badge">Compare</span>
+          </div>
+          <div class="grid-two">
+            <div>
+              <div class="field">
+                <label for="p1Name">Person 1 Name</label>
+                <input type="text" id="p1Name" class="input-control" value="Me" placeholder="First person" />
+              </div>
+              <div class="field">
+                <label for="p1Dob">Person 1 Birth Date (DD/MM/YYYY)</label>
+                <input type="date" id="p1Dob" class="input-control tabular" value="2002-05-14" />
+              </div>
+            </div>
+            <div>
+              <div class="field">
+                <label for="p2Name">Person 2 Name</label>
+                <input type="text" id="p2Name" class="input-control" value="Friend" placeholder="Second person" />
+              </div>
+              <div class="field">
+                <label for="p2Dob">Person 2 Birth Date (DD/MM/YYYY)</label>
+                <input type="date" id="p2Dob" class="input-control tabular" value="1997-11-22" />
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-hero">
+            <div class="compare-big tabular" id="compareGapBig">—</div>
+            <div class="compare-sub" id="compareGapSub">—</div>
+            <div class="compare-sub" id="compareDoubleDate" style="margin-top:8px; font-weight:600; color:var(--text);">—</div>
+          </div>
+        </div>
+
+        <!-- Planetary Age -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Your Age on Other Planets</div>
+            <span class="card-badge purple">Solar System</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;">
+            Based on each planet's orbital period around the Sun relative to Earth years.
+          </p>
+          <div class="planet-grid" id="planetGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ZODIAC & SAVED PROFILES -->
+    <section class="tab-panel" id="tab-profile">
+      <div class="stack">
+        <!-- Zodiac & Astrology / Birth Profile -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Birth Profile &amp; Zodiac</div>
+            <span class="card-badge" id="profileDobBadge">—</span>
+          </div>
+          <div class="attr-grid" id="profileAttrGrid"></div>
+        </div>
+
+        <!-- Save & Load Profiles -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">Saved Family &amp; Friends</div>
+            <span class="card-badge success" id="savedCountBadge">0 saved</span>
+          </div>
+          <div class="grid-two" style="margin-bottom:14px; align-items:end;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="saveNameInput">Name to Save Current Birth Date</label>
+              <input type="text" id="saveNameInput" class="input-control" placeholder="e.g., Rafi, Mom, Sister..." maxlength="32" />
+            </div>
+            <button type="button" class="btn btn-primary" id="saveProfileBtn" style="width:100%;">
+              Save Profile
+            </button>
+          </div>
+          <div class="stack" id="savedProfilesList" style="gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      All calculations run locally in your browser. Saved profiles are stored on this device.
+    </div>
+  </div>
+
+  <!-- Mobile Floating Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="mobile-nav-btn active" data-tab="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Age</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="future">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span>Future</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="compare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Compare</span>
+    </button>
+    <button class="mobile-nav-btn" data-tab="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Zodiac</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied!</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "oneui_age_calc_profiles_v1";
+      const THEME_KEY = "oneui_age_calc_theme_v1";
+      const DOB_KEY = "oneui_age_calc_last_dob_v1";
+
+      const state = {
+        mode: "live", // 'live' or 'custom'
+        dob: "2002-05-14",
+        tob: "09:30",
+        targetDate: "",
+        lifeExp: 75,
+        activeTab: "overview",
+        profiles: []
+      };
+
+      const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const BIRTHSTONES = ["Garnet", "Amethyst", "Aquamarine", "Diamond", "Emerald", "Pearl", "Ruby", "Peridot", "Sapphire", "Opal", "Topaz", "Turquoise"];
+      const FLOWERS = ["Carnation", "Violet", "Daffodil", "Daisy", "Lily of the Valley", "Rose", "Larkspur", "Gladiolus", "Aster", "Marigold", "Chrysanthemum", "Narcissus"];
+      const CHINESE_ANIMALS = [
+        { name: "Rat" }, { name: "Ox" }, { name: "Tiger" },
+        { name: "Rabbit" }, { name: "Dragon" }, { name: "Snake" },
+        { name: "Horse" }, { name: "Goat" }, { name: "Monkey" },
+        { name: "Rooster" }, { name: "Dog" }, { name: "Pig" }
+      ];
+      const PLANETS = [
+        { name: "Mercury", days: 87.97, color: "linear-gradient(135deg,#9ca3af,#4b5563)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="11" r="5"/><path d="M12 16v5M9.5 18.5h5M8.5 5.5a5 5 0 0 0 7 0"/></svg>' },
+        { name: "Venus", days: 224.70, color: "linear-gradient(135deg,#fbbf24,#b45309)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/></svg>' },
+        { name: "Earth", days: 365.256, color: "linear-gradient(135deg,#38bdf8,#1d4ed8)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 1 3 8 12 12 0 0 1-3 8 12 12 0 0 1-3-8 12 12 0 0 1 3-8z"/></svg>' },
+        { name: "Mars", days: 686.98, color: "linear-gradient(135deg,#f87171,#991b1b)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="M14 10l5-5M15 5h4v4"/></svg>' },
+        { name: "Jupiter", days: 4332.59, color: "linear-gradient(135deg,#fdba74,#9a3412)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M5 9.5h14M4.5 14.5h15"/></svg>' },
+        { name: "Saturn", days: 10759.22, color: "linear-gradient(135deg,#fde68a,#a16207)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-22 12 12)"/></svg>' },
+        { name: "Uranus", days: 30688.5, color: "linear-gradient(135deg,#67e8f9,#0e7490)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="3.5" ry="10" transform="rotate(15 12 12)"/></svg>' },
+        { name: "Neptune", days: 60195.0, color: "linear-gradient(135deg,#818cf8,#312e81)", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M9 17h6M6 7v3a6 6 0 0 0 12 0V7"/></svg>' }
+      ];
+
+      // Helpers
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function formatDateInput(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatDMY(isoStr) {
+        if (!isoStr || !isoStr.includes("-")) return isoStr || "";
+        const [y, m, d] = isoStr.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      const dmySyncMap = {};
+
+      function setDateValue(inputId, isoStr) {
+        const el = $(inputId);
+        if (!el) return;
+        el.value = isoStr || "";
+        if (dmySyncMap[inputId]) dmySyncMap[inputId](isoStr || "");
+      }
+
+      function initDMYPicker(inputId) {
+        const native = $(inputId);
+        if (!native || native.dataset.dmyReady) return;
+        native.dataset.dmyReady = "1";
+
+        const wrap = document.createElement("div");
+        wrap.className = "dmy-wrap";
+        native.parentNode.insertBefore(wrap, native);
+        wrap.appendChild(native);
+        native.classList.add("dmy-native-hidden");
+        native.tabIndex = -1;
+
+        const picker = document.createElement("div");
+        picker.className = "dmy-picker";
+
+        const dayIn = document.createElement("input");
+        dayIn.type = "text";
+        dayIn.inputMode = "numeric";
+        dayIn.maxLength = 2;
+        dayIn.placeholder = "DD";
+        dayIn.className = "dmy-part dmy-day";
+        dayIn.setAttribute("aria-label", "Day");
+
+        const sep1 = document.createElement("span");
+        sep1.className = "dmy-sep";
+        sep1.textContent = "/";
+
+        const monthSel = document.createElement("select");
+        monthSel.className = "dmy-part dmy-month";
+        monthSel.setAttribute("aria-label", "Month");
+        MONTHS.forEach((mName, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx + 1).padStart(2, "0");
+          opt.textContent = `${String(idx + 1).padStart(2, "0")} ${mName}`;
+          monthSel.appendChild(opt);
+        });
+
+        const sep2 = document.createElement("span");
+        sep2.className = "dmy-sep";
+        sep2.textContent = "/";
+
+        const yearIn = document.createElement("input");
+        yearIn.type = "text";
+        yearIn.inputMode = "numeric";
+        yearIn.maxLength = 4;
+        yearIn.placeholder = "YYYY";
+        yearIn.className = "dmy-part dmy-year";
+        yearIn.setAttribute("aria-label", "Year");
+
+        const calBtn = document.createElement("button");
+        calBtn.type = "button";
+        calBtn.className = "dmy-cal-btn";
+        calBtn.title = "Open calendar";
+        calBtn.setAttribute("aria-label", "Open calendar");
+        calBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+
+        picker.append(dayIn, sep1, monthSel, sep2, yearIn, calBtn);
+        wrap.insertBefore(picker, native);
+
+        function syncFromISO(iso) {
+          if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+          const [y, m, d] = iso.split("-");
+          yearIn.value = y;
+          monthSel.value = m;
+          dayIn.value = d;
+        }
+
+        function emitISO() {
+          const yRaw = yearIn.value.replace(/\D/g, "");
+          const dRaw = dayIn.value.replace(/\D/g, "");
+          const mStr = monthSel.value || "01";
+          if (yRaw.length === 4 && dRaw.length >= 1) {
+            const yNum = Number(yRaw);
+            const mNum = Number(mStr);
+            const maxDay = new Date(yNum, mNum, 0).getDate();
+            let dNum = Number(dRaw);
+            if (dNum < 1) dNum = 1;
+            if (dNum > maxDay) dNum = maxDay;
+            const iso = `${String(yNum).padStart(4, "0")}-${mStr}-${String(dNum).padStart(2, "0")}`;
+            native.value = iso;
+            native.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+
+        dayIn.addEventListener("input", () => {
+          dayIn.value = dayIn.value.replace(/\D/g, "").slice(0, 2);
+          emitISO();
+          if (dayIn.value.length === 2) monthSel.focus();
+        });
+
+        dayIn.addEventListener("blur", () => {
+          const dRaw = dayIn.value.replace(/\D/g, "");
+          if (dRaw) {
+            const yNum = Number(yearIn.value) || 2000;
+            const mNum = Number(monthSel.value) || 1;
+            const maxDay = new Date(yNum, mNum, 0).getDate();
+            const dNum = Math.min(maxDay, Math.max(1, Number(dRaw)));
+            dayIn.value = String(dNum).padStart(2, "0");
+            emitISO();
+          }
+        });
+
+        monthSel.addEventListener("change", () => {
+          const yNum = Number(yearIn.value) || 2000;
+          const mNum = Number(monthSel.value) || 1;
+          const maxDay = new Date(yNum, mNum, 0).getDate();
+          const dNum = Number(dayIn.value) || 1;
+          if (dNum > maxDay) dayIn.value = String(maxDay).padStart(2, "0");
+          emitISO();
+        });
+
+        yearIn.addEventListener("input", () => {
+          yearIn.value = yearIn.value.replace(/\D/g, "").slice(0, 4);
+          emitISO();
+        });
+
+        calBtn.addEventListener("click", () => {
+          try {
+            if (typeof native.showPicker === "function") {
+              native.showPicker();
+            } else {
+              native.focus();
+              native.click();
+            }
+          } catch (e) {
+            dayIn.focus();
+          }
+        });
+
+        native.addEventListener("change", () => {
+          syncFromISO(native.value);
+          native.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+
+        dmySyncMap[inputId] = syncFromISO;
+        syncFromISO(native.value);
+      }
+
+      function formatPrettyDate(d) {
+        return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+      }
+
+      function parseLocalDateTime(dateStr, timeStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        let h = 0, m = 0;
+        if (timeStr && timeStr.includes(":")) {
+          const tParts = timeStr.split(":").map(Number);
+          h = tParts[0] || 0;
+          m = tParts[1] || 0;
+        }
+        return new Date(parts[0], parts[1] - 1, parts[2], h, m, 0, 0);
+      }
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function countLeapDaysBetween(start, end) {
+        let count = 0;
+        const sY = start.getFullYear();
+        const eY = end.getFullYear();
+        for (let y = sY; y <= eY; y++) {
+          if (isLeapYear(y)) {
+            const leapDay = new Date(y, 1, 29, 0, 0, 0);
+            if (leapDay >= start && leapDay <= end) count++;
+          }
+        }
+        return count;
+      }
+
+      function calcExactYMDHMS(start, end) {
+        let years = end.getFullYear() - start.getFullYear();
+        let months = end.getMonth() - start.getMonth();
+        let days = end.getDate() - start.getDate();
+        let hours = end.getHours() - start.getHours();
+        let minutes = end.getMinutes() - start.getMinutes();
+        let seconds = end.getSeconds() - start.getSeconds();
+
+        if (seconds < 0) { seconds += 60; minutes--; }
+        if (minutes < 0) { minutes += 60; hours--; }
+        if (hours < 0) { hours += 24; days--; }
+        if (days < 0) {
+          const prevMonthDays = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+          days += prevMonthDays;
+          months--;
+        }
+        if (months < 0) { months += 12; years--; }
+
+        return { years, months, days, hours, minutes, seconds };
+      }
+
+      function getWesternZodiac(month, day) {
+        const z = [
+          { name: "Capricorn", el: "Earth", range: "Dec 22 – Jan 19", m: 1, d: 19 },
+          { name: "Aquarius", el: "Air", range: "Jan 20 – Feb 18", m: 2, d: 18 },
+          { name: "Pisces", el: "Water", range: "Feb 19 – Mar 20", m: 3, d: 20 },
+          { name: "Aries", el: "Fire", range: "Mar 21 – Apr 19", m: 4, d: 19 },
+          { name: "Taurus", el: "Earth", range: "Apr 20 – May 20", m: 5, d: 20 },
+          { name: "Gemini", el: "Air", range: "May 21 – Jun 20", m: 6, d: 20 },
+          { name: "Cancer", el: "Water", range: "Jun 21 – Jul 22", m: 7, d: 22 },
+          { name: "Leo", el: "Fire", range: "Jul 23 – Aug 22", m: 8, d: 22 },
+          { name: "Virgo", el: "Earth", range: "Aug 23 – Sep 22", m: 9, d: 22 },
+          { name: "Libra", el: "Air", range: "Sep 23 – Oct 22", m: 10, d: 22 },
+          { name: "Scorpio", el: "Water", range: "Oct 23 – Nov 21", m: 11, d: 21 },
+          { name: "Sagittarius", el: "Fire", range: "Nov 22 – Dec 21", m: 12, d: 21 },
+          { name: "Capricorn", el: "Earth", range: "Dec 22 – Jan 19", m: 12, d: 31 }
+        ];
+        for (const sign of z) {
+          if (month < sign.m || (month === sign.m && day <= sign.d)) return sign;
+        }
+        return z[0];
+      }
+
+      function getGeneration(year) {
+        if (year >= 2025) return "Gen Beta";
+        if (year >= 2013) return "Gen Alpha";
+        if (year >= 1997) return "Gen Z";
+        if (year >= 1981) return "Millennial";
+        if (year >= 1965) return "Gen X";
+        if (year >= 1946) return "Baby Boomer";
+        return "Silent / Greatest";
+      }
+
+      function getLifeStage(age) {
+        if (age < 1) return "Infant";
+        if (age < 3) return "Toddler";
+        if (age < 13) return "Childhood";
+        if (age < 20) return "Teenager";
+        if (age < 30) return "Young Adult";
+        if (age < 45) return "Prime Adult";
+        if (age < 60) return "Midlife";
+        if (age < 75) return "Golden Years";
+        if (age < 90) return "Senior Wise";
+        return "Centenarian Era";
+      }
+
+      function formatCompact(num) {
+        if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+        if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+        return Math.floor(num).toLocaleString();
+      }
+
+      // Theme Setup
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        safeSetStorage(THEME_KEY, theme);
+        const icons = document.querySelectorAll(".theme-icon");
+        icons.forEach((svg) => {
+          svg.innerHTML = theme === "dark"
+            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        });
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+
+      // Tab Switching
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        const target = $("tab-" + tabId);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+        });
+      }
+
+      // Birthday Helper
+      function getNextBirthday(dobDate, refDate) {
+        let next = new Date(refDate.getFullYear(), dobDate.getMonth(), dobDate.getDate(), dobDate.getHours(), dobDate.getMinutes(), 0);
+        if (dobDate.getMonth() === 1 && dobDate.getDate() === 29 && !isLeapYear(refDate.getFullYear())) {
+          next = new Date(refDate.getFullYear(), 1, 28, dobDate.getHours(), dobDate.getMinutes(), 0);
+        }
+        if (next <= refDate) {
+          const ny = refDate.getFullYear() + 1;
+          if (dobDate.getMonth() === 1 && dobDate.getDate() === 29 && !isLeapYear(ny)) {
+            next = new Date(ny, 1, 28, dobDate.getHours(), dobDate.getMinutes(), 0);
+          } else {
+            next = new Date(ny, dobDate.getMonth(), dobDate.getDate(), dobDate.getHours(), dobDate.getMinutes(), 0);
+          }
+        }
+        return next;
+      }
+
+      // Core Render Engine
+      let tickInterval = null;
+      let latestSummaryText = "";
+
+      function getEffectiveTargetDate() {
+        if (state.mode === "custom" && state.targetDate) {
+          const t = parseLocalDateTime(state.targetDate, "12:00");
+          if (t) return t;
+        }
+        return new Date();
+      }
+
+      function updateOverview() {
+        const dobDate = parseLocalDateTime(state.dob, state.tob);
+        const errorBox = $("dateError");
+
+        if (!dobDate || isNaN(dobDate.getTime())) {
+          errorBox.textContent = "Please select a valid date of birth.";
+          errorBox.classList.add("show");
+          return;
+        }
+
+        const refDate = getEffectiveTargetDate();
+        if (dobDate > refDate) {
+          errorBox.textContent = state.mode === "live"
+            ? "Birth date cannot be in the future for live mode. Switch to Future / Custom to project ahead."
+            : "Target date must be on or after the birth date.";
+          errorBox.classList.add("show");
+          $("ageYears").textContent = "—";
+          $("ageMonths").textContent = "—";
+          $("ageDays").textContent = "—";
+          $("ageHours").textContent = "—";
+          $("ageMinutes").textContent = "—";
+          $("ageSeconds").textContent = "—";
+          return;
+        }
+
+        errorBox.classList.remove("show");
+        $("bornDayBadge").textContent = WEEKDAYS[dobDate.getDay()];
+        $("heroGenerationBadge").textContent = getGeneration(dobDate.getFullYear());
+
+        const liveDot = $("liveDot");
+        if (state.mode === "live") {
+          liveDot.classList.remove("paused");
+          $("heroStatusText").textContent = "Exact Age (Live)";
+        } else {
+          liveDot.classList.add("paused");
+          $("heroStatusText").textContent = `Age on ${formatPrettyDate(refDate)}`;
+        }
+
+        const diff = calcExactYMDHMS(dobDate, refDate);
+        $("ageYears").textContent = diff.years;
+        $("ageMonths").textContent = diff.months;
+        $("ageDays").textContent = diff.days;
+        $("ageHours").textContent = String(diff.hours).padStart(2, "0");
+        $("ageMinutes").textContent = String(diff.minutes).padStart(2, "0");
+        $("ageSeconds").textContent = String(diff.seconds).padStart(2, "0");
+
+        const totalMs = Math.max(0, refDate - dobDate);
+        const totalSec = Math.floor(totalMs / 1000);
+        const totalMin = Math.floor(totalSec / 60);
+        const totalHr = Math.floor(totalMin / 60);
+        const totalDays = Math.floor(totalHr / 24);
+        const totalWeeks = Math.floor(totalDays / 7);
+        const totalMonths = diff.years * 12 + diff.months;
+        const leapDays = countLeapDaysBetween(dobDate, refDate);
+
+        $("totalMonths").textContent = totalMonths.toLocaleString();
+        $("totalWeeks").textContent = totalWeeks.toLocaleString();
+        $("totalDays").textContent = totalDays.toLocaleString();
+        $("totalHours").textContent = totalHr.toLocaleString();
+        $("totalMinutes").textContent = totalMin.toLocaleString();
+        $("totalSeconds").textContent = totalSec.toLocaleString();
+        $("leapDaysBadge").textContent = `${leapDays} leap day${leapDays === 1 ? "" : "s"}`;
+
+        // Next Birthday
+        const nextBday = getNextBirthday(dobDate, refDate);
+        const prevBdayYear = nextBday.getFullYear() - 1;
+        let prevBday = new Date(prevBdayYear, dobDate.getMonth(), dobDate.getDate(), dobDate.getHours(), dobDate.getMinutes(), 0);
+        if (dobDate.getMonth() === 1 && dobDate.getDate() === 29 && !isLeapYear(prevBdayYear)) {
+          prevBday = new Date(prevBdayYear, 1, 28, dobDate.getHours(), dobDate.getMinutes(), 0);
+        }
+        const yearSpan = Math.max(1, nextBday - prevBday);
+        const elapsed = Math.max(0, Math.min(yearSpan, refDate - prevBday));
+        const pct = Math.round((elapsed / yearSpan) * 100);
+
+        const circ = 2 * Math.PI * 42;
+        $("bdayRing").setAttribute("stroke-dashoffset", String(circ * (1 - pct / 100)));
+        $("bdayPct").textContent = pct + "%";
+
+        const remMs = Math.max(0, nextBday - refDate);
+        const remDays = Math.floor(remMs / 86400000);
+        const remHrs = Math.floor((remMs % 86400000) / 3600000);
+        const remMins = Math.floor((remMs % 3600000) / 60000);
+        const remSecs = Math.floor((remMs % 60000) / 1000);
+
+        const turningAge = nextBday.getFullYear() - dobDate.getFullYear();
+        $("nextBdayDayBadge").textContent = WEEKDAYS[nextBday.getDay()];
+        $("bdayCountdownMain").textContent = remDays === 0 ? "Today is your birthday!" : `${remDays} day${remDays === 1 ? "" : "s"} left`;
+        $("bdayCountdownSub").textContent = `Turning ${turningAge} on ${formatPrettyDate(nextBday)}`;
+        $("bdayExactTick").textContent = `${String(remHrs).padStart(2, "0")}h : ${String(remMins).padStart(2, "0")}m : ${String(remSecs).padStart(2, "0")}s remaining`;
+
+        // Upcoming 5 Birthdays
+        const listEl = $("upcomingBirthdaysList");
+        let listHtml = "";
+        for (let i = 0; i < 5; i++) {
+          const y = nextBday.getFullYear() + i;
+          const d = (dobDate.getMonth() === 1 && dobDate.getDate() === 29 && !isLeapYear(y))
+            ? new Date(y, 1, 28)
+            : new Date(y, dobDate.getMonth(), dobDate.getDate());
+          const a = y - dobDate.getFullYear();
+          listHtml += `
+            <div class="list-row">
+              <div class="list-row-left">
+                <span class="list-row-title">${formatPrettyDate(d)}</span>
+                <span class="list-row-sub">${WEEKDAYS[d.getDay()]}</span>
+              </div>
+              <span class="card-badge tabular">Age ${a}</span>
+            </div>`;
+        }
+        listEl.innerHTML = listHtml;
+
+        latestSummaryText = `Age Summary (${formatPrettyDate(refDate)})\nBorn: ${formatPrettyDate(dobDate)} (${WEEKDAYS[dobDate.getDay()]})\nExact Age: ${diff.years} Years, ${diff.months} Months, ${diff.days} Days\nTotal Days: ${totalDays.toLocaleString()}\nNext Birthday: ${formatPrettyDate(nextBday)} (${remDays} days left, turning ${turningAge})`;
+
+        // Update dependent stats lightly
+        updateLifeStats(totalMs, totalDays, totalMin, totalHr, totalWeeks);
+      }
+
+      function updateLifeStats(totalMs, totalDays, totalMin, totalHr, totalWeeks) {
+        const lifeExp = state.lifeExp;
+        $("lifeExpLabel").textContent = `${lifeExp} years`;
+        const totalExpectedWeeks = Math.round(lifeExp * 52.1775);
+        const pct = Math.max(0, Math.min(100, (totalWeeks / totalExpectedWeeks) * 100));
+        $("lifePctBadge").textContent = pct.toFixed(1) + "%";
+        $("lifeProgressFill").style.width = pct.toFixed(1) + "%";
+        $("weeksLived").textContent = totalWeeks.toLocaleString();
+        $("weeksLeft").textContent = Math.max(0, totalExpectedWeeks - totalWeeks).toLocaleString();
+
+        $("statHeart").textContent = formatCompact(totalMin * 72);
+        $("statBreath").textContent = formatCompact(totalMin * 16);
+        $("statSleep").textContent = formatCompact(totalDays * 8) + " hrs";
+        const orbitKm = (totalMs / (365.256 * 86400000)) * 940000000;
+        $("statOrbit").textContent = formatCompact(orbitKm) + " km";
+      }
+
+      function updateTimeTravelSlider() {
+        const dobDate = parseLocalDateTime(state.dob, state.tob);
+        if (!dobDate) return;
+        const offset = Number($("timeTravelSlider").value);
+        const targetYear = dobDate.getFullYear() + offset;
+        const targetD = new Date(targetYear, dobDate.getMonth(), dobDate.getDate());
+        $("sliderMinLabel").textContent = String(dobDate.getFullYear());
+        $("sliderYearBadge").textContent = `Year ${targetYear}`;
+        $("sliderAgeOutput").textContent = `${offset} Year${offset === 1 ? "" : "s"} Old`;
+        $("sliderMetaOutput").textContent = `${getLifeStage(offset)} • Birthday on ${WEEKDAYS[targetD.getDay()]}, ${formatPrettyDate(targetD)}`;
+      }
+
+      function updateMilestones() {
+        const dobDate = parseLocalDateTime(state.dob, state.tob);
+        if (!dobDate) return;
+        const now = new Date();
+        const milestones = [
+          { title: "1,000 Days Old", date: new Date(dobDate.getTime() + 1000 * 86400000) },
+          { title: "100 Million Seconds", date: new Date(dobDate.getTime() + 1e8 * 1000) },
+          { title: "5,000 Days Old", date: new Date(dobDate.getTime() + 5000 * 86400000) },
+          { title: "10,000 Days Old", date: new Date(dobDate.getTime() + 10000 * 86400000) },
+          { title: "1 Billion Seconds", date: new Date(dobDate.getTime() + 1e9 * 1000) },
+          { title: "15,000 Days Old", date: new Date(dobDate.getTime() + 15000 * 86400000) },
+          { title: "Half Century (50 Yrs)", date: new Date(dobDate.getFullYear() + 50, dobDate.getMonth(), dobDate.getDate()) },
+          { title: "20,000 Days Old", date: new Date(dobDate.getTime() + 20000 * 86400000) },
+          { title: "Diamond (60 Yrs)", date: new Date(dobDate.getFullYear() + 60, dobDate.getMonth(), dobDate.getDate()) },
+          { title: "25,000 Days Old", date: new Date(dobDate.getTime() + 25000 * 86400000) },
+          { title: "Platinum (75 Yrs)", date: new Date(dobDate.getFullYear() + 75, dobDate.getMonth(), dobDate.getDate()) },
+          { title: "2 Billion Seconds", date: new Date(dobDate.getTime() + 2e9 * 1000) }
+        ].sort((a, b) => a.date - b.date);
+
+        let nextFound = false;
+        let html = "";
+        for (const m of milestones) {
+          const isFuture = m.date > now;
+          const isNext = isFuture && !nextFound;
+          if (isNext) nextFound = true;
+          const daysDiff = Math.round((m.date - now) / 86400000);
+          const badge = isFuture
+            ? `<span class="card-badge${isNext ? "" : " purple"} tabular">${isNext ? "Next • " : ""}in ${daysDiff.toLocaleString()}d</span>`
+            : `<span class="card-badge success">Passed</span>`;
+          html += `
+            <div class="milestone-item${isNext ? " next-up" : ""}">
+              <div>
+                <div class="milestone-title">${m.title}</div>
+                <div class="milestone-date">${formatPrettyDate(m.date)} (${WEEKDAYS[m.date.getDay()].slice(0, 3)})</div>
+              </div>
+              ${badge}
+            </div>`;
+        }
+        $("milestoneGrid").innerHTML = html;
+      }
+
+      function updateCompare() {
+        const n1 = $("p1Name").value.trim() || "Person 1";
+        const n2 = $("p2Name").value.trim() || "Person 2";
+        const d1 = parseLocalDateTime($("p1Dob").value, "00:00");
+        const d2 = parseLocalDateTime($("p2Dob").value, "00:00");
+
+        if (!d1 || !d2) {
+          $("compareGapBig").textContent = "Select both dates";
+          $("compareGapSub").textContent = "";
+          $("compareDoubleDate").textContent = "";
+          return;
+        }
+
+        const older = d1 <= d2 ? { name: n1, date: d1 } : { name: n2, date: d2 };
+        const younger = d1 <= d2 ? { name: n2, date: d2 } : { name: n1, date: d1 };
+
+        const gap = calcExactYMDHMS(older.date, younger.date);
+        const gapDays = Math.round((younger.date - older.date) / 86400000);
+
+        if (gapDays === 0) {
+          $("compareGapBig").textContent = "Same Birthday!";
+          $("compareGapSub").textContent = `${n1} and ${n2} were born on the exact same day.`;
+          $("compareDoubleDate").textContent = "";
+          return;
+        }
+
+        $("compareGapBig").textContent = `${gap.years}y ${gap.months}m ${gap.days}d apart`;
+        $("compareGapSub").textContent = `${older.name} is older than ${younger.name} by ${gapDays.toLocaleString()} total days.`;
+
+        // Double-age date: when (doubleDate - older) = 2 * (doubleDate - younger) => doubleDate = younger + (younger - older)
+        const doubleDate = new Date(younger.date.getTime() + (younger.date.getTime() - older.date.getTime()));
+        const isPast = doubleDate < new Date();
+        $("compareDoubleDate").textContent = isPast
+          ? `Double-age moment happened on ${formatPrettyDate(doubleDate)}.`
+          : `${older.name} will be exactly 2× ${younger.name}'s age on ${formatPrettyDate(doubleDate)}.`;
+      }
+
+      function updatePlanets() {
+        const dobDate = parseLocalDateTime(state.dob, state.tob);
+        if (!dobDate) return;
+        const now = getEffectiveTargetDate();
+        const ageDays = Math.max(0, (now - dobDate) / 86400000);
+
+        let html = "";
+        for (const p of PLANETS) {
+          const pAge = ageDays / p.days;
+          const frac = pAge - Math.floor(pAge);
+          const daysToNext = Math.ceil((1 - frac) * p.days);
+          html += `
+            <div class="planet-card">
+              <div class="planet-orb" style="background:${p.color}">${p.icon}</div>
+              <div class="planet-name">${p.name}</div>
+              <div class="planet-age tabular">${pAge.toFixed(pAge < 10 ? 2 : 1)}</div>
+              <div class="planet-next tabular">Next in ${daysToNext.toLocaleString()}d</div>
+            </div>`;
+        }
+        $("planetGrid").innerHTML = html;
+      }
+
+      function updateProfileTab() {
+        const dobDate = parseLocalDateTime(state.dob, state.tob);
+        if (!dobDate) return;
+        const m = dobDate.getMonth() + 1;
+        const d = dobDate.getDate();
+        const y = dobDate.getFullYear();
+
+        const zodiac = getWesternZodiac(m, d);
+        const chinese = CHINESE_ANIMALS[(y - 1900 + 120) % 12];
+        const gen = getGeneration(y);
+        const stone = BIRTHSTONES[m - 1];
+        const flower = FLOWERS[m - 1];
+
+        $("profileDobBadge").textContent = formatPrettyDate(dobDate);
+
+        $("profileAttrGrid").innerHTML = `
+          <div class="attr-card">
+            <span class="attr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <div class="attr-label">Western Zodiac</div>
+            <div class="attr-val">${zodiac.name}</div>
+            <div class="attr-sub">${zodiac.element || zodiac.el} • ${zodiac.range}</div>
+          </div>
+          <div class="attr-card">
+            <span class="attr-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+            <div class="attr-label">Chinese Zodiac</div>
+            <div class="attr-val">${chinese.name}</div>
+            <div class="attr-sub">Year ${y}</div>
+          </div>
+          <div class="attr-card">
+            <span class="attr-icon warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg></span>
+            <div class="attr-label">Generation</div>
+            <div class="attr-val">${gen}</div>
+            <div class="attr-sub">${WEEKDAYS[dobDate.getDay()]} child</div>
+          </div>
+          <div class="attr-card">
+            <span class="attr-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></svg></span>
+            <div class="attr-label">Birthstone</div>
+            <div class="attr-val">${stone}</div>
+            <div class="attr-sub">${MONTHS[m - 1]} stone</div>
+          </div>
+          <div class="attr-card">
+            <span class="attr-icon success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2a3 3 0 0 1 3 3c0 1.66-3 4-3 4s-3-2.34-3-4a3 3 0 0 1 3-3zm0 20a3 3 0 0 1-3-3c0-1.66 3-4 3-4s3 2.34 3 4a3 3 0 0 1-3 3zm10-10a3 3 0 0 1-3 3c-1.66 0-4-3-4-3s2.34-3 4-3a3 3 0 0 1 3 3zM2 12a3 3 0 0 1 3-3c1.66 0 4 3 4 3s-2.34 3-4 3a3 3 0 0 1-3-3z"/></svg></span>
+            <div class="attr-label">Birth Flower</div>
+            <div class="attr-val">${flower}</div>
+            <div class="attr-sub">${MONTHS[m - 1]} bloom</div>
+          </div>
+          <div class="attr-card">
+            <span class="attr-icon danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" ry="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <div class="attr-label">Birth Year Type</div>
+            <div class="attr-val">${isLeapYear(y) ? "Leap Year" : "Common Year"}</div>
+            <div class="attr-sub">${isLeapYear(y) ? "366 days" : "365 days"}</div>
+          </div>
+        `;
+      }
+
+      // Saved Profiles
+      function loadProfiles() {
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.profiles = parsed;
+          } catch (e) {}
+        }
+        renderSavedProfiles();
+      }
+
+      function saveProfiles() {
+        safeSetStorage(STORAGE_KEY, JSON.stringify(state.profiles));
+      }
+
+      function renderSavedProfiles() {
+        $("savedCountBadge").textContent = `${state.profiles.length} saved`;
+        const container = $("savedProfilesList");
+        if (state.profiles.length === 0) {
+          container.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-tertiary); font-size:0.86rem;">No saved profiles yet. Enter a name above to save the current birth date.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.profiles.map((p) => {
+          const pd = parseLocalDateTime(p.dob, "00:00");
+          const age = pd ? calcExactYMDHMS(pd, new Date()).years : "—";
+          return `
+            <div class="saved-item">
+              <div class="saved-meta" data-load-id="${p.id}">
+                <div class="saved-name">${escapeHtml(p.name)}</div>
+                <div class="saved-dob tabular">${formatDMY(p.dob)} • Age ${age}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-soft btn-sm" type="button" data-load-id="${p.id}">Load</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-delete-id="${p.id}" style="color:var(--danger);">Delete</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        container.querySelectorAll("[data-load-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const id = el.getAttribute("data-load-id");
+            const found = state.profiles.find((x) => x.id === id);
+            if (found) {
+              state.dob = found.dob;
+              state.tob = found.tob || "00:00";
+              setDateValue("dobInput", state.dob);
+              $("tobInput").value = state.tob;
+              setDateValue("p1Dob", state.dob);
+              $("p1Name").value = found.name;
+              safeSetStorage(DOB_KEY, state.dob);
+              refreshAll();
+              switchTab("overview");
+              showToast(`Loaded ${found.name}'s profile`);
+            }
+          });
+        });
+
+        container.querySelectorAll("[data-delete-id]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = el.getAttribute("data-delete-id");
+            state.profiles = state.profiles.filter((x) => x.id !== id);
+            saveProfiles();
+            renderSavedProfiles();
+            showToast("Profile removed");
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[c]);
+      }
+
+      function copySummary() {
+        if (!latestSummaryText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(latestSummaryText)
+            .then(() => showToast("Age summary copied!"))
+            .catch(() => fallbackCopy(latestSummaryText));
+        } else {
+          fallbackCopy(latestSummaryText);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Age summary copied!");
+        } catch (e) {
+          showToast("Unable to copy");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function refreshAll() {
+        updateOverview();
+        updateTimeTravelSlider();
+        updateMilestones();
+        updateCompare();
+        updatePlanets();
+        updateProfileTab();
+      }
+
+      function startTicker() {
+        if (tickInterval) clearInterval(tickInterval);
+        tickInterval = setInterval(() => {
+          if (state.mode === "live") {
+            updateOverview();
+          }
+        }, 1000);
+      }
+
+      // Wire Up Event Listeners
+      function init() {
+        const savedTheme = safeGetStorage(THEME_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          applyTheme("dark");
+        }
+
+        const lastDob = safeGetStorage(DOB_KEY);
+        if (lastDob && /^\d{4}-\d{2}-\d{2}$/.test(lastDob)) {
+          state.dob = lastDob;
+          setDateValue("dobInput", lastDob);
+          setDateValue("p1Dob", lastDob);
+        }
+
+        const futureDefault = new Date();
+        futureDefault.setFullYear(futureDefault.getFullYear() + 10);
+        state.targetDate = formatDateInput(futureDefault);
+        setDateValue("targetDateInput", state.targetDate);
+
+        // Initialize DD/MM/YYYY date pickers
+        ["dobInput", "targetDateInput", "p1Dob", "p2Dob"].forEach(initDMYPicker);
+
+        // Nav clicks
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        // Theme & share
+        $("themeBtnMobile").addEventListener("click", toggleTheme);
+        $("themeBtnDesktop").addEventListener("click", toggleTheme);
+        $("shareBtnMobile").addEventListener("click", copySummary);
+        $("shareBtnDesktop").addEventListener("click", copySummary);
+
+        // Birth inputs
+        $("dobInput").addEventListener("input", (e) => {
+          state.dob = e.target.value;
+          safeSetStorage(DOB_KEY, state.dob);
+          setDateValue("p1Dob", state.dob);
+          refreshAll();
+        });
+
+        $("tobInput").addEventListener("input", (e) => {
+          state.tob = e.target.value || "00:00";
+          refreshAll();
+        });
+
+        // Mode toggles
+        $("modeLiveBtn").addEventListener("click", () => {
+          state.mode = "live";
+          $("modeLiveBtn").classList.add("active");
+          $("modeCustomBtn").classList.remove("active");
+          $("customTargetWrap").style.display = "none";
+          refreshAll();
+        });
+
+        $("modeCustomBtn").addEventListener("click", () => {
+          state.mode = "custom";
+          $("modeCustomBtn").classList.add("active");
+          $("modeLiveBtn").classList.remove("active");
+          $("customTargetWrap").style.display = "block";
+          refreshAll();
+        });
+
+        $("targetDateInput").addEventListener("input", (e) => {
+          state.targetDate = e.target.value;
+          refreshAll();
+        });
+
+        // Quick Future Jump Chips
+        document.querySelectorAll("[data-jump-years]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const addY = Number(chip.getAttribute("data-jump-years"));
+            const d = new Date();
+            d.setFullYear(d.getFullYear() + addY);
+            state.targetDate = formatDateInput(d);
+            setDateValue("targetDateInput", state.targetDate);
+            document.querySelectorAll("[data-jump-years], [data-set-year]").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            refreshAll();
+          });
+        });
+
+        document.querySelectorAll("[data-set-year]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const yr = Number(chip.getAttribute("data-set-year"));
+            const dobDate = parseLocalDateTime(state.dob, "00:00") || new Date();
+            const d = new Date(yr, dobDate.getMonth(), dobDate.getDate());
+            state.targetDate = formatDateInput(d);
+            setDateValue("targetDateInput", state.targetDate);
+            document.querySelectorAll("[data-jump-years], [data-set-year]").forEach((c) => c.classList.remove("active"));
+            chip.classList.add("active");
+            refreshAll();
+          });
+        });
+
+        // Sliders
+        $("timeTravelSlider").addEventListener("input", updateTimeTravelSlider);
+        $("lifeExpSlider").addEventListener("input", (e) => {
+          state.lifeExp = Number(e.target.value);
+          updateOverview();
+        });
+
+        // Compare inputs
+        ["p1Name", "p1Dob", "p2Name", "p2Dob"].forEach((id) => {
+          $(id).addEventListener("input", updateCompare);
+        });
+
+        // Save Profile
+        $("saveProfileBtn").addEventListener("click", () => {
+          const name = $("saveNameInput").value.trim();
+          if (!name) {
+            showToast("Please enter a name first");
+            $("saveNameInput").focus();
+            return;
+          }
+          if (!state.dob) {
+            showToast("Select a valid birth date");
+            return;
+          }
+          state.profiles.unshift({
+            id: "p_" + Date.now(),
+            name,
+            dob: state.dob,
+            tob: state.tob
+          });
+          $("saveNameInput").value = "";
+          saveProfiles();
+          renderSavedProfiles();
+          showToast(`Saved ${name}`);
+        });
+
+        loadProfiles();
+        refreshAll();
+        startTicker();
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
