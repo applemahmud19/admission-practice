@@ -168,6 +168,7 @@
     margin: 0 auto;
     padding: 8px 16px 120px;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
@@ -1233,6 +1234,166 @@
     color: #eab308;
   }
 
+
+  /* Style 15: OLED Night (Pure AMOLED Always-On) */
+  .olednight-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 28px;
+    border-radius: 26px;
+    background: #000000;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+  }
+  .olednight-digits {
+    font-family: var(--font-sans);
+    font-size: clamp(54px, 10.6vw, 90px);
+    font-weight: 200;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    color: rgba(241,245,249,0.88);
+    font-variant-numeric: tabular-nums;
+  }
+  .olednight-digits.fs-big { font-size: clamp(74px, 17vw, 168px); }
+  .olednight-digits.bn-font { font-family: var(--font-bn); font-weight: 400; }
+  .olednight-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(148,163,184,0.68);
+  }
+  .olednight-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 8px rgba(56,189,248,0.8);
+  }
+
+  /* Style 16: Watch Ultra (Apple Watch Modular Ultra Dark) */
+  .appleultra-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: 28px;
+    background: #000000;
+    border: 1.5px solid rgba(255,255,255,0.14);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .appleultra-top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fb923c;
+  }
+  .appleultra-digits {
+    font-family: var(--font-sans);
+    font-size: clamp(50px, 10vw, 84px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+  .appleultra-digits .colon-orange { color: #f97316; }
+  .appleultra-digits.fs-big { font-size: clamp(68px, 15.5vw, 152px); }
+  .appleultra-digits.bn-font { font-family: var(--font-bn); letter-spacing: 0; }
+  .appleultra-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    overflow: hidden;
+  }
+  .appleultra-bar-fill {
+    height: 100%;
+    width: 50%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f97316, #fbbf24);
+    box-shadow: 0 0 10px rgba(249,115,22,0.7);
+    transition: width 0.25s linear;
+  }
+
+  /* Style 17: Galaxy One UI Dark (Samsung Watch Stacked OLED) */
+  .galaxyone-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    background: #000000;
+    border: 1px solid rgba(56,189,248,0.28);
+    box-shadow: 0 18px 44px rgba(0,0,0,0.85), inset 0 0 24px rgba(56,189,248,0.08);
+  }
+  .galaxyone-digits {
+    font-family: var(--font-sans);
+    font-size: clamp(46px, 9.2vw, 76px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.94;
+    background: linear-gradient(135deg, #ffffff 10%, #bae6fd 58%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .galaxyone-digits.fs-big { font-size: clamp(64px, 14.8vw, 144px); }
+  .galaxyone-digits.bn-font { font-family: var(--font-bn); letter-spacing: 0; }
+  .galaxyone-pill {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.14);
+    border: 1px solid rgba(56,189,248,0.32);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+
+  /* Style 18: StandBy Red (iPhone StandBy Night Mode) */
+  .standby-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 16px 28px;
+    border-radius: 26px;
+    background: #000000;
+    border: 1px solid rgba(255,59,48,0.22);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.9), 0 0 28px rgba(255,59,48,0.08);
+  }
+  .standby-digits {
+    font-family: var(--font-sans);
+    font-size: clamp(54px, 10.6vw, 90px);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    color: #ff453a;
+    text-shadow: 0 0 22px rgba(255,69,58,0.38);
+    font-variant-numeric: tabular-nums;
+  }
+  .standby-digits.fs-big { font-size: clamp(72px, 16.5vw, 164px); }
+  .standby-digits.bn-font { font-family: var(--font-bn); letter-spacing: 0; }
+  .standby-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgba(255,69,58,0.72);
+    text-transform: uppercase;
+  }
+
   /* Slow spin for Neon Pulse timer */
   @keyframes slowSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   @keyframes slowSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
@@ -2215,12 +2376,11 @@
     backdrop-filter: blur(8px);
     z-index: 80;
     display: none;
-    align-items: flex-end;
+    align-items: center;
     justify-content: center;
     padding: 16px;
   }
   .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
-  @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   /* Sleek One UI Custom Scrollbars */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -2679,6 +2839,12 @@
     .cinema-digits { font-size: clamp(32px, 10.2vw, 46px); letter-spacing: 0.08em; }
     .editorial-digits { font-size: clamp(46px, 14vw, 68px); }
     .outline-digits { font-size: clamp(44px, 13.5vw, 64px); -webkit-text-stroke-width: 1.6px; }
+    .olednight-box, .standby-box { padding: 12px 18px; max-width: 100%; }
+    .olednight-digits, .standby-digits { font-size: clamp(42px, 13vw, 64px); }
+    .appleultra-box { padding: 12px 18px; max-width: 100%; }
+    .appleultra-digits { font-size: clamp(40px, 12.2vw, 58px); }
+    .galaxyone-box { padding: 10px 18px; gap: 8px; max-width: 100%; }
+    .galaxyone-digits { font-size: clamp(36px, 11.4vw, 52px); }
 
     /* Watch Face & Timer Studio Strip */
     .studio-strip { padding-top: 12px; gap: 8px; }
@@ -2832,12 +2998,16 @@
     .t-orb-shell.fs-big { width: min(74vw, 270px); height: min(74vw, 270px); }
     .t-flip-card.fs-big { min-width: clamp(62px, 21vw, 92px); padding: 14px 8px; font-size: clamp(30px, 10vw, 48px); }
 
-    /* Modals / Bottom Sheets */
-    .modal-backdrop { padding: 8px; }
+    /* Modals Centered on Mobile */
+    .modal-backdrop {
+      align-items: center;
+      padding: 14px;
+    }
     .sheet {
       border-radius: 26px;
-      padding: 18px 16px max(18px, env(safe-area-inset-bottom, 0px));
-      max-height: 86dvh;
+      padding: 18px 16px;
+      max-height: 84dvh;
+      margin: auto;
     }
   }
 </style>
@@ -2958,8 +3128,8 @@
             Watch Face Studio
           </span>
           <div class="studio-tabs" role="group" aria-label="Face category">
-            <button type="button" class="studio-tab active" data-studiotab="analog">22 Analog & Hybrid</button>
-            <button type="button" class="studio-tab" data-studiotab="digital">14 Digital Styles</button>
+            <button type="button" class="studio-tab active" data-studiotab="analog">26 Analog & Hybrid</button>
+            <button type="button" class="studio-tab" data-studiotab="digital">18 Digital Styles</button>
           </div>
         </div>
         <div class="face-scroll" id="analogFaceGallery"></div>
@@ -3608,7 +3778,11 @@
     { id: 'rosequartz',name: 'Rose Quartz',  sub: 'Luxury Hybrid' },
     { id: 'matrixdial',name: 'Dot Matrix',   sub: 'Smart HUD' },
     { id: 'northern',  name: 'Aurora Boreal',sub: 'Ethereal' },
-    { id: 'heritage',  name: 'Royal Gold',   sub: 'Guilloché' }
+    { id: 'heritage',  name: 'Royal Gold',   sub: 'Guilloché' },
+    { id: 'galaxydark',name: 'Galaxy OLED',  sub: 'Samsung Dark' },
+    { id: 'california',name: 'California',   sub: 'Apple Dark' },
+    { id: 'wayfinder', name: 'Wayfinder Red',sub: 'Night OLED' },
+    { id: 'infograph', name: 'InfoGraph',    sub: 'AMOLED Pro' }
   ];
 
   const DIGITAL_STYLES = [
@@ -3625,7 +3799,11 @@
     { id: 'stacked',   name: 'Ultra Stack',  sub: 'Bold Vertical' },
     { id: 'dotmatrix', name: 'Nothing Dot',  sub: 'Industrial' },
     { id: 'lglass',    name: 'Liquid Glass', sub: 'Prismatic' },
-    { id: 'cinema',    name: 'Cinema Wide',  sub: 'Luxury Letter' }
+    { id: 'cinema',    name: 'Cinema Wide',  sub: 'Luxury Letter' },
+    { id: 'olednight', name: 'OLED Night',   sub: 'Pure Black' },
+    { id: 'appleultra',name: 'Watch Ultra',  sub: 'Apple Dark' },
+    { id: 'galaxyone', name: 'Galaxy One',   sub: 'Samsung Dark' },
+    { id: 'standby',   name: 'StandBy Red',  sub: 'iPhone Night' }
   ];
 
   const TIMER_STYLES = [
@@ -3767,14 +3945,17 @@
     reminders: []
   };
 
+  function cloneObj(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chronoui_state_v1');
-      if (!raw) return structuredClone(defaultState);
+      if (!raw) return cloneObj(defaultState);
       const parsed = JSON.parse(raw);
-      return { ...structuredClone(defaultState), ...parsed };
+      return { ...cloneObj(defaultState), ...parsed };
     } catch (_) {
-      return structuredClone(defaultState);
+      return cloneObj(defaultState);
     }
   }
   function saveState() {
@@ -4719,6 +4900,128 @@
         <g id="${prefix}-sec"><line x1="120" y1="142" x2="120" y2="30" stroke="#0284c7" stroke-width="1.3"/></g>`;
       center = `<circle cx="120" cy="120" r="5" fill="#1e3a8a" stroke="#f8fafc" stroke-width="1.8"/>`;
 
+    } else if (faceId === 'galaxydark') {
+      // GALAXY OLED (Samsung Galaxy Watch Ultra Pure Black Dark Mode)
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = i * 6;
+        const isMaj = i % 5 === 0;
+        ticks += `<line x1="120" y1="${isMaj ? 17 : 21}" x2="120" y2="${isMaj ? 30 : 25}" stroke="${i === 0 ? '#f97316' : (isMaj ? '#f8fafc' : 'rgba(255,255,255,0.22)')}" stroke-width="${isMaj ? 3 : 1}" stroke-linecap="round" transform="rotate(${ang} 120 120)"/>`;
+      }
+      let nums = '';
+      [12, 3, 6, 9].forEach(n => {
+        const rad = (n * 30 - 90) * Math.PI / 180;
+        const x = 120 + 78 * Math.cos(rad), y = 120 + 78 * Math.sin(rad);
+        nums += `<text class="dial-numeral ${isBn ? 'bn-num' : ''}" id="${prefix}-num-${n}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="fill:#ffffff;font-size:16px;font-weight:700">${numTxt(n)}</text>`;
+      });
+      defs = ``;
+      back = `
+        <circle cx="120" cy="120" r="115" fill="#000000" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+        <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(249,115,22,0.22)" stroke-width="1"/>
+        ${ticks}
+        ${nums}
+        <text x="120" y="72" fill="#fb923c" font-size="7" font-weight="800" letter-spacing="0.24em" text-anchor="middle">GALAXY • ULTRA</text>
+        <rect x="86" y="142" width="68" height="20" rx="10" fill="#09090b" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+        <text id="${prefix}-digi-date" x="120" y="155" fill="#e2e8f0" font-size="8.5" font-weight="700" letter-spacing="0.08em" text-anchor="middle" font-family="JetBrains Mono, monospace">THU • 31</text>
+        <text class="dial-period" id="${prefix}-period" x="120" y="176" style="fill:#f97316;font-size:8.5px;font-family:JetBrains Mono,monospace">AM</text>`;
+      hands = `
+        <g id="${prefix}-hour"><line x1="120" y1="128" x2="120" y2="66" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round"/><line x1="120" y1="108" x2="120" y2="71" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/></g>
+        <g id="${prefix}-min"><line x1="120" y1="132" x2="120" y2="39" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round"/><line x1="120" y1="112" x2="120" y2="44" stroke="#f97316" stroke-width="1.5" stroke-linecap="round"/></g>
+        <g id="${prefix}-sec"><line x1="120" y1="142" x2="120" y2="26" stroke="#f97316" stroke-width="2" stroke-linecap="round"/><circle cx="120" cy="26" r="2.8" fill="#f97316"/></g>`;
+      center = `<circle cx="120" cy="120" r="6.5" fill="#000000" stroke="#f97316" stroke-width="2.4"/><circle cx="120" cy="120" r="2.1" fill="#ffffff"/>`;
+
+    } else if (faceId === 'california') {
+      // CALIFORNIA DARK (Apple Watch California Pure OLED Black)
+      const calLabels = [
+        { a: 0, t: '▼', s: 12 }, { a: 30, t: 'I', s: 13 }, { a: 60, t: 'II', s: 13 },
+        { a: 90, t: '—', s: 13 }, { a: 120, t: '4', s: 14 }, { a: 150, t: '5', s: 14 },
+        { a: 180, t: '6', s: 14 }, { a: 210, t: '7', s: 14 }, { a: 240, t: '8', s: 14 },
+        { a: 270, t: '—', s: 13 }, { a: 300, t: 'X', s: 13 }, { a: 330, t: 'XI', s: 13 }
+      ];
+      let rail = '';
+      for (let i = 0; i < 60; i++) {
+        rail += `<line x1="120" y1="14" x2="120" y2="${i % 5 === 0 ? 22 : 18}" stroke="${i % 5 === 0 ? 'rgba(254,243,199,0.75)' : 'rgba(255,255,255,0.18)'}" stroke-width="${i % 5 === 0 ? 1.8 : 0.9}" transform="rotate(${i * 6} 120 120)"/>`;
+      }
+      let marks = calLabels.map(m => {
+        const rad = (m.a - 90) * Math.PI / 180;
+        const x = 120 + 82 * Math.cos(rad), y = 120 + 82 * Math.sin(rad);
+        return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#fef3c7" font-size="${m.s}" font-weight="600" text-anchor="middle" dominant-baseline="central" font-family="Playfair Display, Georgia, serif">${m.t}</text>`;
+      }).join('');
+      defs = ``;
+      back = `
+        <circle cx="120" cy="120" r="115" fill="#000000" stroke="rgba(254,243,199,0.28)" stroke-width="1.8"/>
+        <circle cx="120" cy="120" r="105" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.9"/>
+        ${rail}
+        ${marks}
+        <text x="120" y="72" fill="rgba(254,243,199,0.7)" font-size="6.8" font-weight="700" letter-spacing="0.24em" text-anchor="middle">CALIFORNIA</text>
+        <text class="dial-period" id="${prefix}-period" x="120" y="162" style="fill:#fde68a;font-size:8.5px;opacity:0.8">AM</text>`;
+      hands = `
+        <g id="${prefix}-hour"><line x1="120" y1="126" x2="120" y2="66" stroke="#fef3c7" stroke-width="6.5" stroke-linecap="round"/><line x1="120" y1="112" x2="120" y2="70" stroke="#000000" stroke-width="1.8" stroke-linecap="round"/></g>
+        <g id="${prefix}-min"><line x1="120" y1="130" x2="120" y2="39" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="116" x2="120" y2="43" stroke="#000000" stroke-width="1.2" stroke-linecap="round"/></g>
+        <g id="${prefix}-sec"><line x1="120" y1="142" x2="120" y2="26" stroke="#eab308" stroke-width="1.4" stroke-linecap="round"/></g>`;
+      center = `<circle cx="120" cy="120" r="5.5" fill="#fef3c7" stroke="#000000" stroke-width="2"/><circle cx="120" cy="120" r="1.8" fill="#eab308"/>`;
+
+    } else if (faceId === 'wayfinder') {
+      // WAYFINDER NIGHT (Apple Watch Ultra Red Night Mode Pure OLED)
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = i * 6;
+        const isMaj = i % 5 === 0;
+        ticks += `<line x1="120" y1="${isMaj ? 16 : 20}" x2="120" y2="${isMaj ? 27 : 24}" stroke="${isMaj ? '#ff3b30' : 'rgba(255,59,48,0.34)'}" stroke-width="${isMaj ? 2.4 : 1}" transform="rotate(${ang} 120 120)"/>`;
+      }
+      let nums = '';
+      for (let i = 1; i <= 12; i++) {
+        const rad = (i * 30 - 90) * Math.PI / 180;
+        const x = 120 + 78 * Math.cos(rad), y = 120 + 78 * Math.sin(rad);
+        nums += `<text class="dial-numeral ${isBn ? 'bn-num' : ''}" id="${prefix}-num-${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="fill:#ff453a;font-size:13px;font-weight:700">${numTxt(i)}</text>`;
+      }
+      defs = ``;
+      back = `
+        <circle cx="120" cy="120" r="115" fill="#000000" stroke="rgba(255,59,48,0.48)" stroke-width="2"/>
+        <circle cx="120" cy="120" r="99" fill="none" stroke="rgba(255,59,48,0.2)" stroke-width="1" stroke-dasharray="3 5"/>
+        ${ticks}
+        ${nums}
+        <text x="120" y="64" fill="#ff453a" font-size="6.8" font-weight="800" letter-spacing="0.22em" text-anchor="middle" font-family="JetBrains Mono,monospace">WAYFINDER</text>
+        <rect x="78" y="144" width="84" height="22" rx="11" fill="#0a0202" stroke="rgba(255,59,48,0.5)" stroke-width="1"/>
+        <text id="${prefix}-digi-hm" x="114" y="159" fill="#ff453a" font-size="11.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono,monospace">10:10</text>
+        <text id="${prefix}-digi-sec" x="147" y="158.5" fill="rgba(255,69,58,0.8)" font-size="8.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono,monospace">24</text>
+        <text class="dial-period" id="${prefix}-period" x="120" y="180" style="fill:rgba(255,69,58,0.75);font-size:8px;font-family:JetBrains Mono,monospace">AM</text>`;
+      hands = `
+        <g id="${prefix}-hour"><line x1="120" y1="128" x2="120" y2="66" stroke="#ff3b30" stroke-width="6.5" stroke-linecap="round"/><line x1="120" y1="110" x2="120" y2="70" stroke="#000000" stroke-width="2.2" stroke-linecap="round"/></g>
+        <g id="${prefix}-min"><line x1="120" y1="132" x2="120" y2="39" stroke="#ff453a" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="114" x2="120" y2="43" stroke="#000000" stroke-width="1.3" stroke-linecap="round"/></g>
+        <g id="${prefix}-sec"><line x1="120" y1="142" x2="120" y2="26" stroke="#ff6961" stroke-width="1.6" stroke-linecap="round"/><circle cx="120" cy="26" r="2.5" fill="#ff3b30"/></g>`;
+      center = `<circle cx="120" cy="120" r="6" fill="#000000" stroke="#ff3b30" stroke-width="2.2"/><circle cx="120" cy="120" r="2" fill="#ff453a"/>`;
+
+    } else if (faceId === 'infograph') {
+      // INFOGRAPH DARK (Pure AMOLED Smart Complications Dial)
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = i * 6;
+        const isMaj = i % 5 === 0;
+        ticks += `<line x1="120" y1="${isMaj ? 17 : 21}" x2="120" y2="${isMaj ? 29 : 25}" stroke="${isMaj ? '#e2e8f0' : 'rgba(255,255,255,0.2)'}" stroke-width="${isMaj ? 2.2 : 1}" stroke-linecap="round" transform="rotate(${ang} 120 120)"/>`;
+      }
+      defs = ``;
+      back = `
+        <circle cx="120" cy="120" r="115" fill="#000000" stroke="rgba(255,255,255,0.16)" stroke-width="1.8"/>
+        ${ticks}
+        <!-- 3 Minimal Dark Complication Sub-Rings -->
+        <circle cx="120" cy="70" r="18" fill="#09090b" stroke="rgba(56,189,248,0.45)" stroke-width="1.4"/>
+        <text id="${prefix}-sub-day" x="120" y="73" fill="#38bdf8" font-size="8.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">THU</text>
+        <circle cx="72" cy="120" r="18" fill="#09090b" stroke="rgba(16,185,129,0.45)" stroke-width="1.4"/>
+        <text x="72" y="118" fill="#34d399" font-size="6.5" font-weight="700" text-anchor="middle">MODE</text>
+        <text x="72" y="128" fill="#e2e8f0" font-size="8" font-weight="800" text-anchor="middle">OLED</text>
+        <circle cx="168" cy="120" r="18" fill="#09090b" stroke="rgba(249,115,22,0.45)" stroke-width="1.4"/>
+        <text id="${prefix}-digi-sec" x="168" y="123" fill="#fb923c" font-size="11" font-weight="800" text-anchor="middle" font-family="JetBrains Mono,monospace">24</text>
+        <!-- Bottom Digital Pill -->
+        <rect x="78" y="152" width="84" height="24" rx="12" fill="#09090b" stroke="rgba(255,255,255,0.16)" stroke-width="1.1"/>
+        <text id="${prefix}-digi-hm" x="120" y="168" fill="#ffffff" font-size="12.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono,monospace">10:10</text>
+        <text class="dial-period" id="${prefix}-period" x="120" y="191" style="fill:var(--accent-2);font-size:8px">AM</text>`;
+      hands = `
+        <g id="${prefix}-hour"><line x1="120" y1="126" x2="120" y2="68" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><line x1="120" y1="108" x2="120" y2="73" stroke="#000000" stroke-width="2" stroke-linecap="round"/></g>
+        <g id="${prefix}-min"><line x1="120" y1="130" x2="120" y2="40" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="112" x2="120" y2="44" stroke="#000000" stroke-width="1.3" stroke-linecap="round"/></g>
+        <g id="${prefix}-sec"><line x1="120" y1="140" x2="120" y2="26" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/></g>`;
+      center = `<circle cx="120" cy="120" r="6" fill="#000000" stroke="#ffffff" stroke-width="2.2"/><circle cx="120" cy="120" r="2" fill="#38bdf8"/>`;
+
     } else {
       // CLASSIC CHRONO ONE (Default futuristic One UI)
       let ticks = '';
@@ -4819,6 +5122,18 @@
     if (styleId === 'cinema') {
       return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:6px;background:#0d0b07;border-top:1px solid #eab308;border-bottom:1px solid #eab308;font-weight:600;letter-spacing:0.12em;font-size:12px;color:#fef3c7;">10:24</div>`;
     }
+    if (styleId === 'olednight') {
+      return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10px;background:#000;border:1px solid rgba(255,255,255,0.12);font-weight:200;font-size:15px;color:#e2e8f0;">10:24</div>`;
+    }
+    if (styleId === 'appleultra') {
+      return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10px;background:#000;border:1.5px solid rgba(255,255,255,0.2);font-weight:800;font-size:14px;color:#fff;line-height:1;"><span>10<span style="color:#f97316">:</span>24</span><span style="width:65%;height:2px;margin-top:4px;border-radius:9px;background:#f97316"></span></div>`;
+    }
+    if (styleId === 'galaxyone') {
+      return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:999px;background:#000;border:1px solid rgba(56,189,248,0.45);font-weight:700;font-size:13px;color:#bae6fd;">10:24</div>`;
+    }
+    if (styleId === 'standby') {
+      return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10px;background:#000;border:1px solid rgba(255,59,48,0.4);font-weight:700;font-size:15px;color:#ff453a;text-shadow:0 0 8px rgba(255,69,58,0.5);">10:24</div>`;
+    }
     if (styleId === 'reactor') {
       return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0 7px;width:100%;height:100%;border-radius:10px;background:#070c14;border:1px solid rgba(var(--accent-rgb),0.5);font-family:var(--font-mono);font-weight:700;font-size:12px;color:#fff;"><span style="width:3px;height:18px;border-radius:9px;background:var(--accent-2)"></span>10:24<span style="width:3px;height:18px;border-radius:9px;background:var(--accent-2)"></span></div>`;
     }
@@ -4874,7 +5189,24 @@
     return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5"/><path d="${polarArcPath(30, 30, 22, 0, 250)}" fill="none" stroke="var(--accent-2)" stroke-width="4.5" stroke-linecap="round"/><text x="30" y="33" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">05:00</text></svg>`;
   }
 
+  let galleriesBuilt = false;
+  function syncGalleryActiveStates() {
+    document.querySelectorAll('#analogFaceGallery [data-watchface]').forEach(el => {
+      el.classList.toggle('active', el.dataset.watchface === state.watchFace);
+    });
+    document.querySelectorAll('#digitalStyleGallery [data-digstyle]').forEach(el => {
+      el.classList.toggle('active', el.dataset.digstyle === state.digitalStyle);
+    });
+    document.querySelectorAll('#timerStyleGallery [data-timerstyle]').forEach(el => {
+      el.classList.toggle('active', el.dataset.timerstyle === state.timerStyle);
+    });
+  }
   function renderGalleries() {
+    if (galleriesBuilt) {
+      syncGalleryActiveStates();
+      return;
+    }
+    galleriesBuilt = true;
     document.getElementById('analogFaceGallery').innerHTML = ANALOG_FACES.map(f => `
       <button type="button" class="face-card ${state.watchFace === f.id ? 'active' : ''}" data-watchface="${f.id}">
         <div class="face-thumb">${buildAnalogThumb(f.id)}</div>
@@ -5202,6 +5534,34 @@
           <div class="cinema-digits ${isFs ? 'fs-big' : ''} ${bnCls}">${primary.hm}</div>
           <span class="cinema-meta" style="opacity:0.65">CHRONO • EDITION</span>
         </div>`;
+    } else if (st === 'olednight') {
+      el.innerHTML = `
+        <div class="olednight-box">
+          <div class="olednight-digits ${isFs ? 'fs-big' : ''} ${bnCls}">${primary.hm}</div>
+          <div class="olednight-meta"><i class="olednight-dot"></i><span>${primary.period}${state.showSeconds ? ` • ${secHtml}` : ''}</span></div>
+        </div>`;
+    } else if (st === 'appleultra') {
+      el.innerHTML = `
+        <div class="appleultra-box">
+          <div class="appleultra-top"><span>ULTRA • OLED</span><span>${primary.period}${state.showSeconds ? ` • ${secHtml}` : ''}</span></div>
+          <div class="appleultra-digits ${isFs ? 'fs-big' : ''} ${bnCls}">${hh}<span class="colon-orange">:</span>${mm}</div>
+          <div class="appleultra-bar"><div class="appleultra-bar-fill" id="${isFs ? 'fs-ultra-bar' : 'mn-ultra-bar'}"></div></div>
+        </div>`;
+    } else if (st === 'galaxyone') {
+      el.innerHTML = `
+        <div class="galaxyone-box">
+          <div class="galaxyone-digits ${isFs ? 'fs-big' : ''} ${bnCls}">${primary.hm}</div>
+          <div class="digital-side">
+            ${state.showSeconds ? `<span class="galaxyone-pill ${bnCls}">${secHtml}</span>` : ''}
+            <span style="font-size:10px;font-weight:700;letter-spacing:0.1em;color:#7dd3fc;padding-left:2px;">${primary.period}</span>
+          </div>
+        </div>`;
+    } else if (st === 'standby') {
+      el.innerHTML = `
+        <div class="standby-box">
+          <div class="standby-digits ${isFs ? 'fs-big' : ''} ${bnCls}">${primary.hm}</div>
+          <div class="standby-meta">${primary.period}${state.showSeconds ? ` • ${secHtml}` : ''} • STANDBY</div>
+        </div>`;
     } else if (st === 'reactor') {
       el.innerHTML = `
         <div class="reactor-box">
@@ -5286,7 +5646,8 @@
     });
     applyStudioTab();
     rebuildAnalogDials();
-    renderGalleries();
+    if (!galleriesBuilt) renderGalleries();
+    else syncGalleryActiveStates();
   }
 
   const TAB_META = {
@@ -5307,6 +5668,8 @@
     const subEl = document.getElementById('headerSubtitle');
     subEl.textContent = meta.sub;
     subEl.classList.toggle('hidden', !meta.sub);
+    if (tab === 'clock') updateClocks(new Date());
+    if (tab === 'timer') renderTimer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -5372,6 +5735,9 @@
       const targetG = isBn ? greetBn : greetEn;
       if (gEl.textContent !== targetG) gEl.textContent = targetG;
     }
+    const fsClockOpen = document.getElementById('fsClockOverlay')?.classList.contains('open');
+    if (state.tab !== 'clock' && !fsClockOpen) return;
+
     const primary = formatTimeParts(now, isBn, state.is24h);
     const alt = formatTimeParts(now, !isBn, state.is24h);
 
@@ -5395,6 +5761,10 @@
     ['mn-react-l', 'mn-react-r', 'fs-react-l', 'fs-react-r'].forEach(rid => {
       const rEl = document.getElementById(rid);
       if (rEl) rEl.style.height = `${Math.max(12, pct).toFixed(1)}%`;
+    });
+    ['mn-ultra-bar', 'fs-ultra-bar'].forEach(bid => {
+      const bEl = document.getElementById(bid);
+      if (bEl) bEl.style.width = `${Math.max(4, pct).toFixed(1)}%`;
     });
 
     // Analog hands & dynamic watch-face complications
@@ -5757,7 +6127,6 @@
     const s = pad2(totalSec % 60);
 
     const primary = isBn ? toBnNum(`${h}:${m}:${s}`) : `${h}:${m}:${s}`;
-    const alt = isBn ? `${h}:${m}:${s}` : toBnNum(`${h}:${m}:${s}`);
     const frac = timer.durationMs > 0 ? Math.max(0, Math.min(1, timer.remainingMs / timer.durationMs)) : 0;
     const offset = RING_CIRCUMFERENCE * (1 - frac);
     const status = timer.finished ? 'Completed' : (timer.running ? 'Running' : (timer.remainingMs < timer.durationMs && timer.remainingMs > 0 ? 'Paused' : 'Ready'));
@@ -5769,8 +6138,6 @@
         if (dEl.textContent !== primary) dEl.textContent = primary;
         dEl.classList.toggle('bn-font', isBn);
       }
-      const altEl = document.getElementById(`${p}-alt`);
-      if (altEl && altEl.textContent !== alt) altEl.textContent = alt;
       const stEl = document.getElementById(`${p}-status`);
       if (stEl) stEl.textContent = status;
 
@@ -5784,7 +6151,7 @@
         const activeTicks = Math.round(frac * 60);
         for (let i = 0; i < 60; i++) {
           const tk = document.getElementById(`${p}-tk-${i}`);
-          if (tk) tk.setAttribute('stroke', i < activeTicks ? 'var(--accent-2)' : 'rgba(255,255,255,0.14)');
+          if (tk) tk.setAttribute('stroke', i < activeTicks ? 'var(--accent-2)' : 'var(--border-strong)');
         }
         const dot = document.getElementById(`${p}-bezel-dot`);
         if (dot) dot.setAttribute('transform', `rotate(${(frac * 360).toFixed(1)} 120 120)`);
@@ -5802,7 +6169,7 @@
         const activeSegs = Math.ceil(frac * 36);
         for (let i = 0; i < 36; i++) {
           const sg = document.getElementById(`${p}-sg-${i}`);
-          if (sg) sg.setAttribute('stroke', i < activeSegs ? 'var(--accent-2)' : 'rgba(255,255,255,0.1)');
+          if (sg) sg.setAttribute('stroke', i < activeSegs ? 'var(--accent-2)' : 'var(--border-strong)');
         }
       } else if (st === 'pulse') {
         const ring = document.getElementById(`${p}-ring`);
@@ -5815,7 +6182,7 @@
         const activeDots = Math.ceil(frac * 48);
         for (let i = 0; i < 48; i++) {
           const dr = document.getElementById(`${p}-dr-${i}`);
-          if (dr) dr.setAttribute('fill', i < activeDots ? (i === activeDots - 1 ? '#ffffff' : 'var(--accent-2)') : 'rgba(255,255,255,0.12)');
+          if (dr) dr.setAttribute('fill', i < activeDots ? (i === activeDots - 1 ? 'var(--text)' : 'var(--accent-2)') : 'var(--border-strong)');
         }
       } else if (st === 'twinarc') {
         const span = Math.max(0.5, frac * 150);
@@ -5933,7 +6300,11 @@
               tone: a.tone || 'cyber',
               snoozeLabel: 'Snooze 5m'
             });
-            if (!a.days || a.days.length === 0) {
+            if (a.isSnooze) {
+              state.alarms = state.alarms.filter(x => x.id !== a.id);
+              saveState();
+              renderAlarms();
+            } else if (!a.days || a.days.length === 0) {
               a.enabled = false;
               saveState();
               renderAlarms();
@@ -6324,6 +6695,7 @@
     if (!title) { showToast('Enter a reminder title'); return; }
     const note = document.getElementById('remNoteInput').value.trim();
     const date = document.getElementById('remDateInput').value;
+    if (!date) { showToast('Select a reminder date'); return; }
     const time = document.getElementById('remTimeInput').value || '12:00';
     const priority = document.getElementById('remPrioritySelect').value;
     state.reminders.push({
@@ -6413,7 +6785,8 @@
           id: `al-snz-${Date.now()}`,
           hour: snoozeTime.getHours(), minute: snoozeTime.getMinutes(),
           label: 'Snoozed Alarm', days: [],
-          tone: activeAlert.tone || 'cyber', enabled: true
+          tone: activeAlert.tone || 'cyber', enabled: true,
+          isSnooze: true
         });
         saveState(); renderAlarms(); showToast('Snoozed for 5 minutes');
       } else if (activeAlert.type === 'reminder') {
@@ -6498,8 +6871,10 @@
     try {
       const workerCode = 'setInterval(() => postMessage("tick"), 500);';
       const blob = new Blob([workerCode], { type: 'application/javascript' });
-      const bgWorker = new Worker(URL.createObjectURL(blob));
+      const workerUrl = URL.createObjectURL(blob);
+      const bgWorker = new Worker(workerUrl);
       bgWorker.onmessage = () => backgroundHeartbeat();
+      setTimeout(() => { try { URL.revokeObjectURL(workerUrl); } catch (_) {} }, 1000);
     } catch (_) {
       // Fallback interval if Web Worker is restricted
     }
