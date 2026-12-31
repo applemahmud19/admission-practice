@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EyePulse — Eye-Break & Posture Timer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"Inter"', 'ui-monospace', 'monospace'],
+          },
+          borderRadius: {
+            'oneui': '28px',
+            'oneui-lg': '34px',
+            'oneui-sm': '20px',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.16);
+      --accent-glow: rgba(10, 132, 255, 0.42);
+      --accent-2: #22D3EE;
+      --bg-canvas: #F2F4F8;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #E8ECF4;
+      --bg-glass: rgba(255, 255, 255, 0.82);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --text-primary: #0F172A;
+      --text-secondary: #526076;
+    }
+
+    html.dark {
+      --bg-canvas: #000000;
+      --bg-surface: #12141A;
+      --bg-elevated: #1C1F2A;
+      --bg-glass: rgba(18, 20, 26, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+    }
+
+    [data-theme-accent="cyan"] {
+      --accent: #06B6D4;
+      --accent-soft: rgba(6, 182, 212, 0.16);
+      --accent-glow: rgba(6, 182, 212, 0.44);
+      --accent-2: #38BDF8;
+    }
+
+    [data-theme-accent="emerald"] {
+      --accent: #10B981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --accent-glow: rgba(16, 185, 129, 0.44);
+      --accent-2: #34D399;
+    }
+
+    [data-theme-accent="violet"] {
+      --accent: #8B5CF6;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-glow: rgba(139, 92, 246, 0.44);
+      --accent-2: #C084FC;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Hind Siliguri", "Inter", system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-family: "Inter", "Hind Siliguri", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .oneui-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.25s ease;
+    }
+
+    .oneui-card-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+    }
+
+    .oneui-glass {
+      background-color: var(--bg-glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+    }
+
+    .accent-soft-bg {
+      background-color: var(--accent-soft);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-ring-glow {
+      filter: drop-shadow(0 0 14px var(--accent-glow));
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
+      transition: background 0.5s ease;
+    }
+
+    html:not(.dark) .ambient-orb {
+      opacity: 0.14;
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Smooth One UI switch */
+    .oneui-switch {
+      width: 50px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      transition: background 0.22s ease, border-color 0.22s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .oneui-switch.active {
+      background: var(--accent);
+      border-color: transparent;
+    }
+
+    .oneui-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .oneui-switch.active::after {
+      transform: translateX(22px);
+    }
+
+    /* Range slider styled for One UI */
+    input[type="range"].oneui-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      outline: none;
+    }
+
+    input[type="range"].oneui-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+    }
+
+    input[type="range"].oneui-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+    }
+
+    @keyframes breathePulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(1.16); opacity: 0.95; }
+    }
+
+    .breathe-ring {
+      animation: breathePulse 4s ease-in-out infinite;
+    }
+
+    @keyframes waveRise {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .view-panel {
+      display: none;
+      animation: panelIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+    @media (min-width: 1024px) {
+      .view-panel.active {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 390px);
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      animation: toastSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+
+    .nav-pill-btn {
+      position: relative;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-pill-btn.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    #waterSlotGrid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    @media (min-width: 640px) {
+      #waterSlotGrid {
+        grid-template-columns: repeat(var(--water-cols, 8), minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30">
+  <!-- Ambient Futuristic Glows -->
+  <div id="orb1" class="ambient-orb w-80 h-80 -top-24 -left-24" style="background: var(--accent);"></div>
+  <div id="orb2" class="ambient-orb w-96 h-96 bottom-0 -right-24" style="background: var(--accent-2);"></div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toastStack" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Responsive Shell -->
+  <div class="relative z-10 w-full max-w-6xl mx-auto px-3.5 pt-4 pb-28 sm:px-6 sm:pt-5 lg:px-8 lg:py-3.5 lg:min-h-screen lg:h-screen lg:flex lg:flex-col lg:justify-between lg:overflow-hidden">
+
+    <!-- Top Quick Toolbar (One UI minimal top icons) -->
+    <header class="mb-4 lg:mb-3 shrink-0">
+      <div class="flex items-center justify-between gap-2 mb-3.5 lg:mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl accent-soft-bg flex items-center justify-center accent-text">
+            <i data-lucide="scan-eye" class="w-5 h-5"></i>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full oneui-card-elevated">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="statusLabel" class="text-xs font-semibold tracking-wide" style="color: var(--text-secondary);">সক্রিয়</span>
+          </div>
+        </div>
+
+        <!-- Desktop Web Navigation Pill (hidden on mobile) -->
+        <nav class="hidden lg:flex items-center gap-1 p-1.5 rounded-full oneui-glass">
+          <button data-nav="dashboard" class="nav-pill-btn active btn-press rounded-full px-4 py-2 flex items-center gap-2 text-xs font-semibold">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span data-i18n="navHome">হোম</span>
+          </button>
+          <button data-nav="timers" class="nav-pill-btn btn-press rounded-full px-4 py-2 flex items-center gap-2 text-xs font-semibold" style="color: var(--text-secondary);">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            <span data-i18n="navTimers">টাইমার</span>
+          </button>
+          <button data-nav="stats" class="nav-pill-btn btn-press rounded-full px-4 py-2 flex items-center gap-2 text-xs font-semibold" style="color: var(--text-secondary);">
+            <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+            <span data-i18n="navStats">রিপোর্ট</span>
+          </button>
+          <button data-nav="settings" class="nav-pill-btn btn-press rounded-full px-4 py-2 flex items-center gap-2 text-xs font-semibold" style="color: var(--text-secondary);">
+            <i data-lucide="settings-2" class="w-4 h-4"></i>
+            <span data-i18n="navSettings">সেটিংস</span>
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="langToggleBtn" class="btn-press h-10 px-3 rounded-full oneui-card-elevated flex items-center gap-1.5 text-xs font-semibold" title="ভাষা পরিবর্তন">
+            <i data-lucide="languages" class="w-4 h-4"></i>
+            <span id="langBadge">EN</span>
+          </button>
+          <button id="soundToggleBtn" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <button id="themeToggleBtn" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="থিম পরিবর্তন">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- One UI Signature Large Viewing Header + Desktop Now Bar Grid -->
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div class="px-1 min-w-0">
+          <p id="headerEyebrow" class="text-[11px] font-semibold uppercase tracking-widest accent-text mb-0.5">স্মার্ট ডেস্ক কেয়ার</p>
+          <h1 id="headerTitle" class="text-2xl sm:text-3xl lg:text-[28px] font-bold tracking-tight leading-tight">
+            EyePulse
+          </h1>
+          <p id="headerSubtitle" class="text-xs mt-0.5 max-w-xl lg:truncate" style="color: var(--text-secondary);">
+            দীর্ঘক্ষণ কম্পিউটারে কাজের সময় চোখ, মেরুদণ্ড ও হাইড্রেশনের স্বয়ংক্রিয় রিমাইন্ডার
+          </p>
+        </div>
+
+        <!-- One UI 7 Style "Now Bar" Floating Live Status Pill -->
+        <div id="nowBar" class="oneui-card p-2.5 sm:p-3 lg:min-w-[310px] shrink-0 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="nowBarIconWrap" class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background: rgba(10, 132, 255, 0.16); color: var(--accent);">
+          <i data-lucide="eye" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="nowBarTag" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">পরবর্তী বিরতি</span>
+          </div>
+          <p id="nowBarTitle" class="text-sm sm:text-base font-semibold truncate">চোখের বিশ্রাম • <span class="tabular-nums accent-text">20:00</span></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="nowBarPlayBtn" class="btn-press w-11 h-11 rounded-full accent-bg text-white flex items-center justify-center shadow-lg" style="box-shadow: 0 6px 20px var(--accent-glow);" title="শুরু/বিরাম">
+          <i data-lucide="pause" class="w-5 h-5"></i>
+        </button>
+        <button id="nowBarTriggerBtn" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="এখনই বিরতি নিন">
+          <i data-lucide="zap" class="w-4 h-4 accent-text"></i>
+        </button>
+        </div>
+      </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <main id="view-dashboard" class="view-panel active lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-3.5 lg:h-full items-stretch">
+
+      <!-- Focus Ring Hero Card -->
+      <section class="oneui-card p-4 sm:p-5 lg:p-4 lg:col-span-5 flex flex-col justify-between">
+        <!-- Focus Selector Pills -->
+        <div class="flex items-center justify-center gap-1.5 p-1 rounded-full oneui-card-elevated mb-3 lg:mb-2 max-w-sm mx-auto w-full">
+          <button data-focus="eye" class="focus-tab btn-press flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span data-i18n="eyeShort">চোখ</span>
+          </button>
+          <button data-focus="water" class="focus-tab btn-press flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+            <span data-i18n="waterShort">পানি</span>
+          </button>
+          <button data-focus="posture" class="focus-tab btn-press flex-1 py-2 px-3 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+            <i data-lucide="person-standing" class="w-4 h-4"></i>
+            <span data-i18n="postureShort">পোশ্চার</span>
+          </button>
+        </div>
+
+        <!-- Circular Futuristic Radial Timer -->
+        <div class="relative w-52 h-52 sm:w-60 sm:h-60 lg:w-[228px] lg:h-[228px] mx-auto my-1 flex items-center justify-center">
+          <svg class="w-full h-full" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGradEye" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0A84FF" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+              <linearGradient id="ringGradWater" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06B6D4" />
+                <stop offset="100%" stop-color="#38BDF8" />
+              </linearGradient>
+              <linearGradient id="ringGradPosture" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#34D399" />
+              </linearGradient>
+            </defs>
+            <!-- Outer subtle ticks ring -->
+            <circle cx="120" cy="120" r="110" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="2" stroke-dasharray="2 10" />
+            <!-- Track circle -->
+            <circle cx="120" cy="120" r="96" fill="none" stroke="currentColor" stroke-opacity="0.09" stroke-width="14" />
+            <!-- Progress circle -->
+            <circle id="heroRingProgress" class="progress-ring-circle accent-ring-glow" cx="120" cy="120" r="96" fill="none" stroke="url(#ringGradEye)" stroke-width="14" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" />
+          </svg>
+
+          <!-- Inner readout -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+            <div id="heroIconBadge" class="w-8 h-8 rounded-xl flex items-center justify-center mb-1" style="background: var(--accent-soft); color: var(--accent);">
+              <i data-lucide="eye" class="w-5 h-5"></i>
+            </div>
+            <div id="heroTimerDisplay" class="tabular-nums text-4xl sm:text-[44px] lg:text-[38px] font-bold tracking-tight leading-none">20:00</div>
+            <div id="heroTimerCaption" class="text-[11px] sm:text-xs font-medium mt-1.5" style="color: var(--text-secondary);">২০-২০-২০ রুল চলমান</div>
+            <div id="heroCycleBadge" class="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold oneui-card-elevated">
+              <i data-lucide="repeat" class="w-3 h-3"></i>
+              <span id="heroCycleText">২০ মি. পর</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Controls -->
+        <div class="flex items-center justify-center gap-2 mt-3 lg:mt-2.5">
+          <button id="heroResetBtn" class="btn-press h-10 sm:h-11 px-3 sm:px-3.5 rounded-2xl oneui-card-elevated flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold flex-1 sm:flex-none" title="রিসেট">
+            <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="reset">রিসেট</span>
+          </button>
+          <button id="heroMasterBtn" class="btn-press h-10 sm:h-11 px-4 sm:px-6 rounded-2xl accent-bg text-white flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold shadow-lg flex-[1.4] sm:flex-none whitespace-nowrap" style="box-shadow: 0 8px 24px var(--accent-glow);">
+            <i data-lucide="pause" class="w-4 h-4 shrink-0"></i>
+            <span id="heroMasterLabel">বিরাম দিন</span>
+          </button>
+          <button id="heroBreakNowBtn" class="btn-press h-10 sm:h-11 px-3 sm:px-3.5 rounded-2xl oneui-card-elevated flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold flex-1 sm:flex-none" title="এখনই বিরতি">
+            <i data-lucide="play-circle" class="w-4 h-4 accent-text shrink-0"></i>
+            <span data-i18n="breakNow">বিরতি</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Live Cards + Hydration + Smart Tip -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+      <!-- Live 3-Timer Mini Grid -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <!-- Eye Card -->
+        <button data-select-card="eye" class="btn-press oneui-card p-3.5 text-left flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between w-full">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </div>
+            <span id="miniEyeCount" class="tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400">0</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="eyeRest">চোখের বিশ্রাম</p>
+            <p id="miniEyeTime" class="tabular-nums text-xl font-bold mt-0.5">20:00</p>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
+            <div id="miniEyeBar" class="h-full rounded-full bg-blue-500 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+        </button>
+
+        <!-- Water Card -->
+        <button data-select-card="water" class="btn-press oneui-card p-3.5 text-left flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between w-full">
+            <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <i data-lucide="droplets" class="w-4 h-4"></i>
+            </div>
+            <span id="miniWaterCount" class="tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400">0/8</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="waterBreak">পানি পান</p>
+            <p id="miniWaterTime" class="tabular-nums text-xl font-bold mt-0.5">45:00</p>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
+            <div id="miniWaterBar" class="h-full rounded-full bg-cyan-400 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+        </button>
+
+        <!-- Posture Card -->
+        <button data-select-card="posture" class="btn-press oneui-card p-3.5 text-left flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between w-full">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="person-standing" class="w-4 h-4"></i>
+            </div>
+            <span id="miniPostureCount" class="tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">0</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="postureCheck">পোশ্চার চেক</p>
+            <p id="miniPostureTime" class="tabular-nums text-xl font-bold mt-0.5">30:00</p>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
+            <div id="miniPostureBar" class="h-full rounded-full bg-emerald-400 transition-all duration-500" style="width: 100%;"></div>
+          </div>
+        </button>
+      </section>
+
+      <!-- One UI Quick Hydration Tracker Card -->
+      <section class="oneui-card p-4 sm:p-5 flex-1 flex flex-col justify-center">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <i data-lucide="cup-soda" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold" data-i18n="hydrationToday">আজকের পানি পান</h2>
+              <p class="text-xs" style="color: var(--text-secondary);">
+                <span id="hydrationMl" class="tabular-nums font-semibold">0</span> / <span id="hydrationTargetMl" class="tabular-nums">2000</span> ml (<span id="hydrationGlasses" class="tabular-nums">0</span>/<span id="hydrationGoal" class="tabular-nums">8</span> <span data-i18n="glassUnit">গ্লাস</span>)
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="undoWaterBtn" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="১ গ্লাস কমান">
+              <i data-lucide="minus" class="w-4 h-4"></i>
+            </button>
+            <button id="addWaterBtn" class="btn-press h-10 px-4 rounded-full bg-cyan-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md" style="box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span data-i18n="addGlass">১ গ্লাস</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual glass slots -->
+        <div id="waterSlotGrid" class="grid grid-cols-8 gap-2"></div>
+      </section>
+
+      <!-- Ergonomic Quick Tip Banner -->
+      <section class="oneui-card p-3 sm:p-3.5 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold text-violet-400" data-i18n="smartTipLabel">স্মার্ট পরামর্শ</p>
+          <p id="dailyTipText" class="text-sm leading-snug mt-0.5">প্রতি ২০ মিনিট পর ২০ ফুট দূরের কোনো বস্তুর দিকে ২০ সেকেন্ড তাকিয়ে থাকুন।</p>
+        </div>
+        <button id="nextTipBtn" class="btn-press w-9 h-9 rounded-full oneui-card-elevated flex items-center justify-center shrink-0" title="পরবর্তী পরামর্শ">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </section>
+      </div>
+      </div>
+    </main>
+
+    <!-- VIEW 2: TIMERS MANAGER -->
+    <main id="view-timers" class="view-panel lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Eye Timer Full Control Card -->
+      <section class="oneui-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <i data-lucide="eye" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold" data-i18n="eyeTimerTitle">চোখের বিশ্রাম (২০-২০-২০)</h2>
+              <p class="text-xs" style="color: var(--text-secondary);" data-i18n="eyeTimerDesc">স্ক্রিন থেকে চোখ সরিয়ে দূরের দিকে তাকান</p>
+            </div>
+          </div>
+          <div id="toggleEyeEnabled" class="oneui-switch active" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-xs" style="color: var(--text-secondary);" data-i18n="remaining">বাকি সময়</p>
+            <p id="mgrEyeTime" class="tabular-nums text-3xl font-bold mt-0.5">20:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-mgr-reset="eye" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="রিসেট">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-toggle="eye" class="btn-press w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center" title="চালু/বিরাম">
+              <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-now="eye" class="btn-press h-10 px-3.5 rounded-full oneui-card-elevated text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-blue-400"></i>
+              <span data-i18n="testNow">শুরু করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold mb-2" style="color: var(--text-secondary);" data-i18n="quickPreset">দ্রুত সময় নির্ধারণ</p>
+          <div class="flex flex-wrap gap-2">
+            <button data-preset-type="eye" data-preset-val="15" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">15 মি.</button>
+            <button data-preset-type="eye" data-preset-val="20" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">20 মি.</button>
+            <button data-preset-type="eye" data-preset-val="25" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">25 মি.</button>
+            <button data-preset-type="eye" data-preset-val="30" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">30 মি.</button>
+            <button data-preset-type="eye" data-preset-val="45" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">45 মি.</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Water Timer Full Control Card -->
+      <section class="oneui-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold" data-i18n="waterTimerTitle">পানি পান রিমাইন্ডার</h2>
+              <p class="text-xs" style="color: var(--text-secondary);" data-i18n="waterTimerDesc">নিয়মিত পানি পান করে শরীর হাইড্রেটেড রাখুন</p>
+            </div>
+          </div>
+          <div id="toggleWaterEnabled" class="oneui-switch active" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-xs" style="color: var(--text-secondary);" data-i18n="remaining">বাকি সময়</p>
+            <p id="mgrWaterTime" class="tabular-nums text-3xl font-bold mt-0.5">45:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-mgr-reset="water" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="রিসেট">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-toggle="water" class="btn-press w-10 h-10 rounded-full bg-cyan-500 text-white flex items-center justify-center" title="চালু/বিরাম">
+              <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-now="water" class="btn-press h-10 px-3.5 rounded-full oneui-card-elevated text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span data-i18n="testNow">শুরু করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold mb-2" style="color: var(--text-secondary);" data-i18n="quickPreset">দ্রুত সময় নির্ধারণ</p>
+          <div class="flex flex-wrap gap-2">
+            <button data-preset-type="water" data-preset-val="20" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">20 মি.</button>
+            <button data-preset-type="water" data-preset-val="30" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">30 মি.</button>
+            <button data-preset-type="water" data-preset-val="45" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">45 মি.</button>
+            <button data-preset-type="water" data-preset-val="60" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">60 মি.</button>
+            <button data-preset-type="water" data-preset-val="90" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">90 মি.</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Posture Timer Full Control Card -->
+      <section class="oneui-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i data-lucide="person-standing" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold" data-i18n="postureTimerTitle">পোশ্চার ও স্ট্রেচ চেক</h2>
+              <p class="text-xs" style="color: var(--text-secondary);" data-i18n="postureTimerDesc">বসার ভঙ্গি ঠিক করুন ও কাঁধ-ঘাড় স্ট্রেচ করুন</p>
+            </div>
+          </div>
+          <div id="togglePostureEnabled" class="oneui-switch active" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-xs" style="color: var(--text-secondary);" data-i18n="remaining">বাকি সময়</p>
+            <p id="mgrPostureTime" class="tabular-nums text-3xl font-bold mt-0.5">30:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-mgr-reset="posture" class="btn-press w-10 h-10 rounded-full oneui-card-elevated flex items-center justify-center" title="রিসেট">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-toggle="posture" class="btn-press w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center" title="চালু/বিরাম">
+              <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <button data-mgr-now="posture" class="btn-press h-10 px-3.5 rounded-full oneui-card-elevated text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span data-i18n="testNow">শুরু করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold mb-2" style="color: var(--text-secondary);" data-i18n="quickPreset">দ্রুত সময় নির্ধারণ</p>
+          <div class="flex flex-wrap gap-2">
+            <button data-preset-type="posture" data-preset-val="20" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">20 মি.</button>
+            <button data-preset-type="posture" data-preset-val="30" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">30 মি.</button>
+            <button data-preset-type="posture" data-preset-val="45" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">45 মি.</button>
+            <button data-preset-type="posture" data-preset-val="60" class="preset-btn btn-press px-3 py-1.5 rounded-full text-xs font-semibold oneui-card-elevated">60 মি.</button>
+          </div>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <!-- VIEW 3: ANALYTICS & LOG -->
+    <main id="view-stats" class="view-panel lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-6 space-y-4">
+      <!-- Daily Wellness Score Ring Card -->
+      <section class="oneui-card p-5 flex items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider accent-text" data-i18n="wellnessScore">আজকের ওয়েলনেস স্কোর</p>
+          <h2 id="scoreValue" class="tabular-nums text-4xl font-bold mt-1">0%</h2>
+          <p id="scoreSubtitle" class="text-xs mt-1" style="color: var(--text-secondary);">বিরতি সম্পন্ন করে স্কোর বাড়ান</p>
+        </div>
+        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-opacity="0.1" stroke-width="10" />
+            <circle id="scoreRingCircle" class="progress-ring-circle" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" />
+          </svg>
+          <i data-lucide="activity" class="w-6 h-6 accent-text absolute"></i>
+        </div>
+      </section>
+
+      <!-- KPI Grid -->
+      <section class="grid grid-cols-3 gap-3">
+        <div class="oneui-card p-4 text-center">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+          </div>
+          <p id="statEyeDone" class="tabular-nums text-2xl font-bold">0</p>
+          <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);" data-i18n="eyeBreaksLabel">চোখের বিরতি</p>
+        </div>
+        <div class="oneui-card p-4 text-center">
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+          </div>
+          <p id="statWaterDone" class="tabular-nums text-2xl font-bold">0</p>
+          <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);" data-i18n="waterGlassesLabel">গ্লাস পানি</p>
+        </div>
+        <div class="oneui-card p-4 text-center">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto mb-2">
+            <i data-lucide="person-standing" class="w-4 h-4"></i>
+          </div>
+          <p id="statPostureDone" class="tabular-nums text-2xl font-bold">0</p>
+          <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);" data-i18n="postureChecksLabel">পোশ্চার চেক</p>
+        </div>
+      </section>
+
+      </div>
+      <div class="lg:col-span-6 space-y-4">
+      <!-- Clean Activity Bar Chart -->
+      <section class="oneui-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 accent-text"></i>
+            <span data-i18n="activityChartTitle">আজকের কার্যকলাপের গ্রাফ</span>
+          </h3>
+          <span class="text-xs tabular-nums" style="color: var(--text-secondary);" id="totalActionsBadge">0 টি</span>
+        </div>
+        <div id="activityChart" class="flex items-end justify-between gap-3 h-36 px-2 pt-4 pb-1"></div>
+      </section>
+
+      <!-- Recent Activity Log -->
+      <section class="oneui-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 accent-text"></i>
+            <span data-i18n="recentLogTitle">সাম্প্রতিক লগ</span>
+          </h3>
+          <button id="exportStatsBtn" class="btn-press text-xs font-semibold accent-text flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span data-i18n="export">এক্সপোর্ট</span>
+          </button>
+        </div>
+        <div id="activityLogList" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+      </section>
+      </div>
+      </div>
+    </main>
+
+    <!-- VIEW 4: SETTINGS -->
+    <main id="view-settings" class="view-panel lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <!-- Intervals Card -->
+      <section class="oneui-card p-5 space-y-5">
+        <h2 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 accent-text"></i>
+          <span data-i18n="intervalSettings">টাইমার ইন্টারভাল</span>
+        </h2>
+
+        <div>
+          <div class="flex justify-between text-xs mb-2">
+            <span data-i18n="eyeIntervalLabel">চোখের বিশ্রামের বিরতি</span>
+            <span class="tabular-nums font-bold accent-text"><span id="valEyeMin">20</span> <span data-i18n="minUnit">মিনিট</span></span>
+          </div>
+          <input id="inputEyeMin" type="range" min="1" max="60" value="20" class="oneui-slider" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-2">
+            <span data-i18n="eyeBreakSecLabel">চোখের বিশ্রামের সময়কাল</span>
+            <span class="tabular-nums font-bold accent-text"><span id="valEyeSec">20</span> <span data-i18n="secUnit">সেকেন্ড</span></span>
+          </div>
+          <input id="inputEyeSec" type="range" min="10" max="60" step="5" value="20" class="oneui-slider" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-2">
+            <span data-i18n="waterIntervalLabel">পানি পানের বিরতি</span>
+            <span class="tabular-nums font-bold text-cyan-400"><span id="valWaterMin">45</span> <span data-i18n="minUnit">মিনিট</span></span>
+          </div>
+          <input id="inputWaterMin" type="range" min="1" max="120" value="45" class="oneui-slider" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-2">
+            <span data-i18n="waterGoalLabel">দৈনিক পানির লক্ষ্য</span>
+            <span class="tabular-nums font-bold text-cyan-400"><span id="valWaterGoal">8</span> <span data-i18n="glassUnit">গ্লাস</span></span>
+          </div>
+          <input id="inputWaterGoal" type="range" min="4" max="16" value="8" class="oneui-slider" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-2">
+            <span data-i18n="postureIntervalLabel">পোশ্চার চেক বিরতি</span>
+            <span class="tabular-nums font-bold text-emerald-400"><span id="valPostureMin">30</span> <span data-i18n="minUnit">মিনিট</span></span>
+          </div>
+          <input id="inputPostureMin" type="range" min="1" max="90" value="30" class="oneui-slider" />
+        </div>
+      </section>
+
+      <!-- Audio & Behavior Card -->
+      <section class="oneui-card p-5 space-y-4">
+        <h2 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4 accent-text"></i>
+          <span data-i18n="alertSettings">সাউন্ড ও নোটিফিকেশন</span>
+        </h2>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold" data-i18n="autoRestartLabel">স্বয়ংক্রিয় পরবর্তী সাইকেল</p>
+            <p class="text-xs" style="color: var(--text-secondary);" data-i18n="autoRestartDesc">বিরতি শেষে টাইমার আবার শুরু হবে</p>
+          </div>
+          <div id="toggleAutoRestart" class="oneui-switch active" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+          <div>
+            <p class="text-sm font-semibold" data-i18n="chimeToneLabel">অ্যালার্ট টোন</p>
+            <p class="text-xs" style="color: var(--text-secondary);" data-i18n="chimeToneDesc">ওয়েব অডিও সিন্থেসাইজড সাউন্ড</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="selectTone" class="h-9 px-3 rounded-xl oneui-card-elevated text-xs font-semibold outline-none">
+              <option value="chime">সফট চাইম</option>
+              <option value="crystal">ক্রিস্টাল বেল</option>
+              <option value="pulse">ফিউচার পালস</option>
+            </select>
+            <button id="testSoundBtn" class="btn-press w-9 h-9 rounded-xl oneui-card-elevated flex items-center justify-center accent-text" title="টেস্ট সাউন্ড">
+              <i data-lucide="play" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--border-subtle);">
+          <div>
+            <p class="text-sm font-semibold" data-i18n="browserNotifLabel">ব্রাউজার নোটিফিকেশন</p>
+            <p id="notifStatusText" class="text-xs" style="color: var(--text-secondary);">অন্য ট্যাবে থাকলেও অ্যালার্ট পাবেন</p>
+          </div>
+          <button id="requestNotifBtn" class="btn-press h-9 px-3.5 rounded-xl oneui-card-elevated text-xs font-semibold accent-text">
+            চালু করুন
+          </button>
+        </div>
+      </section>
+
+      <!-- One UI Accent Theme Switcher -->
+      <section class="oneui-card p-5 space-y-4">
+        <h2 class="text-sm font-bold flex items-center gap-2">
+          <i data-lucide="palette" class="w-4 h-4 accent-text"></i>
+          <span data-i18n="accentTitle">অ্যাকসেন্ট কালার</span>
+        </h2>
+        <div class="grid grid-cols-4 gap-2.5">
+          <button data-accent-pick="blue" class="accent-pick-btn btn-press oneui-card-elevated p-3 flex flex-col items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#0A84FF] shadow-md"></span>
+            <span class="text-[11px] font-semibold">ব্লু</span>
+          </button>
+          <button data-accent-pick="cyan" class="accent-pick-btn btn-press oneui-card-elevated p-3 flex flex-col items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#06B6D4] shadow-md"></span>
+            <span class="text-[11px] font-semibold">সায়ান</span>
+          </button>
+          <button data-accent-pick="emerald" class="accent-pick-btn btn-press oneui-card-elevated p-3 flex flex-col items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#10B981] shadow-md"></span>
+            <span class="text-[11px] font-semibold">এমেরাল্ড</span>
+          </button>
+          <button data-accent-pick="violet" class="accent-pick-btn btn-press oneui-card-elevated p-3 flex flex-col items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-[#8B5CF6] shadow-md"></span>
+            <span class="text-[11px] font-semibold">ভায়োলেট</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Danger Zone / Reset -->
+      <section class="oneui-card p-5 flex items-center justify-between gap-4 lg:col-span-2">
+        <div>
+          <p class="text-sm font-bold text-rose-400" data-i18n="resetDataTitle">আজকের ডেটা রিসেট</p>
+          <p class="text-xs" style="color: var(--text-secondary);" data-i18n="resetDataDesc">সকল কাউন্টার ও লগ মুছে নতুন করে শুরু করুন</p>
+        </div>
+        <button id="openResetModalBtn" class="btn-press h-10 px-4 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-bold flex items-center gap-1.5 shrink-0">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span data-i18n="clear">মুছুন</span>
+        </button>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- One UI Floating Bottom Navigation Pill (Mobile & Tablet only) -->
+  <nav class="lg:hidden fixed bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[min(94vw,440px)] oneui-glass rounded-full p-1.5 shadow-2xl">
+    <div class="grid grid-cols-4 gap-1">
+      <button data-nav="dashboard" class="nav-pill-btn active btn-press rounded-full py-2.5 px-2 flex flex-col items-center gap-1 text-[11px] font-semibold">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span data-i18n="navHome">হোম</span>
+      </button>
+      <button data-nav="timers" class="nav-pill-btn btn-press rounded-full py-2.5 px-2 flex flex-col items-center gap-1 text-[11px] font-semibold" style="color: var(--text-secondary);">
+        <i data-lucide="timer" class="w-4 h-4"></i>
+        <span data-i18n="navTimers">টাইমার</span>
+      </button>
+      <button data-nav="stats" class="nav-pill-btn btn-press rounded-full py-2.5 px-2 flex flex-col items-center gap-1 text-[11px] font-semibold" style="color: var(--text-secondary);">
+        <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+        <span data-i18n="navStats">রিপোর্ট</span>
+      </button>
+      <button data-nav="settings" class="nav-pill-btn btn-press rounded-full py-2.5 px-2 flex flex-col items-center gap-1 text-[11px] font-semibold" style="color: var(--text-secondary);">
+        <i data-lucide="settings-2" class="w-4 h-4"></i>
+        <span data-i18n="navSettings">সেটিংস</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Guided Break Modal (Eye / Water / Posture) -->
+  <div id="breakModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto">
+    <div class="oneui-card w-full max-w-md p-5 sm:p-7 relative max-h-[92vh] overflow-y-auto no-scrollbar">
+      <button id="closeBreakModalBtn" class="btn-press absolute top-4 right-4 w-9 h-9 rounded-full oneui-card-elevated flex items-center justify-center" title="বন্ধ করুন">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div id="breakModalBody"></div>
+    </div>
+  </div>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+    <div class="oneui-card w-full max-w-sm p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-bold" data-i18n="confirmResetTitle">আজকের ডেটা মুছে ফেলবেন?</h3>
+        <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="confirmResetDesc">চোখের বিরতি, পানি পানের হিসাব ও লগ শূন্য হয়ে যাবে।</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="cancelResetBtn" class="btn-press h-11 rounded-2xl oneui-card-elevated text-sm font-semibold" data-i18n="cancel">বাতিল</button>
+        <button id="confirmResetBtn" class="btn-press h-11 rounded-2xl bg-rose-500 text-white text-sm font-bold" data-i18n="confirm">মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'oneui_eyeposture_v1';
+      const HERO_CIRC = 2 * Math.PI * 96;
+      const SCORE_CIRC = 2 * Math.PI * 42;
+
+      const I18N = {
+        bn: {
+          eyebrow: 'স্মার্ট ডেস্ক কেয়ার',
+          title: 'EyePulse',
+          subtitle: 'দীর্ঘক্ষণ কম্পিউটারে কাজের সময় চোখ, মেরুদণ্ড ও হাইড্রেশনের স্বয়ংক্রিয় রিমাইন্ডার',
+          statusActive: 'সক্রিয়',
+          statusPaused: 'বিরাম দেওয়া',
+          statusBreak: 'বিরতিতে',
+          nextBreak: 'পরবর্তী বিরতি',
+          eyeShort: 'চোখ',
+          waterShort: 'পানি',
+          postureShort: 'পোশ্চার',
+          eyeRest: 'চোখের বিশ্রাম',
+          waterBreak: 'পানি পান',
+          postureCheck: 'পোশ্চার চেক',
+          reset: 'রিসেট',
+          pause: 'বিরাম দিন',
+          start: 'শুরু করুন',
+          breakNow: 'বিরতি',
+          hydrationToday: 'আজকের পানি পান',
+          glassUnit: 'গ্লাস',
+          addGlass: '১ গ্লাস',
+          smartTipLabel: 'স্মার্ট পরামর্শ',
+          eyeTimerTitle: 'চোখের বিশ্রাম (২০-২০-২০)',
+          eyeTimerDesc: 'স্ক্রিন থেকে চোখ সরিয়ে দূরের দিকে তাকান',
+          waterTimerTitle: 'পানি পান রিমাইন্ডার',
+          waterTimerDesc: 'নিয়মিত পানি পান করে শরীর হাইড্রেটেড রাখুন',
+          postureTimerTitle: 'পোশ্চার ও স্ট্রেচ চেক',
+          postureTimerDesc: 'বসার ভঙ্গি ঠিক করুন ও কাঁধ-ঘাড় স্ট্রেচ করুন',
+          remaining: 'বাকি সময়',
+          quickPreset: 'দ্রুত সময় নির্ধারণ',
+          testNow: 'শুরু করুন',
+          wellnessScore: 'আজকের ওয়েলনেস স্কোর',
+          eyeBreaksLabel: 'চোখের বিরতি',
+          waterGlassesLabel: 'গ্লাস পানি',
+          postureChecksLabel: 'পোশ্চার চেক',
+          activityChartTitle: 'আজকের কার্যকলাপের গ্রাফ',
+          recentLogTitle: 'সাম্প্রতিক লগ',
+          export: 'এক্সপোর্ট',
+          intervalSettings: 'টাইমার ইন্টারভাল',
+          eyeIntervalLabel: 'চোখের বিশ্রামের বিরতি',
+          eyeBreakSecLabel: 'চোখের বিশ্রামের সময়কাল',
+          waterIntervalLabel: 'পানি পানের বিরতি',
+          waterGoalLabel: 'দৈনিক পানির লক্ষ্য',
+          postureIntervalLabel: 'পোশ্চার চেক বিরতি',
+          minUnit: 'মিনিট',
+          secUnit: 'সেকেন্ড',
+          alertSettings: 'সাউন্ড ও নোটিফিকেশন',
+          autoRestartLabel: 'স্বয়ংক্রিয় পরবর্তী সাইকেল',
+          autoRestartDesc: 'বিরতি শেষে টাইমার আবার শুরু হবে',
+          chimeToneLabel: 'অ্যালার্ট টোন',
+          chimeToneDesc: 'ওয়েব অডিও সিন্থেসাইজড সাউন্ড',
+          browserNotifLabel: 'ব্রাউজার নোটিফিকেশন',
+          accentTitle: 'অ্যাকসেন্ট কালার',
+          resetDataTitle: 'আজকের ডেটা রিসেট',
+          resetDataDesc: 'সকল কাউন্টার ও লগ মুছে নতুন করে শুরু করুন',
+          clear: 'মুছুন',
+          navHome: 'হোম',
+          navTimers: 'টাইমার',
+          navStats: 'রিপোর্ট',
+          navSettings: 'সেটিংস',
+          confirmResetTitle: 'আজকের ডেটা মুছে ফেলবেন?',
+          confirmResetDesc: 'চোখের বিরতি, পানি পানের হিসাব ও লগ শূন্য হয়ে যাবে।',
+          cancel: 'বাতিল',
+          confirm: 'মুছে ফেলুন',
+          noLog: 'এখনো কোনো কার্যক্রম সম্পন্ন হয়নি। প্রথম বিরতি শুরু করুন।',
+          everyPrefix: 'প্রতি',
+          minShort: 'মি. পর'
+        },
+        en: {
+          eyebrow: 'SMART DESK CARE',
+          title: 'EyePulse',
+          subtitle: 'Automated reminders for eye rest, posture checks, and hydration while working',
+          statusActive: 'Active',
+          statusPaused: 'Paused',
+          statusBreak: 'On Break',
+          nextBreak: 'Next Reminder',
+          eyeShort: 'Eyes',
+          waterShort: 'Water',
+          postureShort: 'Posture',
+          eyeRest: 'Eye Rest',
+          waterBreak: 'Water Break',
+          postureCheck: 'Posture Check',
+          reset: 'Reset',
+          pause: 'Pause',
+          start: 'Start',
+          breakNow: 'Break',
+          hydrationToday: 'Hydration Today',
+          glassUnit: 'glasses',
+          addGlass: '1 Glass',
+          smartTipLabel: 'Smart Tip',
+          eyeTimerTitle: 'Eye Rest (20-20-20 Rule)',
+          eyeTimerDesc: 'Look away from your screen at a distant object',
+          waterTimerTitle: 'Water Break Reminder',
+          waterTimerDesc: 'Drink water regularly to stay hydrated',
+          postureTimerTitle: 'Posture & Stretch Check',
+          postureTimerDesc: 'Align your spine and relax your shoulders',
+          remaining: 'Remaining',
+          quickPreset: 'Quick Presets',
+          testNow: 'Start Now',
+          wellnessScore: 'Daily Wellness Score',
+          eyeBreaksLabel: 'Eye Breaks',
+          waterGlassesLabel: 'Glasses',
+          postureChecksLabel: 'Posture',
+          activityChartTitle: 'Today Activity Breakdown',
+          recentLogTitle: 'Recent Log',
+          export: 'Export',
+          intervalSettings: 'Timer Intervals',
+          eyeIntervalLabel: 'Eye Rest Interval',
+          eyeBreakSecLabel: 'Eye Rest Duration',
+          waterIntervalLabel: 'Water Reminder Interval',
+          waterGoalLabel: 'Daily Water Goal',
+          postureIntervalLabel: 'Posture Check Interval',
+          minUnit: 'min',
+          secUnit: 'sec',
+          alertSettings: 'Sound & Alerts',
+          autoRestartLabel: 'Auto-Start Next Cycle',
+          autoRestartDesc: 'Automatically restart timer after a break',
+          chimeToneLabel: 'Alert Tone',
+          chimeToneDesc: 'Synthesized Web Audio chime',
+          browserNotifLabel: 'Browser Notifications',
+          accentTitle: 'Accent Color',
+          resetDataTitle: 'Reset Today Data',
+          resetDataDesc: 'Clear all counters and activity logs',
+          clear: 'Clear',
+          navHome: 'Home',
+          navTimers: 'Timers',
+          navStats: 'Stats',
+          navSettings: 'Settings',
+          confirmResetTitle: 'Clear today data?',
+          confirmResetDesc: 'All break counts, hydration logs, and history will reset to zero.',
+          cancel: 'Cancel',
+          confirm: 'Reset',
+          noLog: 'No completed activity yet. Start your first break to see logs here.',
+          everyPrefix: 'Every',
+          minShort: 'm cycle'
+        }
+      };
+
+      const TIPS = {
+        bn: [
+          'প্রতি ২০ মিনিট পর ২০ ফুট দূরের কোনো বস্তুর দিকে ২০ সেকেন্ড তাকিয়ে থাকুন।',
+          'মনিটরের উপরের অংশ আপনার চোখের সমান্তরালে রাখলে ঘাড়ে চাপ কম পড়ে।',
+          'কাজের সময় প্রতি ঘণ্টায় অন্তত এক গ্লাস পানি পান করলে মনোযোগ বাড়ে।',
+          'পায়ের পাতা মেঝেতে সমতল রেখে বসুন এবং কাঁধ শিথিল রাখুন।',
+          'ঘর বেশি অন্ধকার বা স্ক্রিন অতিরিক্ত উজ্জ্বল রাখলে চোখ দ্রুত ক্লান্ত হয়।'
+        ],
+        en: [
+          'Every 20 minutes, look at an object 20 feet away for 20 seconds to relax eye strain.',
+          'Keep the top edge of your laptop or monitor at eye level to reduce neck tension.',
+          'Drinking a glass of water every hour helps maintain focus and energy.',
+          'Keep your feet flat on the floor and relax your shoulders while typing.',
+          'Match your screen brightness to the room lighting to prevent eye fatigue.'
+        ]
+      };
+
+      const POSTURE_CHECKS = {
+        bn: [
+          { icon: 'arrow-up-from-line', text: 'মেরুদণ্ড সোজা করে চেয়ারে হেলান দিয়ে বসুন' },
+          { icon: 'move-horizontal', text: 'কাঁধ শিথিল রাখুন ও কান থেকে নিচে নামান' },
+          { icon: 'monitor', text: 'স্ক্রিন চোখের সমান্তরালে ও এক হাত দূরে রাখুন' },
+          { icon: 'footprints', text: 'দুই পায়ের পাতা মেঝেতে সমতল রাখুন' }
+        ],
+        en: [
+          { icon: 'arrow-up-from-line', text: 'Straighten your spine and support your lower back' },
+          { icon: 'move-horizontal', text: 'Drop and relax your shoulders away from your ears' },
+          { icon: 'monitor', text: 'Keep the screen at eye level, about an arm length away' },
+          { icon: 'footprints', text: 'Place both feet flat on the floor' }
+        ]
+      };
+
+      const defaultState = {
+        lang: 'bn',
+        theme: 'dark',
+        accent: 'blue',
+        soundOn: true,
+        tone: 'chime',
+        autoRestart: true,
+        activeTab: 'dashboard',
+        focusType: 'eye',
+        masterPaused: false,
+        tipIndex: 0,
+        settings: {
+          eyeMin: 20,
+          eyeBreakSec: 20,
+          waterMin: 45,
+          waterGoal: 8,
+          postureMin: 30
+        },
+        timers: {
+          eye: { remaining: 20 * 60, enabled: true, paused: false },
+          water: { remaining: 45 * 60, enabled: true, paused: false },
+          posture: { remaining: 30 * 60, enabled: true, paused: false }
+        },
+        stats: {
+          date: new Date().toDateString(),
+          eyeBreaks: 0,
+          waterGlasses: 0,
+          postureChecks: 0,
+          logs: []
+        }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+          merged.settings = Object.assign({}, defaultState.settings, parsed.settings || {});
+          merged.timers = Object.assign({}, defaultState.timers, parsed.timers || {});
+          merged.stats = Object.assign({}, defaultState.stats, parsed.stats || {});
+          if (merged.stats.date !== new Date().toDateString()) {
+            merged.stats = {
+              date: new Date().toDateString(),
+              eyeBreaks: 0,
+              waterGlasses: 0,
+              postureChecks: 0,
+              logs: []
+            };
+          }
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      let state = loadState();
+      let tickInterval = null;
+      let eyeBreakInterval = null;
+      let activeBreakModalType = null;
+      let audioCtx = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key;
+      }
+
+      function formatTime(totalSec) {
+        const safe = Math.max(0, Math.floor(totalSec));
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function getNowTimeStr() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function playChime(typeOverride) {
+        if (!state.soundOn) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const tone = typeOverride || state.tone;
+
+          const playNote = (freq, start, dur, gainPeak, wave) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave || 'sine';
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(0.0001, now + start);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur + 0.05);
+          };
+
+          if (tone === 'crystal') {
+            playNote(880, 0, 0.5, 0.14, 'sine');
+            playNote(1318.5, 0.12, 0.6, 0.11, 'triangle');
+          } else if (tone === 'pulse') {
+            playNote(523.25, 0, 0.25, 0.13, 'sine');
+            playNote(659.25, 0.18, 0.25, 0.12, 'sine');
+            playNote(783.99, 0.36, 0.45, 0.12, 'sine');
+          } else {
+            playNote(587.33, 0, 0.55, 0.12, 'sine');
+            playNote(880, 0.18, 0.65, 0.1, 'sine');
+          }
+        } catch (e) {
+          // Audio blocked or unsupported
+        }
+      }
+
+      function showToast(message, iconName, colorClass) {
+        const stack = document.getElementById('toastStack');
+        if (!stack) return;
+        const el = document.createElement('div');
+        el.className = 'toast-item oneui-glass rounded-2xl px-4 py-3 flex items-center gap-3 shadow-2xl';
+        el.innerHTML =
+          '<div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ' + (colorClass || 'accent-soft-bg accent-text') + '">' +
+          '<i data-lucide="' + (iconName || 'bell') + '" class="w-4 h-4"></i></div>' +
+          '<p class="text-xs sm:text-sm font-semibold leading-snug">' + message + '</p>';
+        stack.appendChild(el);
+        if (window.lucide) lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-10px)';
+          el.style.transition = 'all 0.22s ease';
+          setTimeout(() => el.remove(), 240);
+        }, 3200);
+      }
+
+      function sendBrowserNotification(title, body) {
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body: body });
+          }
+        } catch (e) {
+          // Ignore in restricted environments
+        }
+      }
+
+      function addLog(type, labelBn, labelEn) {
+        state.stats.logs.unshift({
+          type: type,
+          time: getNowTimeStr(),
+          labelBn: labelBn,
+          labelEn: labelEn
+        });
+        if (state.stats.logs.length > 30) state.stats.logs.pop();
+        saveState();
+      }
+
+      function getIntervalSec(type) {
+        if (type === 'eye') return state.settings.eyeMin * 60;
+        if (type === 'water') return state.settings.waterMin * 60;
+        return state.settings.postureMin * 60;
+      }
+
+      function getTypeMeta(type) {
+        if (type === 'eye') {
+          return {
+            icon: 'eye',
+            grad: 'url(#ringGradEye)',
+            bg: 'rgba(10,132,255,0.16)',
+            color: '#3B82F6',
+            label: t('eyeRest'),
+            captionBn: '২০-২০-২০ রুল চলমান',
+            captionEn: '20-20-20 rule active'
+          };
+        }
+        if (type === 'water') {
+          return {
+            icon: 'droplets',
+            grad: 'url(#ringGradWater)',
+            bg: 'rgba(6,182,212,0.16)',
+            color: '#22D3EE',
+            label: t('waterBreak'),
+            captionBn: 'হাইড্রেশন ট্র্যাকিং সক্রিয়',
+            captionEn: 'Hydration reminder active'
+          };
+        }
+        return {
+          icon: 'person-standing',
+          grad: 'url(#ringGradPosture)',
+          bg: 'rgba(16,185,129,0.16)',
+          color: '#34D399',
+          label: t('postureCheck'),
+          captionBn: 'আর্গোনমিক পোশ্চার ট্র্যাকিং',
+          captionEn: 'Ergonomic posture active'
+        };
+      }
+
+      function applyThemeAndAccent() {
+        const html = document.documentElement;
+        if (state.theme === 'dark') {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+        if (state.accent === 'blue') {
+          html.removeAttribute('data-theme-accent');
+        } else {
+          html.setAttribute('data-theme-accent', state.accent);
+        }
+
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (themeBtn) {
+          themeBtn.innerHTML = '<i data-lucide="' + (state.theme === 'dark' ? 'sun' : 'moon') + '" class="w-4 h-4"></i>';
+        }
+
+        document.querySelectorAll('.accent-pick-btn').forEach(btn => {
+          const picked = btn.getAttribute('data-accent-pick') === state.accent;
+          btn.style.outline = picked ? '2px solid var(--accent)' : 'none';
+        });
+      }
+
+      function applyTranslations() {
+        document.getElementById('headerEyebrow').textContent = t('eyebrow');
+        document.getElementById('headerTitle').textContent = t('title');
+        document.getElementById('headerSubtitle').textContent = t('subtitle');
+        document.getElementById('langBadge').textContent = state.lang === 'bn' ? 'EN' : 'বাং';
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+      }
+
+      function getNextUpcomingTimer() {
+        const candidates = ['eye', 'water', 'posture'].filter(k => state.timers[k].enabled);
+        if (candidates.length === 0) return 'eye';
+        candidates.sort((a, b) => state.timers[a].remaining - state.timers[b].remaining);
+        return candidates[0];
+      }
+
+      function updateTimersUI() {
+        // Status pill
+        const statusDot = document.getElementById('statusDot');
+        const statusLabel = document.getElementById('statusLabel');
+        if (activeBreakModalType) {
+          statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          statusLabel.textContent = t('statusBreak');
+        } else if (state.masterPaused) {
+          statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          statusLabel.textContent = t('statusPaused');
+        } else {
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          statusLabel.textContent = t('statusActive');
+        }
+
+        // Now Bar
+        const nextType = getNextUpcomingTimer();
+        const nextMeta = getTypeMeta(nextType);
+        const nowIconWrap = document.getElementById('nowBarIconWrap');
+        nowIconWrap.style.background = nextMeta.bg;
+        nowIconWrap.style.color = nextMeta.color;
+        nowIconWrap.innerHTML = '<i data-lucide="' + nextMeta.icon + '" class="w-5 h-5"></i>';
+        document.getElementById('nowBarTag').textContent = t('nextBreak');
+        document.getElementById('nowBarTitle').innerHTML =
+          nextMeta.label + ' • <span class="tabular-nums" style="color:' + nextMeta.color + ';">' + formatTime(state.timers[nextType].remaining) + '</span>';
+
+        const nowPlayBtn = document.getElementById('nowBarPlayBtn');
+        nowPlayBtn.innerHTML = '<i data-lucide="' + (state.masterPaused ? 'play' : 'pause') + '" class="w-5 h-5"></i>';
+
+        // Hero Ring
+        const fType = state.focusType;
+        const fMeta = getTypeMeta(fType);
+        const total = Math.max(1, getIntervalSec(fType));
+        const rem = Math.min(total, Math.max(0, state.timers[fType].remaining));
+        const offset = HERO_CIRC * (1 - rem / total);
+
+        const ring = document.getElementById('heroRingProgress');
+        ring.setAttribute('stroke', fMeta.grad);
+        ring.style.strokeDasharray = String(HERO_CIRC);
+        ring.style.strokeDashoffset = String(offset);
+
+        const heroBadge = document.getElementById('heroIconBadge');
+        heroBadge.style.background = fMeta.bg;
+        heroBadge.style.color = fMeta.color;
+        heroBadge.innerHTML = '<i data-lucide="' + fMeta.icon + '" class="w-5 h-5"></i>';
+
+        document.getElementById('heroTimerDisplay').textContent = formatTime(rem);
+        document.getElementById('heroTimerCaption').textContent = state.lang === 'bn' ? fMeta.captionBn : fMeta.captionEn;
+
+        const cycleMin = fType === 'eye' ? state.settings.eyeMin : fType === 'water' ? state.settings.waterMin : state.settings.postureMin;
+        document.getElementById('heroCycleText').textContent =
+          state.lang === 'bn' ? ('প্রতি ' + cycleMin + ' মি.') : ('Every ' + cycleMin + 'm');
+
+        // Focus tabs styling
+        document.querySelectorAll('.focus-tab').forEach(btn => {
+          const active = btn.getAttribute('data-focus') === fType;
+          if (active) {
+            btn.style.background = 'var(--bg-surface)';
+            btn.style.color = fMeta.color;
+            btn.style.boxShadow = '0 2px 10px rgba(0,0,0,0.18)';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.color = 'var(--text-secondary)';
+            btn.style.boxShadow = 'none';
+          }
+        });
+
+        // Master button
+        const heroMasterBtn = document.getElementById('heroMasterBtn');
+        heroMasterBtn.innerHTML =
+          '<i data-lucide="' + (state.masterPaused ? 'play' : 'pause') + '" class="w-4 h-4"></i>' +
+          '<span>' + (state.masterPaused ? t('start') : t('pause')) + '</span>';
+
+        // Mini cards
+        ['eye', 'water', 'posture'].forEach(type => {
+          const max = Math.max(1, getIntervalSec(type));
+          const pct = Math.max(0, Math.min(100, (state.timers[type].remaining / max) * 100));
+          const cap = type.charAt(0).toUpperCase() + type.slice(1);
+          const timeEl = document.getElementById('mini' + cap + 'Time');
+          const barEl = document.getElementById('mini' + cap + 'Bar');
+          const mgrEl = document.getElementById('mgr' + cap + 'Time');
+          if (timeEl) timeEl.textContent = formatTime(state.timers[type].remaining);
+          if (barEl) barEl.style.width = pct.toFixed(1) + '%';
+          if (mgrEl) mgrEl.textContent = formatTime(state.timers[type].remaining);
+
+          const mgrToggle = document.querySelector('[data-mgr-toggle="' + type + '"]');
+          if (mgrToggle) {
+            const isPaused = state.masterPaused || state.timers[type].paused || !state.timers[type].enabled;
+            mgrToggle.innerHTML = '<i data-lucide="' + (isPaused ? 'play' : 'pause') + '" class="w-4 h-4"></i>';
+          }
+        });
+
+        document.getElementById('miniEyeCount').textContent = state.stats.eyeBreaks;
+        document.getElementById('miniWaterCount').textContent = state.stats.waterGlasses + '/' + state.settings.waterGoal;
+        document.getElementById('miniPostureCount').textContent = state.stats.postureChecks;
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderHydration() {
+        const g = state.stats.waterGlasses;
+        const goal = state.settings.waterGoal;
+        document.getElementById('hydrationGlasses').textContent = g;
+        document.getElementById('hydrationGoal').textContent = goal;
+        document.getElementById('hydrationMl').textContent = g * 250;
+        document.getElementById('hydrationTargetMl').textContent = goal * 250;
+
+        const grid = document.getElementById('waterSlotGrid');
+        const colsMobile = 4;
+        const colsDesktop = goal > 8 ? Math.ceil(goal / 2) : goal;
+        grid.className = '';
+        grid.style.setProperty('--water-cols', String(colsDesktop));
+        let html = '';
+        for (let i = 0; i < goal; i++) {
+          const filled = i < g;
+          html +=
+            '<button data-set-water="' + (i + 1) + '" class="btn-press h-9 rounded-xl flex items-center justify-center transition-all" ' +
+            'style="' + (filled ? 'background: rgba(6,182,212,0.22); color: #22D3EE; border: 1px solid rgba(34,211,238,0.45);' : 'background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle);') + '">' +
+            '<i data-lucide="' + (filled ? 'droplet' : 'plus') + '" class="w-4 h-4"></i>' +
+            '</button>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderStatsAndLogs() {
+        const eye = state.stats.eyeBreaks;
+        const water = state.stats.waterGlasses;
+        const posture = state.stats.postureChecks;
+        const goal = Math.max(1, state.settings.waterGoal);
+
+        document.getElementById('statEyeDone').textContent = eye;
+        document.getElementById('statWaterDone').textContent = water;
+        document.getElementById('statPostureDone').textContent = posture;
+
+        const eyeScore = Math.min(1, eye / 6);
+        const waterScore = Math.min(1, water / goal);
+        const postureScore = Math.min(1, posture / 5);
+        const totalScore = Math.round(((eyeScore + waterScore + postureScore) / 3) * 100);
+
+        document.getElementById('scoreValue').textContent = totalScore + '%';
+        const scoreRing = document.getElementById('scoreRingCircle');
+        scoreRing.style.strokeDasharray = String(SCORE_CIRC);
+        scoreRing.style.strokeDashoffset = String(SCORE_CIRC * (1 - totalScore / 100));
+
+        document.getElementById('totalActionsBadge').textContent =
+          (eye + water + posture) + (state.lang === 'bn' ? ' টি' : ' total');
+
+        // Chart
+        const maxVal = Math.max(1, eye, water, posture);
+        const chartEl = document.getElementById('activityChart');
+        const bars = [
+          { label: t('eyeShort'), val: eye, color: '#3B82F6', bg: 'rgba(59,130,246,0.16)' },
+          { label: t('waterShort'), val: water, color: '#22D3EE', bg: 'rgba(34,211,238,0.16)' },
+          { label: t('postureShort'), val: posture, color: '#34D399', bg: 'rgba(52,211,153,0.16)' }
+        ];
+        chartEl.innerHTML = bars.map(b => {
+          const h = Math.max(10, Math.round((b.val / maxVal) * 100));
+          return (
+            '<div class="flex-1 flex flex-col items-center justify-end h-full gap-1.5">' +
+              '<span class="tabular-nums text-xs font-bold" style="color:' + b.color + ';">' + b.val + '</span>' +
+              '<div class="w-full max-w-[74px] h-24 rounded-2xl flex items-end overflow-hidden" style="background:' + b.bg + ';">' +
+                '<div class="w-full rounded-2xl transition-all duration-500" style="height:' + h + '%; background:' + b.color + ';"></div>' +
+              '</div>' +
+              '<span class="text-xs font-semibold" style="color: var(--text-secondary);">' + b.label + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Logs
+        const logList = document.getElementById('activityLogList');
+        if (state.stats.logs.length === 0) {
+          logList.innerHTML = '<p class="text-xs text-center py-5" style="color: var(--text-secondary);">' + t('noLog') + '</p>';
+        } else {
+          logList.innerHTML = state.stats.logs.map(item => {
+            const meta = getTypeMeta(item.type);
+            const label = state.lang === 'bn' ? item.labelBn : item.labelEn;
+            return (
+              '<div class="oneui-card-elevated px-3.5 py-2.5 flex items-center justify-between gap-3">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:' + meta.bg + '; color:' + meta.color + ';">' +
+                    '<i data-lucide="' + meta.icon + '" class="w-4 h-4"></i>' +
+                  '</div>' +
+                  '<span class="text-xs sm:text-sm font-medium truncate">' + label + '</span>' +
+                '</div>' +
+                '<span class="tabular-nums text-[11px] font-semibold shrink-0" style="color: var(--text-secondary);">' + item.time + '</span>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderSettingsInputs() {
+        document.getElementById('inputEyeMin').value = state.settings.eyeMin;
+        document.getElementById('valEyeMin').textContent = state.settings.eyeMin;
+        document.getElementById('inputEyeSec').value = state.settings.eyeBreakSec;
+        document.getElementById('valEyeSec').textContent = state.settings.eyeBreakSec;
+        document.getElementById('inputWaterMin').value = state.settings.waterMin;
+        document.getElementById('valWaterMin').textContent = state.settings.waterMin;
+        document.getElementById('inputWaterGoal').value = state.settings.waterGoal;
+        document.getElementById('valWaterGoal').textContent = state.settings.waterGoal;
+        document.getElementById('inputPostureMin').value = state.settings.postureMin;
+        document.getElementById('valPostureMin').textContent = state.settings.postureMin;
+        document.getElementById('selectTone').value = state.tone;
+
+        const setSwitch = (id, val) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle('active', !!val);
+          el.setAttribute('aria-checked', String(!!val));
+        };
+        setSwitch('toggleEyeEnabled', state.timers.eye.enabled);
+        setSwitch('toggleWaterEnabled', state.timers.water.enabled);
+        setSwitch('togglePostureEnabled', state.timers.posture.enabled);
+        setSwitch('toggleAutoRestart', state.autoRestart);
+
+        const soundBtn = document.getElementById('soundToggleBtn');
+        soundBtn.innerHTML = '<i data-lucide="' + (state.soundOn ? 'volume-2' : 'volume-x') + '" class="w-4 h-4"></i>';
+      }
+
+      function renderTip() {
+        const list = TIPS[state.lang] || TIPS.bn;
+        const idx = state.tipIndex % list.length;
+        document.getElementById('dailyTipText').textContent = list[idx];
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.view-panel').forEach(p => {
+          p.classList.toggle('active', p.id === 'view-' + tabName);
+        });
+        document.querySelectorAll('.nav-pill-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-nav') === tabName;
+          btn.classList.toggle('active', isActive);
+          btn.style.color = isActive ? 'var(--accent)' : 'var(--text-secondary)';
+        });
+        saveState();
+      }
+
+      function closeBreakModal() {
+        if (eyeBreakInterval) {
+          clearInterval(eyeBreakInterval);
+          eyeBreakInterval = null;
+        }
+        activeBreakModalType = null;
+        const modal = document.getElementById('breakModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        updateTimersUI();
+      }
+
+      function completeBreak(type) {
+        if (type === 'eye') {
+          state.stats.eyeBreaks += 1;
+          addLog('eye', 'চোখের বিশ্রাম সম্পন্ন (২০-২০-২০)', 'Completed eye rest break');
+          showToast(state.lang === 'bn' ? 'চোখের বিশ্রাম সম্পন্ন হয়েছে' : 'Eye rest break completed', 'check-circle-2', 'bg-blue-500/20 text-blue-400');
+        } else if (type === 'water') {
+          state.stats.waterGlasses += 1;
+          addLog('water', '১ গ্লাস পানি পান সম্পন্ন (২৫০ ml)', 'Logged 1 glass of water (250 ml)');
+          showToast(state.lang === 'bn' ? 'পানি পানের হিসাব যুক্ত হয়েছে' : '1 glass of water logged', 'droplets', 'bg-cyan-500/20 text-cyan-400');
+        } else if (type === 'posture') {
+          state.stats.postureChecks += 1;
+          addLog('posture', 'পোশ্চার ও স্ট্রেচ চেক সম্পন্ন', 'Completed posture & stretch check');
+          showToast(state.lang === 'bn' ? 'পোশ্চার চেক সম্পন্ন হয়েছে' : 'Posture check completed', 'person-standing', 'bg-emerald-500/20 text-emerald-400');
+        }
+
+        if (state.autoRestart) {
+          state.timers[type].remaining = getIntervalSec(type);
+          state.timers[type].paused = false;
+        } else {
+          state.timers[type].remaining = getIntervalSec(type);
+          state.timers[type].paused = true;
+        }
+
+        saveState();
+        closeBreakModal();
+        renderHydration();
+        renderStatsAndLogs();
+        updateTimersUI();
+      }
+
+      function snoozeBreak(type) {
+        state.timers[type].remaining = 5 * 60;
+        state.timers[type].paused = false;
+        showToast(state.lang === 'bn' ? '৫ মিনিটের জন্য স্নুজ করা হয়েছে' : 'Snoozed for 5 minutes', 'alarm-clock', 'bg-amber-500/20 text-amber-400');
+        saveState();
+        closeBreakModal();
+        updateTimersUI();
+      }
+
+      function openBreakModal(type) {
+        if (eyeBreakInterval) {
+          clearInterval(eyeBreakInterval);
+          eyeBreakInterval = null;
+        }
+        activeBreakModalType = type;
+        playChime();
+
+        const modal = document.getElementById('breakModal');
+        const body = document.getElementById('breakModalBody');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        if (type === 'eye') {
+          let secLeft = state.settings.eyeBreakSec;
+          sendBrowserNotification(t('eyeRest'), state.lang === 'bn' ? '২০ ফুট দূরে তাকিয়ে চোখকে বিশ্রাম দিন' : 'Look 20 feet away to rest your eyes');
+          body.innerHTML =
+            '<div class="text-center space-y-5">' +
+              '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 text-blue-400 text-xs font-semibold">' +
+                '<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>' + t('eyeRest') + '</span>' +
+              '</div>' +
+              '<div class="relative w-40 h-40 mx-auto flex items-center justify-center">' +
+                '<div class="breathe-ring absolute inset-0 rounded-full bg-blue-500/20"></div>' +
+                '<div class="relative w-28 h-28 rounded-full oneui-card-elevated flex flex-col items-center justify-center border border-blue-400/40">' +
+                  '<span id="eyeCountdownNum" class="tabular-nums text-4xl font-bold text-blue-400">' + secLeft + '</span>' +
+                  '<span class="text-[11px]" style="color: var(--text-secondary);">' + t('secUnit') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="text-lg font-bold">' + (state.lang === 'bn' ? 'দূরের কোনো বস্তুতে তাকান' : 'Look at a distant object') + '</h3>' +
+                '<p class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">' + (state.lang === 'bn' ? 'স্ক্রিন থেকে চোখ সরিয়ে ২০ ফুট দূরে তাকিয়ে থাকুন এবং ধীরে ধীরে কয়েকবার চোখের পাতা ফেলুন।' : 'Focus 20 feet away from your screen and blink slowly to refresh your eyes.') + '</p>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+                '<button id="modalSnoozeBtn" class="btn-press h-11 rounded-2xl oneui-card-elevated text-sm font-semibold">' + (state.lang === 'bn' ? '৫ মি. স্নুজ' : 'Snooze 5m') + '</button>' +
+                '<button id="modalDoneBtn" class="btn-press h-11 rounded-2xl bg-blue-500 text-white text-sm font-bold">' + (state.lang === 'bn' ? 'সম্পন্ন করুন' : 'Complete') + '</button>' +
+              '</div>' +
+            '</div>';
+
+          eyeBreakInterval = setInterval(() => {
+            secLeft -= 1;
+            const numEl = document.getElementById('eyeCountdownNum');
+            if (numEl) numEl.textContent = Math.max(0, secLeft);
+            if (secLeft <= 0) {
+              clearInterval(eyeBreakInterval);
+              eyeBreakInterval = null;
+              playChime('crystal');
+              completeBreak('eye');
+            }
+          }, 1000);
+        } else if (type === 'water') {
+          sendBrowserNotification(t('waterBreak'), state.lang === 'bn' ? 'এক গ্লাস বিশুদ্ধ পানি পান করুন' : 'Drink a glass of water now');
+          body.innerHTML =
+            '<div class="text-center space-y-5">' +
+              '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-semibold">' +
+                '<i data-lucide="droplets" class="w-3.5 h-3.5"></i><span>' + t('waterBreak') + '</span>' +
+              '</div>' +
+              '<div class="w-24 h-24 rounded-3xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center mx-auto border border-cyan-400/30">' +
+                '<i data-lucide="cup-soda" class="w-11 h-11"></i>' +
+              '</div>' +
+              '<div>' +
+                '<h3 class="text-lg font-bold">' + (state.lang === 'bn' ? 'পানি পানের সময় হয়েছে' : 'Time to hydrate') + '</h3>' +
+                '<p class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">' + (state.lang === 'bn' ? 'কম্পিউটারের সামনে দীর্ঘক্ষণ বসলে পানিশূন্যতা দেখা দেয়। এখনই এক গ্লাস (২৫০ ml) পানি পান করুন।' : 'Long screen sessions can cause mild dehydration. Drink 1 glass (250 ml) of water now.') + '</p>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+                '<button id="modalSnoozeBtn" class="btn-press h-11 rounded-2xl oneui-card-elevated text-sm font-semibold">' + (state.lang === 'bn' ? '৫ মি. স্নুজ' : 'Snooze 5m') + '</button>' +
+                '<button id="modalDoneBtn" class="btn-press h-11 rounded-2xl bg-cyan-500 text-white text-sm font-bold">' + (state.lang === 'bn' ? 'পানি পান সম্পন্ন' : 'Log 1 Glass') + '</button>' +
+              '</div>' +
+            '</div>';
+        } else {
+          sendBrowserNotification(t('postureCheck'), state.lang === 'bn' ? 'মেরুদণ্ড সোজা করুন ও কাঁধ শিথিল রাখুন' : 'Straighten your spine and relax shoulders');
+          const checks = POSTURE_CHECKS[state.lang] || POSTURE_CHECKS.bn;
+          body.innerHTML =
+            '<div class="space-y-4">' +
+              '<div class="text-center">' +
+                '<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold mb-2">' +
+                  '<i data-lucide="person-standing" class="w-3.5 h-3.5"></i><span>' + t('postureCheck') + '</span>' +
+                '</div>' +
+                '<h3 class="text-lg font-bold">' + (state.lang === 'bn' ? 'বসার ভঙ্গি পরীক্ষা করুন' : 'Quick Ergonomic Check') + '</h3>' +
+              '</div>' +
+              '<div class="space-y-2">' +
+                checks.map((c, idx) =>
+                  '<label class="oneui-card-elevated p-3 flex items-center gap-3 cursor-pointer">' +
+                    '<input type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" ' + (idx === 0 ? 'checked' : '') + ' />' +
+                    '<i data-lucide="' + c.icon + '" class="w-4 h-4 text-emerald-400 shrink-0"></i>' +
+                    '<span class="text-xs sm:text-sm font-medium">' + c.text + '</span>' +
+                  '</label>'
+                ).join('') +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2.5 pt-1">' +
+                '<button id="modalSnoozeBtn" class="btn-press h-11 rounded-2xl oneui-card-elevated text-sm font-semibold">' + (state.lang === 'bn' ? '৫ মি. স্নুজ' : 'Snooze 5m') + '</button>' +
+                '<button id="modalDoneBtn" class="btn-press h-11 rounded-2xl bg-emerald-500 text-white text-sm font-bold">' + (state.lang === 'bn' ? 'চেক সম্পন্ন' : 'All Good') + '</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        document.getElementById('modalSnoozeBtn').addEventListener('click', () => snoozeBreak(type));
+        document.getElementById('modalDoneBtn').addEventListener('click', () => completeBreak(type));
+        if (window.lucide) lucide.createIcons();
+        updateTimersUI();
+      }
+
+      function startEngine() {
+        if (tickInterval) clearInterval(tickInterval);
+        tickInterval = setInterval(() => {
+          if (state.masterPaused || activeBreakModalType) return;
+
+          ['eye', 'water', 'posture'].forEach(type => {
+            const tm = state.timers[type];
+            if (!tm.enabled || tm.paused) return;
+            if (tm.remaining > 0) {
+              tm.remaining -= 1;
+            }
+            if (tm.remaining <= 0 && !activeBreakModalType) {
+              openBreakModal(type);
+            }
+          });
+          updateTimersUI();
+        }, 1000);
+      }
+
+      function exportJSON() {
+        try {
+          const payload = {
+            app: 'EyePulse',
+            exportedAt: new Date().toISOString(),
+            settings: state.settings,
+            stats: state.stats
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'eye-posture-report-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(state.lang === 'bn' ? 'রিপোর্ট ডাউনলোড হয়েছে' : 'Report exported as JSON', 'download', 'accent-soft-bg accent-text');
+        } catch (e) {
+          showToast(state.lang === 'bn' ? 'এক্সপোর্ট করা যায়নি' : 'Export unavailable', 'alert-circle', 'bg-rose-500/20 text-rose-400');
+        }
+      }
+
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-nav')));
+        });
+
+        // Focus selector
+        document.querySelectorAll('.focus-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.focusType = btn.getAttribute('data-focus');
+            saveState();
+            updateTimersUI();
+          });
+        });
+
+        // Mini cards select focus
+        document.querySelectorAll('[data-select-card]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.focusType = btn.getAttribute('data-select-card');
+            saveState();
+            updateTimersUI();
+          });
+        });
+
+        // Master play/pause
+        const toggleMaster = () => {
+          state.masterPaused = !state.masterPaused;
+          saveState();
+          updateTimersUI();
+          showToast(
+            state.masterPaused ? (state.lang === 'bn' ? 'টাইমার বিরাম দেওয়া হয়েছে' : 'Timers paused') : (state.lang === 'bn' ? 'টাইমার পুনরায় শুরু হয়েছে' : 'Timers resumed'),
+            state.masterPaused ? 'pause' : 'play',
+            'accent-soft-bg accent-text'
+          );
+        };
+        document.getElementById('heroMasterBtn').addEventListener('click', toggleMaster);
+        document.getElementById('nowBarPlayBtn').addEventListener('click', toggleMaster);
+
+        // Hero Reset
+        document.getElementById('heroResetBtn').addEventListener('click', () => {
+          state.timers[state.focusType].remaining = getIntervalSec(state.focusType);
+          saveState();
+          updateTimersUI();
+          showToast(state.lang === 'bn' ? 'টাইমার রিসেট হয়েছে' : 'Timer reset', 'rotate-ccw', 'accent-soft-bg accent-text');
+        });
+
+        // Break Now
+        document.getElementById('heroBreakNowBtn').addEventListener('click', () => openBreakModal(state.focusType));
+        document.getElementById('nowBarTriggerBtn').addEventListener('click', () => openBreakModal(getNextUpcomingTimer()));
+        document.getElementById('closeBreakModalBtn').addEventListener('click', closeBreakModal);
+
+        // Top toolbar toggles
+        document.getElementById('langToggleBtn').addEventListener('click', () => {
+          state.lang = state.lang === 'bn' ? 'en' : 'bn';
+          saveState();
+          applyTranslations();
+          renderTip();
+          renderHydration();
+          renderStatsAndLogs();
+          updateTimersUI();
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          saveState();
+          renderSettingsInputs();
+          if (state.soundOn) playChime();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState();
+          applyThemeAndAccent();
+          if (window.lucide) lucide.createIcons();
+        });
+
+        // Water actions
+        document.getElementById('addWaterBtn').addEventListener('click', () => {
+          state.stats.waterGlasses += 1;
+          addLog('water', '১ গ্লাস পানি পান যুক্ত (২৫০ ml)', 'Added 1 glass of water (250 ml)');
+          playChime('crystal');
+          saveState();
+          renderHydration();
+          renderStatsAndLogs();
+          updateTimersUI();
+        });
+
+        document.getElementById('undoWaterBtn').addEventListener('click', () => {
+          if (state.stats.waterGlasses > 0) {
+            state.stats.waterGlasses -= 1;
+            saveState();
+            renderHydration();
+            renderStatsAndLogs();
+            updateTimersUI();
+          }
+        });
+
+        document.getElementById('waterSlotGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-set-water]');
+          if (!btn) return;
+          const val = parseInt(btn.getAttribute('data-set-water'), 10);
+          if (!Number.isNaN(val)) {
+            state.stats.waterGlasses = val;
+            saveState();
+            renderHydration();
+            renderStatsAndLogs();
+            updateTimersUI();
+          }
+        });
+
+        // Next tip
+        document.getElementById('nextTipBtn').addEventListener('click', () => {
+          state.tipIndex += 1;
+          saveState();
+          renderTip();
+        });
+
+        // Timers manager buttons
+        document.querySelectorAll('[data-mgr-reset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-mgr-reset');
+            state.timers[type].remaining = getIntervalSec(type);
+            saveState();
+            updateTimersUI();
+          });
+        });
+
+        document.querySelectorAll('[data-mgr-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-mgr-toggle');
+            state.timers[type].paused = !state.timers[type].paused;
+            saveState();
+            updateTimersUI();
+          });
+        });
+
+        document.querySelectorAll('[data-mgr-now]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openBreakModal(btn.getAttribute('data-mgr-now'));
+          });
+        });
+
+        // Quick presets
+        document.querySelectorAll('[data-preset-type]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-preset-type');
+            const val = parseInt(btn.getAttribute('data-preset-val'), 10);
+            if (type === 'eye') state.settings.eyeMin = val;
+            if (type === 'water') state.settings.waterMin = val;
+            if (type === 'posture') state.settings.postureMin = val;
+            state.timers[type].remaining = val * 60;
+            saveState();
+            renderSettingsInputs();
+            updateTimersUI();
+            showToast(val + (state.lang === 'bn' ? ' মিনিট সেট করা হয়েছে' : ' min interval set'), 'timer', 'accent-soft-bg accent-text');
+          });
+        });
+
+        // Switches
+        const wireSwitch = (id, getter, setter) => {
+          const el = document.getElementById(id);
+          el.addEventListener('click', () => {
+            setter(!getter());
+            saveState();
+            renderSettingsInputs();
+            updateTimersUI();
+          });
+        };
+        wireSwitch('toggleEyeEnabled', () => state.timers.eye.enabled, v => state.timers.eye.enabled = v);
+        wireSwitch('toggleWaterEnabled', () => state.timers.water.enabled, v => state.timers.water.enabled = v);
+        wireSwitch('togglePostureEnabled', () => state.timers.posture.enabled, v => state.timers.posture.enabled = v);
+        wireSwitch('toggleAutoRestart', () => state.autoRestart, v => state.autoRestart = v);
+
+        // Sliders
+        document.getElementById('inputEyeMin').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.settings.eyeMin = v;
+          state.timers.eye.remaining = v * 60;
+          document.getElementById('valEyeMin').textContent = v;
+          saveState();
+          updateTimersUI();
+        });
+        document.getElementById('inputEyeSec').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.settings.eyeBreakSec = v;
+          document.getElementById('valEyeSec').textContent = v;
+          saveState();
+        });
+        document.getElementById('inputWaterMin').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.settings.waterMin = v;
+          state.timers.water.remaining = v * 60;
+          document.getElementById('valWaterMin').textContent = v;
+          saveState();
+          updateTimersUI();
+        });
+        document.getElementById('inputWaterGoal').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.settings.waterGoal = v;
+          document.getElementById('valWaterGoal').textContent = v;
+          saveState();
+          renderHydration();
+          renderStatsAndLogs();
+          updateTimersUI();
+        });
+        document.getElementById('inputPostureMin').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.settings.postureMin = v;
+          state.timers.posture.remaining = v * 60;
+          document.getElementById('valPostureMin').textContent = v;
+          saveState();
+          updateTimersUI();
+        });
+
+        // Tone select & test
+        document.getElementById('selectTone').addEventListener('change', (e) => {
+          state.tone = e.target.value;
+          saveState();
+          playChime(state.tone);
+        });
+        document.getElementById('testSoundBtn').addEventListener('click', () => playChime(state.tone));
+
+        // Browser notification permission
+        document.getElementById('requestNotifBtn').addEventListener('click', async () => {
+          const statusText = document.getElementById('notifStatusText');
+          try {
+            if (!('Notification' in window)) {
+              statusText.textContent = state.lang === 'bn' ? 'এই ব্রাউজারে সাপোর্ট নেই' : 'Not supported in this browser';
+              return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+              statusText.textContent = state.lang === 'bn' ? 'নোটিফিকেশন চালু আছে' : 'Notifications enabled';
+              showToast(state.lang === 'bn' ? 'নোটিফিকেশন চালু হয়েছে' : 'Notifications enabled', 'bell-ring', 'bg-emerald-500/20 text-emerald-400');
+            } else {
+              statusText.textContent = state.lang === 'bn' ? 'অনুমতি দেওয়া হয়নি' : 'Permission denied';
+            }
+          } catch (e) {
+            statusText.textContent = state.lang === 'bn' ? 'প্রিভিউ মোডে ব্লকড' : 'Blocked in preview mode';
+          }
+        });
+
+        // Accent color picker
+        document.querySelectorAll('.accent-pick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.accent = btn.getAttribute('data-accent-pick');
+            saveState();
+            applyThemeAndAccent();
+            updateTimersUI();
+          });
+        });
+
+        // Export JSON
+        document.getElementById('exportStatsBtn').addEventListener('click', exportJSON);
+
+        // Reset data modal
+        const resetModal = document.getElementById('resetConfirmModal');
+        document.getElementById('openResetModalBtn').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+          state.stats = {
+            date: new Date().toDateString(),
+            eyeBreaks: 0,
+            waterGlasses: 0,
+            postureChecks: 0,
+            logs: []
+          };
+          state.timers.eye.remaining = getIntervalSec('eye');
+          state.timers.water.remaining = getIntervalSec('water');
+          state.timers.posture.remaining = getIntervalSec('posture');
+          saveState();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          renderHydration();
+          renderStatsAndLogs();
+          updateTimersUI();
+          showToast(state.lang === 'bn' ? 'আজকের ডেটা রিসেট হয়েছে' : 'Today data cleared', 'check', 'accent-soft-bg accent-text');
+        });
+      }
+
+      // Initialize app
+      applyThemeAndAccent();
+      applyTranslations();
+      renderSettingsInputs();
+      renderTip();
+      renderHydration();
+      renderStatsAndLogs();
+      switchTab(state.activeTab || 'dashboard');
+      updateTimersUI();
+      bindEvents();
+      startEngine();
+    })();
+  </script>
+</body>
+</html>
