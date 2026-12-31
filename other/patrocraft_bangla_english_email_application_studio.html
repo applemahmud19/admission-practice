@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PatroCraft — Bangla & English Email & Application Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', 'sans-serif'],
+            bn: ['Hind Siliguri', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            one: {
+              blue: '#3B82F6',
+              electric: '#5294FF',
+              indigo: '#6366F1',
+              cyan: '#06B6D4',
+              darkBg: '#06080D',
+              darkSurface: '#10141D',
+              darkCard: '#161C28',
+              darkHover: '#1E2636',
+              lightBg: '#F1F4F9',
+              lightSurface: '#FFFFFF',
+              lightCard: '#F8FAFD',
+            }
+          },
+          borderRadius: {
+            'one': '28px',
+            'one-lg': '34px',
+            'one-sm': '18px',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F1F4F9;
+      --bg-surface: rgba(255, 255, 255, 0.88);
+      --bg-elevated: #FFFFFF;
+      --bg-input: #F3F6FB;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(59, 130, 246, 0.35);
+      --text-primary: #0B1220;
+      --text-secondary: #526077;
+      --text-muted: #7C8AA1;
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --accent-glow: rgba(59, 130, 246, 0.22);
+      --shadow-card: 0 12px 32px -12px rgba(15, 23, 42, 0.08), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+    }
+
+    html {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg-canvas: #05070C;
+      --bg-surface: rgba(16, 20, 29, 0.82);
+      --bg-elevated: #141924;
+      --bg-input: #0D111A;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(82, 148, 255, 0.42);
+      --text-primary: #F3F6FC;
+      --text-secondary: #A1B0C7;
+      --text-muted: #6C7B93;
+      --accent: #5294FF;
+      --accent-soft: rgba(82, 148, 255, 0.14);
+      --accent-glow: rgba(82, 148, 255, 0.28);
+      --shadow-card: 0 20px 50px -20px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Futuristic One UI Ambient Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(110px);
+      opacity: 0.22;
+      transition: opacity 0.4s ease;
+    }
+    html:not(.dark) .ambient-orb {
+      opacity: 0.14;
+    }
+    .orb-1 {
+      width: 440px; height: 440px;
+      top: -120px; left: -100px;
+      background: radial-gradient(circle, #3B82F6 0%, transparent 70%);
+    }
+    .orb-2 {
+      width: 380px; height: 380px;
+      top: 18%; right: -120px;
+      background: radial-gradient(circle, #6366F1 0%, transparent 70%);
+    }
+    .orb-3 {
+      width: 360px; height: 360px;
+      bottom: -140px; left: 32%;
+      background: radial-gradient(circle, #06B6D4 0%, transparent 70%);
+    }
+
+    /* One UI Surfaces */
+    .one-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 28px;
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+    }
+    .one-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .one-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .one-card.active {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(99, 102, 241, 0.08));
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-glow), 0 10px 28px -12px var(--accent-glow);
+    }
+
+    .one-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 18px;
+      transition: all 0.2s ease;
+    }
+    .one-input::placeholder {
+      color: var(--text-muted);
+    }
+    .one-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .one-btn {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+    .one-btn:active {
+      transform: scale(0.96);
+    }
+
+    .one-btn-primary {
+      background: linear-gradient(135deg, #3B82F6 0%, #6366F1 100%);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px -8px rgba(59, 130, 246, 0.55);
+    }
+    .one-btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 28px -8px rgba(59, 130, 246, 0.7);
+    }
+
+    /* Placeholder highlight inside preview */
+    .ph-token {
+      background: rgba(245, 158, 11, 0.18);
+      color: #F59E0B;
+      border: 1px dashed rgba(245, 158, 11, 0.5);
+      border-radius: 6px;
+      padding: 0 5px;
+      font-weight: 600;
+    }
+    html:not(.dark) .ph-token {
+      background: rgba(217, 119, 6, 0.12);
+      color: #B45309;
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    /* Clean One UI style scrollbars (hidden when idle, smooth scrolling everywhere) */
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Segmented Pill */
+    .seg-active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -6px var(--accent-glow);
+    }
+
+    /* Preview document paper */
+    .doc-preview {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+      line-height: 1.78;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .doc-preview:focus {
+      outline: none;
+    }
+
+    /* Hide scrollbar for pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile bottom safe dock */
+    @media (max-width: 1023px) {
+      body { padding-bottom: 92px; }
+    }
+
+    /* Clean Print Styles */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+      .no-print, .ambient-bg {
+        display: none !important;
+      }
+      #printArea {
+        font-family: 'Kalpurush', 'Hind Siliguri', 'Inter', sans-serif !important;
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #FFFFFF !important;
+        color: #111827 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 28px 36px !important;
+        font-size: 14px !important;
+        line-height: 1.8 !important;
+      }
+      .ph-token {
+        background: transparent !important;
+        border: none !important;
+        color: #111827 !important;
+        padding: 0 !important;
+      }
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500/30">
+  <!-- Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- App Container -->
+  <div class="relative z-10 max-w-[1500px] mx-auto px-3 sm:px-5 lg:px-6 pt-3.5 sm:pt-5 pb-5 lg:pb-6">
+
+    <!-- One UI Top Viewing Header -->
+    <header class="no-print mb-4 lg:mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-[15px] bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/>
+                <path d="M4 8l8 5 8-5"/>
+                <path d="M12 13v5"/>
+              </svg>
+            </div>
+            <h1 id="uiAppTitle" class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-none">
+              পত্রলিপি
+            </h1>
+          </div>
+          <p id="uiAppSubtitle" class="text-xs sm:text-sm leading-snug max-w-3xl" style="color: var(--text-secondary);">
+            ছুটির আবেদন, চাকরির আবেদন ও ফর্মাল মেসেজ মুহূর্তেই তৈরি করুন বাংলা ও ইংরেজিতে।
+          </p>
+        </div>
+
+        <!-- Header Control Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:overflow-visible shrink-0">
+          <!-- Language Segmented Switch -->
+          <div class="one-panel shrink-0 !rounded-full p-1 inline-flex items-center gap-0.5" role="group" aria-label="Language">
+            <button id="langBtnBn" type="button" class="one-btn seg-active px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+              <span>বাংলা</span>
+            </button>
+            <button id="langBtnEn" type="button" class="one-btn px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5" style="color: var(--text-secondary);">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+              <span>English</span>
+            </button>
+          </div>
+
+          <!-- New Custom Template -->
+          <button id="openCustomModalBtn" type="button" class="one-btn one-panel shrink-0 whitespace-nowrap !rounded-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 hover:border-blue-500/50">
+            <i data-lucide="file-plus-2" class="w-4 h-4 text-blue-400"></i>
+            <span id="uiNewTemplateBtn">নতুন টেমপ্লেট</span>
+          </button>
+
+          <!-- History Drawer Trigger -->
+          <button id="openHistoryBtn" type="button" class="one-btn one-panel shrink-0 whitespace-nowrap !rounded-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 hover:border-blue-500/50 relative">
+            <i data-lucide="clock-4" class="w-4 h-4 text-indigo-400"></i>
+            <span id="uiHistoryBtn">ড্রাফট</span>
+            <span id="historyBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggleBtn" type="button" class="one-btn one-panel shrink-0 !rounded-full w-10 h-10 inline-flex items-center justify-center hover:border-blue-500/50" aria-label="Toggle theme" title="Toggle theme">
+            <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile switcher moved to fixed bottom capsule dock for thumb reachability -->
+    </header>
+
+    <!-- Main 3-Pane One UI Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)_minmax(0,1.2fr)] xl:grid-cols-[316px_minmax(0,1fr)_minmax(0,1.28fr)] gap-4 items-stretch">
+
+      <!-- PANE 1: Template Explorer -->
+      <section id="paneTemplates" class="no-print min-w-0 one-panel p-3.5 sm:p-4 flex flex-col lg:h-[calc(100vh-146px)] lg:min-h-[560px]">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-sm font-bold tracking-wide uppercase flex items-center gap-2" style="color: var(--text-secondary);">
+            <i data-lucide="layers" class="w-4 h-4 text-blue-400"></i>
+            <span id="uiTemplatesHeading">টেমপ্লেট লাইব্রেরি</span>
+          </h2>
+          <span id="templateCountPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--accent-soft); color: var(--accent);">12</span>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative mb-3">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+          <input id="templateSearch" type="text" class="one-input w-full pl-10 pr-9 py-2.5 text-sm" placeholder="টেমপ্লেট খুঁজুন..." />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-slate-500/20" aria-label="Clear search">
+            <i data-lucide="x" class="w-3.5 h-3.5" style="color: var(--text-muted);"></i>
+          </button>
+        </div>
+
+        <!-- Category Pills + Filter Dropdown -->
+        <div class="relative mb-3">
+          <div id="categoryPills" class="grid grid-cols-3 gap-1.5"></div>
+          <div id="filterDropdown" class="hidden absolute left-0 right-0 top-full mt-2 z-30 p-2.5 rounded-[20px] border shadow-2xl backdrop-blur-xl space-y-1.5" style="background: var(--bg-elevated); border-color: var(--border-strong);"></div>
+        </div>
+
+        <!-- Template List -->
+        <div id="templateList" class="space-y-2 overflow-y-auto no-scrollbar flex-1 min-h-0"></div>
+      </section>
+
+      <!-- PANE 2: Smart Form Builder -->
+      <section id="paneEditor" class="no-print min-w-0 hidden lg:flex flex-col one-panel p-3.5 sm:p-4 lg:h-[calc(100vh-146px)] lg:min-h-[560px] overflow-y-auto no-scrollbar">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="activeCategoryChip" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--accent-soft); color: var(--accent);"></span>
+              <button id="favTemplateBtn" type="button" class="one-btn p-1 rounded-full hover:bg-slate-500/15" title="Favorite template" aria-label="Favorite template">
+                <i id="favTemplateIcon" data-lucide="bookmark" class="w-4 h-4" style="color: var(--text-muted);"></i>
+              </button>
+            </div>
+            <h2 id="activeTemplateTitle" class="text-lg font-bold leading-snug truncate"></h2>
+          </div>
+
+          <button id="resetFieldsBtn" type="button" class="one-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span id="uiResetBtn">রিসেট</span>
+          </button>
+        </div>
+
+        <!-- Mode & Tone Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+          <div class="p-1.5 rounded-[18px] border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            <div class="text-[10px] font-semibold uppercase tracking-wider px-2 pb-1" style="color: var(--text-muted);" id="uiFormatLabel">ফরম্যাট</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button type="button" data-format="email" class="format-btn seg-active one-btn py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                <span id="uiFmtEmail">ইমেইল</span>
+              </button>
+              <button type="button" data-format="letter" class="format-btn one-btn py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1" style="color: var(--text-secondary);">
+                <i data-lucide="file-signature" class="w-3.5 h-3.5"></i>
+                <span id="uiFmtLetter">আবেদনপত্র</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-1.5 rounded-[18px] border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            <div class="text-[10px] font-semibold uppercase tracking-wider px-2 pb-1" style="color: var(--text-muted);" id="uiToneLabel">টোন</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-tone="formal" class="tone-btn seg-active one-btn py-1.5 rounded-xl text-[11px] font-semibold">
+                <span id="uiToneFormal">ফর্মাল</span>
+              </button>
+              <button type="button" data-tone="polite" class="tone-btn one-btn py-1.5 rounded-xl text-[11px] font-semibold" style="color: var(--text-secondary);">
+                <span id="uiTonePolite">ভদ্র</span>
+              </button>
+              <button type="button" data-tone="concise" class="tone-btn one-btn py-1.5 rounded-xl text-[11px] font-semibold" style="color: var(--text-secondary);">
+                <span id="uiToneConcise">সংক্ষিপ্ত</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Fields Container -->
+        <div id="dynamicFields" class="space-y-3.5"></div>
+
+        <!-- Saved Sender Profile Toggle -->
+        <div class="mt-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+          <button id="toggleSenderProfileBtn" type="button" class="w-full flex items-center justify-between text-xs font-semibold py-1.5" style="color: var(--text-secondary);">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="user-round-cog" class="w-4 h-4 text-cyan-400"></i>
+              <span id="uiSenderProfileHeading">প্রেরকের সংরক্ষিত তথ্য</span>
+            </span>
+            <i id="senderChevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+          </button>
+          <div id="senderProfileBox" class="hidden mt-3 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);" id="uiLblMyName">আপনার নাম</label>
+                <input id="profName" type="text" class="one-input w-full px-3.5 py-2 text-sm" placeholder="তানভীর আহমেদ" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);" id="uiLblMyRole">পদবি / শ্রেণি</label>
+                <input id="profRole" type="text" class="one-input w-full px-3.5 py-2 text-sm" placeholder="সফটওয়্যার ইঞ্জিনিয়ার" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);" id="uiLblMyPhone">ফোন নম্বর</label>
+                <input id="profPhone" type="text" class="one-input w-full px-3.5 py-2 text-sm" placeholder="+880 17XX-XXXXXX" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);" id="uiLblMyEmail">ইমেইল ঠিকানা</label>
+                <input id="profEmail" type="email" class="one-input w-full px-3.5 py-2 text-sm" placeholder="name@example.com" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium mb-1" style="color: var(--text-muted);" id="uiLblMyOrg">প্রতিষ্ঠান / বিভাগ (ঐচ্ছিক)</label>
+              <input id="profOrg" type="text" class="one-input w-full px-3.5 py-2 text-sm" placeholder="প্রতিষ্ঠানের নাম" />
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px]" style="color: var(--text-muted);" id="uiProfHint">ব্রাউজারে সংরক্ষিত থাকবে</span>
+              <button id="saveProfileBtn" type="button" class="one-btn px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5" style="background: var(--accent-soft); color: var(--accent);">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                <span id="uiSaveProfileBtn">প্রোফাইল সেভ করুন</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANE 3: Live Preview & Actions -->
+      <section id="panePreview" class="min-w-0 hidden lg:flex flex-col one-panel p-3.5 sm:p-4 lg:h-[calc(100vh-146px)] lg:min-h-[560px]">
+        <!-- Preview Header Controls -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/60"></span>
+            <h2 id="uiPreviewHeading" class="text-sm font-bold tracking-wide uppercase" style="color: var(--text-secondary);">লাইভ প্রিভিউ</h2>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Highlight Unfilled Toggle -->
+            <button id="toggleHighlightBtn" type="button" class="one-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border" style="background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent);" title="Highlight missing fields">
+              <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
+              <span id="uiHighlightBtn">ফাঁকা হাইলাইট</span>
+            </button>
+
+            <!-- Direct Edit Toggle -->
+            <button id="toggleEditBtn" type="button" class="one-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
+              <span id="uiEditModeBtn">এডিট</span>
+            </button>
+
+            <!-- Font Size Controls -->
+            <div class="inline-flex items-center rounded-full border px-1 py-0.5" style="border-color: var(--border-subtle); background: var(--bg-input);">
+              <button id="fontMinusBtn" type="button" class="p-1 rounded-full hover:bg-slate-500/20" aria-label="Decrease font size">
+                <i data-lucide="minus" class="w-3 h-3"></i>
+              </button>
+              <span id="fontSizeLabel" class="text-[11px] font-semibold px-1.5 min-w-[28px] text-center">14</span>
+              <button id="fontPlusBtn" type="button" class="p-1 rounded-full hover:bg-slate-500/20" aria-label="Increase font size">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Bar (Email Mode) -->
+        <div id="subjectBar" class="no-print mb-3 p-3 rounded-[18px] border flex items-center justify-between gap-2" style="background: var(--bg-input); border-color: var(--border-subtle);">
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-semibold uppercase tracking-wider mb-0.5" style="color: var(--text-muted);" id="uiSubjectLabel">বিষয় (Subject)</div>
+            <div id="previewSubject" class="text-sm font-semibold truncate"></div>
+          </div>
+          <button id="copySubjectBtn" type="button" class="one-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="uiCopySubBtn">কপি</span>
+          </button>
+        </div>
+
+        <!-- Edit Mode Notice -->
+        <div id="editModeNotice" class="no-print hidden mb-2.5 px-3 py-2 rounded-2xl text-xs font-medium flex items-center justify-between gap-2 border" style="background: rgba(99,102,241,0.12); border-color: rgba(99,102,241,0.35); color: #818CF8;">
+          <span class="inline-flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            <span id="uiEditNoticeText">সরাসরি এডিট চালু আছে। ফর্মে পরিবর্তন করলে অটো আপডেট রিসেট হবে।</span>
+          </span>
+          <button id="syncFromFormBtn" type="button" class="underline font-semibold shrink-0">সিঙ্ক</button>
+        </div>
+
+        <!-- Document Preview Surface -->
+        <div class="flex-1 min-h-[250px] lg:min-h-0 overflow-y-auto no-scrollbar rounded-[22px] border p-4 sm:p-5" style="background: var(--bg-elevated); border-color: var(--border-subtle);">
+          <div id="printArea">
+            <div id="printSubjectLine" class="hidden print:block font-bold mb-3 pb-2 border-b border-slate-300"></div>
+            <div id="previewBody" class="doc-preview text-[14px]" contenteditable="false" spellcheck="false"></div>
+          </div>
+        </div>
+
+        <!-- Stats & Missing Field Bar -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px]" style="color: var(--text-muted);">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="type" class="w-3.5 h-3.5"></i>
+              <span id="wordCountText">0 words</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
+              <span id="charCountText">0 chars</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              <span id="readTimeText">1 min</span>
+            </span>
+          </div>
+          <div id="missingCountBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold" style="background: rgba(245,158,11,0.16); color: #F59E0B;">
+            <i data-lucide="alert-circle" class="w-3 h-3"></i>
+            <span id="missingCountText">0 missing</span>
+          </div>
+        </div>
+
+        <!-- Primary Action Dock -->
+        <div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5">
+          <button id="copyAllBtn" type="button" class="one-btn one-btn-primary col-span-2 py-3 px-4 rounded-[18px] text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span id="uiCopyAllBtn">সম্পূর্ণ কপি করুন</span>
+          </button>
+
+          <button id="saveDraftBtn" type="button" class="one-btn py-3 px-3 rounded-[18px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            <i data-lucide="bookmark-plus" class="w-4 h-4 text-indigo-400"></i>
+            <span id="uiSaveDraftBtn">সেভ</span>
+          </button>
+
+          <button id="downloadTxtBtn" type="button" class="one-btn py-3 px-3 rounded-[18px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 border" style="background: var(--bg-input); border-color: var(--border-subtle);">
+            <i data-lucide="download" class="w-4 h-4 text-cyan-400"></i>
+            <span id="uiDownloadBtn">TXT</span>
+          </button>
+        </div>
+
+        <div class="no-print grid grid-cols-2 gap-2 mt-2">
+          <button id="openMailtoBtn" type="button" class="one-btn py-2.5 px-3 rounded-[16px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 border" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">
+            <i data-lucide="send" class="w-3.5 h-3.5 text-blue-400"></i>
+            <span id="uiMailAppBtn">মেইল অ্যাপে খুলুন</span>
+          </button>
+          <button id="printBtn" type="button" class="one-btn py-2.5 px-3 rounded-[16px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 border" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="uiPrintBtn">প্রিন্ট / PDF</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- History / Drafts Slide-Over Drawer -->
+  <div id="historyDrawerBackdrop" class="no-print fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-sm transition-opacity"></div>
+  <aside id="historyDrawer" class="no-print fixed top-0 right-0 z-50 h-full w-full max-w-md translate-x-full transition-transform duration-300 ease-out one-panel !rounded-r-none !rounded-l-[32px] p-5 flex flex-col">
+    <div class="flex items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--border-subtle);">
+      <h3 class="text-lg font-bold inline-flex items-center gap-2">
+        <i data-lucide="clock-4" class="w-5 h-5 text-indigo-400"></i>
+        <span id="uiHistoryTitle">সংরক্ষিত ড্রাফটসমূহ</span>
+      </h3>
+      <button id="closeHistoryBtn" type="button" class="one-btn w-9 h-9 rounded-full inline-flex items-center justify-center border" style="border-color: var(--border-subtle);">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="historyList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+    <div class="pt-3 mt-3 border-t flex justify-end" style="border-color: var(--border-subtle);">
+      <button id="clearAllHistoryBtn" type="button" class="one-btn px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 text-rose-400 border border-rose-500/30 hover:bg-rose-500/10">
+        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        <span id="uiClearHistoryBtn">সব ড্রাফট মুছুন</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Custom Template Modal -->
+  <div id="customModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="one-panel w-full max-w-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold inline-flex items-center gap-2">
+          <i data-lucide="file-plus-2" class="w-5 h-5 text-blue-400"></i>
+          <span id="uiCustomModalTitle">নতুন কাস্টম টেমপ্লেট</span>
+        </h3>
+        <button id="closeCustomModalBtn" type="button" class="one-btn w-9 h-9 rounded-full inline-flex items-center justify-center border" style="border-color: var(--border-subtle);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" id="uiCustomNameLbl">টেমপ্লেটের নাম</label>
+            <input id="customNameInput" type="text" class="one-input w-full px-3.5 py-2.5 text-sm" placeholder="e.g. Salary Advance Request" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" id="uiCustomCatLbl">ক্যাটাগরি</label>
+            <select id="customCatInput" class="one-input w-full px-3.5 py-2.5 text-sm">
+              <option value="leave">Leave / ছুটি</option>
+              <option value="job">Job / চাকরি</option>
+              <option value="formal">Formal / ফর্মাল</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" id="uiCustomSubLbl">বিষয় (Subject)</label>
+          <input id="customSubjectInput" type="text" class="one-input w-full px-3.5 py-2.5 text-sm" placeholder="Request for {{topic}}" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold" style="color: var(--text-secondary);" id="uiCustomBodyLbl">টেমপ্লেট বডি</label>
+            <span class="text-[11px]" style="color: var(--text-muted);" id="uiCustomHint">ব্যবহার করুন: {{name}}, {{recipient}}, {{date}}, {{reason}}</span>
+          </div>
+          <textarea id="customBodyInput" rows="7" class="one-input w-full px-3.5 py-2.5 text-sm leading-relaxed" placeholder="Dear {{recipient}},&#10;&#10;I am writing regarding {{reason}}.&#10;&#10;Sincerely,&#10;{{name}}"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancelCustomBtn" type="button" class="one-btn px-4 py-2.5 rounded-full text-xs font-semibold border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+            <span id="uiCancelBtn">বাতিল</span>
+          </button>
+          <button id="saveCustomTemplateBtn" type="button" class="one-btn one-btn-primary px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span id="uiSaveCustomBtn">টেমপ্লেট যুক্ত করুন</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 PDF & Print Preview Modal -->
+  <div id="pdfModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overscroll-contain">
+    <div class="one-panel w-full max-w-3xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b shrink-0" style="border-color: var(--border-subtle);">
+        <h3 class="text-base sm:text-lg font-bold inline-flex items-center gap-2">
+          <i data-lucide="file-down" class="w-5 h-5 text-emerald-400"></i>
+          <span id="uiPdfModalTitle">A4 প্রিন্ট ও PDF প্রিভিউ</span>
+        </h3>
+        <button id="closePdfModalBtn" type="button" class="one-btn w-9 h-9 rounded-full inline-flex items-center justify-center border shrink-0" style="border-color: var(--border-subtle);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable White A4 Sheet Preview -->
+      <div id="pdfScrollWrap" class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-[20px] p-3 sm:p-5 bg-slate-950/50">
+        <div id="a4Sheet" class="mx-auto w-full max-w-[680px] bg-white text-slate-900 rounded-xl shadow-2xl p-6 sm:p-10 h-fit" style="font-family: 'Kalpurush', 'Hind Siliguri', 'Inter', system-ui, sans-serif; line-height: 1.82;">
+          <div id="a4SubjectBlock" class="hidden mb-4 pb-3 border-b border-slate-300 text-[15px] font-bold text-slate-900"></div>
+          <div id="a4BodyContent" class="whitespace-pre-wrap break-words text-[14px] sm:text-[14.5px] text-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- Modal Action Footer -->
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-3.5 mt-3 border-t shrink-0" style="border-color: var(--border-subtle);">
+        <button id="pdfNativePrintBtn" type="button" class="one-btn px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 border" style="background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-primary);">
+          <i data-lucide="printer" class="w-4 h-4 text-blue-400"></i>
+          <span id="uiPdfNativePrintBtn">প্রিন্ট করুন</span>
+        </button>
+        <button id="pdfDownloadNowBtn" type="button" class="one-btn one-btn-primary px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+          <i id="pdfDownloadIcon" data-lucide="download" class="w-4 h-4"></i>
+          <span id="uiPdfDownloadBtn">PDF ডাউনলোড করুন</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Navigation Dock -->
+  <nav id="mobileBottomDock" class="no-print lg:hidden fixed bottom-3 left-3 right-3 z-30 max-w-md mx-auto">
+    <div class="one-panel !rounded-full p-1.5 grid grid-cols-3 gap-1 shadow-2xl">
+      <button type="button" data-mobile-tab="templates" class="mobile-tab-btn seg-active one-btn py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5">
+        <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+        <span id="uiMobTemplates" class="truncate">টেমপ্লেট</span>
+      </button>
+      <button type="button" data-mobile-tab="editor" class="mobile-tab-btn one-btn py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5" style="color: var(--text-secondary);">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+        <span id="uiMobEditor" class="truncate">তথ্য দিন</span>
+      </button>
+      <button type="button" data-mobile-tab="preview" class="mobile-tab-btn one-btn py-2.5 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5" style="color: var(--text-secondary);">
+        <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+        <span id="uiMobPreview" class="truncate">প্রিভিউ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="no-print fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STORAGE HELPERS (Sandbox Safe)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      theme: 'patroui_theme_v1',
+      lang: 'patroui_lang_v1',
+      profile: 'patroui_profile_v1',
+      favorites: 'patroui_favs_v1',
+      history: 'patroui_history_v1',
+      custom: 'patroui_custom_v1',
+    };
+
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    // =========================================================================
+    // LOCALIZED UI DICTIONARY (ZERO EMOJIS)
+    // =========================================================================
+    const UI_TEXT = {
+      bn: {
+        badge: 'পত্রলিপি',
+        appTitle: 'পত্রলিপি',
+        appSubtitle: 'ছুটির আবেদন, চাকরির আবেদন ও ফর্মাল মেসেজ মুহূর্তেই তৈরি করুন বাংলা ও ইংরেজিতে।',
+        newTemplateBtn: 'নতুন টেমপ্লেট',
+        historyBtn: 'ড্রাফট',
+        mobTemplates: 'টেমপ্লেট',
+        mobEditor: 'তথ্য দিন',
+        mobPreview: 'প্রিভিউ',
+        templatesHeading: 'টেমপ্লেট লাইব্রেরি',
+        searchPlaceholder: 'টেমপ্লেট খুঁজুন...',
+        resetBtn: 'রিসেট',
+        formatLabel: 'ফরম্যাট',
+        fmtEmail: 'ইমেইল',
+        fmtLetter: 'আবেদনপত্র',
+        toneLabel: 'টোন',
+        toneFormal: 'ফর্মাল',
+        tonePolite: 'ভদ্র',
+        toneConcise: 'সংক্ষিপ্ত',
+        senderProfileHeading: 'প্রেরকের সংরক্ষিত তথ্য',
+        lblMyName: 'আপনার নাম',
+        lblMyRole: 'পদবি / শ্রেণি',
+        lblMyPhone: 'ফোন নম্বর',
+        lblMyEmail: 'ইমেইল ঠিকানা',
+        lblMyOrg: 'প্রতিষ্ঠান / বিভাগ (ঐচ্ছিক)',
+        profHint: 'ব্রাউজারে সংরক্ষিত থাকবে',
+        saveProfileBtn: 'প্রোফাইল সেভ করুন',
+        previewHeading: 'লাইভ প্রিভিউ',
+        highlightBtn: 'ফাঁকা হাইলাইট',
+        editModeBtn: 'এডিট',
+        editDoneBtn: 'এডিট বন্ধ',
+        subjectLabel: 'বিষয় (Subject)',
+        copySubBtn: 'কপি',
+        editNoticeText: 'সরাসরি এডিট চালু আছে। ফর্মে পরিবর্তন করলে অটো আপডেট ফিরে আসবে।',
+        copyAllBtn: 'সম্পূর্ণ কপি করুন',
+        saveDraftBtn: 'সেভ',
+        downloadBtn: 'TXT',
+        mailAppBtn: 'মেইল অ্যাপে খুলুন',
+        printBtn: 'প্রিন্ট / PDF',
+        pdfModalTitle: 'A4 প্রিন্ট ও PDF প্রিভিউ',
+        pdfDownloadBtn: 'PDF ডাউনলোড করুন',
+        pdfGenerating: 'PDF তৈরি হচ্ছে...',
+        pdfNativePrintBtn: 'প্রিন্ট করুন',
+        pdfDownloaded: 'PDF সফলভাবে ডাউনলোড হয়েছে',
+        pdfFallbackMsg: 'সরাসরি প্রিন্ট করা না গেলে PDF ডাউনলোড বাটনটি ব্যবহার করুন।',
+        historyTitle: 'সংরক্ষিত ড্রাফটসমূহ',
+        clearHistoryBtn: 'সব ড্রাফট মুছুন',
+        noHistory: 'এখনো কোনো ড্রাফট সংরক্ষণ করা হয়নি।',
+        customModalTitle: 'নতুন কাস্টম টেমপ্লেট',
+        customNameLbl: 'টেমপ্লেটের নাম',
+        customCatLbl: 'ক্যাটাগরি',
+        customSubLbl: 'বিষয় (Subject)',
+        customBodyLbl: 'টেমপ্লেট বডি',
+        customHint: 'ব্যবহার করুন: {{name}}, {{recipient}}, {{date}}, {{reason}}',
+        cancelBtn: 'বাতিল',
+        saveCustomBtn: 'টেমপ্লেট যুক্ত করুন',
+        filterBtn: 'ফিল্টার',
+        filterTitle: 'ক্যাটাগরি নির্বাচন করুন',
+        categories: {
+          all: 'সবগুলো',
+          fav: 'প্রিয়',
+          leave: 'ছুটির আবেদন',
+          job: 'চাকরি',
+          formal: 'ফর্মাল',
+          custom: 'কাস্টম'
+        },
+        words: 'শব্দ',
+        chars: 'অক্ষর',
+        minRead: 'মিনিট',
+        missing: 'টি তথ্য বাকি',
+        toastCopied: 'ক্লিপবোর্ডে কপি করা হয়েছে',
+        toastSubCopied: 'বিষয় (Subject) কপি হয়েছে',
+        toastSaved: 'ড্রাফট হিসেবে সংরক্ষিত হয়েছে',
+        toastProfileSaved: 'প্রোফাইল তথ্য সেভ হয়েছে',
+        toastReset: 'ফর্মের তথ্য রিসেট হয়েছে',
+        toastCustomAdded: 'নতুন টেমপ্লেট যুক্ত হয়েছে',
+        toastDeleted: 'মুছে ফেলা হয়েছে',
+        toastFillRequired: 'টেমপ্লেটের নাম এবং বডি লিখুন',
+        noTemplatesFound: 'কোনো টেমপ্লেট পাওয়া যায়নি।',
+      },
+      en: {
+        badge: 'PatroCraft',
+        appTitle: 'PatroCraft',
+        appSubtitle: 'Create leave applications, job letters, and formal messages in Bengali & English.',
+        newTemplateBtn: 'New Template',
+        historyBtn: 'Drafts',
+        mobTemplates: 'Templates',
+        mobEditor: 'Details',
+        mobPreview: 'Preview',
+        templatesHeading: 'Template Library',
+        searchPlaceholder: 'Search templates...',
+        resetBtn: 'Reset',
+        formatLabel: 'Format',
+        fmtEmail: 'Email',
+        fmtLetter: 'Letter',
+        toneLabel: 'Tone',
+        toneFormal: 'Formal',
+        tonePolite: 'Polite',
+        toneConcise: 'Concise',
+        senderProfileHeading: 'Saved Sender Profile',
+        lblMyName: 'Your Name',
+        lblMyRole: 'Role / Class',
+        lblMyPhone: 'Phone Number',
+        lblMyEmail: 'Email Address',
+        lblMyOrg: 'Organization / Dept (Optional)',
+        profHint: 'Stored locally in your browser',
+        saveProfileBtn: 'Save Profile',
+        previewHeading: 'Live Preview',
+        highlightBtn: 'Highlight Blanks',
+        editModeBtn: 'Edit',
+        editDoneBtn: 'Lock Edit',
+        subjectLabel: 'Subject Line',
+        copySubBtn: 'Copy',
+        editNoticeText: 'Direct edit active. Changing form inputs will re-sync the draft.',
+        copyAllBtn: 'Copy Full Message',
+        saveDraftBtn: 'Save',
+        downloadBtn: 'TXT',
+        mailAppBtn: 'Open Mail App',
+        printBtn: 'Print / PDF',
+        pdfModalTitle: 'A4 Print & PDF Preview',
+        pdfDownloadBtn: 'Download PDF',
+        pdfGenerating: 'Generating PDF...',
+        pdfNativePrintBtn: 'Print',
+        pdfDownloaded: 'PDF downloaded successfully',
+        pdfFallbackMsg: 'If browser print is blocked, use Download PDF instead.',
+        historyTitle: 'Saved Drafts',
+        clearHistoryBtn: 'Clear All',
+        noHistory: 'No saved drafts yet. Save one from the preview dock.',
+        customModalTitle: 'Create Custom Template',
+        customNameLbl: 'Template Name',
+        customCatLbl: 'Category',
+        customSubLbl: 'Subject Line',
+        customBodyLbl: 'Template Body',
+        customHint: 'Use tokens: {{name}}, {{recipient}}, {{date}}, {{reason}}',
+        cancelBtn: 'Cancel',
+        saveCustomBtn: 'Save Template',
+        filterBtn: 'Filter',
+        filterTitle: 'Select Category',
+        categories: {
+          all: 'All',
+          fav: 'Saved',
+          leave: 'Leave',
+          job: 'Job',
+          formal: 'Formal',
+          custom: 'Custom'
+        },
+        words: 'words',
+        chars: 'chars',
+        minRead: 'min read',
+        missing: 'missing',
+        toastCopied: 'Copied to clipboard',
+        toastSubCopied: 'Subject copied',
+        toastSaved: 'Saved to drafts',
+        toastProfileSaved: 'Sender profile saved',
+        toastReset: 'Form fields reset',
+        toastCustomAdded: 'Custom template added',
+        toastDeleted: 'Removed successfully',
+        toastFillRequired: 'Please enter a template name and body',
+        noTemplatesFound: 'No matching templates found.',
+      }
+    };
+
+    // =========================================================================
+    // FIELD DEFINITIONS
+    // =========================================================================
+    const FIELD_META = {
+      recipient: { bn: 'প্রাপকের পদবি / নাম', en: 'Recipient Title / Name', type: 'text', phBn: 'ব্যবস্থাপক / প্রধান শিক্ষক', phEn: 'HR Manager / Principal' },
+      org: { bn: 'প্রতিষ্ঠানের নাম', en: 'Organization / Institution', type: 'text', phBn: 'ঢাকা টেক লিমিটেড', phEn: 'Dhaka Tech Ltd.' },
+      orgAddress: { bn: 'প্রতিষ্ঠানের ঠিকানা', en: 'Organization Address', type: 'text', phBn: 'মতিঝিল, ঢাকা', phEn: 'Motijheel, Dhaka' },
+      date: { bn: 'তারিখ', en: 'Date', type: 'date', phBn: '', phEn: '' },
+      startDate: { bn: 'শুরুর তারিখ', en: 'Start Date', type: 'date', phBn: '', phEn: '' },
+      endDate: { bn: 'শেষের তারিখ', en: 'End Date', type: 'date', phBn: '', phEn: '' },
+      days: { bn: 'মোট দিন', en: 'Total Days', type: 'text', phBn: '৩', phEn: '3' },
+      position: { bn: 'পদের নাম', en: 'Job Position / Title', type: 'text', phBn: 'ফ্রন্টএন্ড ডেভেলপার', phEn: 'Frontend Developer' },
+      source: { bn: 'বিজ্ঞপ্তির উৎস', en: 'Where You Saw the Ad', type: 'text', phBn: 'LinkedIn / পত্রিকা', phEn: 'LinkedIn / Job Portal' },
+      experience: { bn: 'অভিজ্ঞতা / দক্ষতা', en: 'Experience / Key Skills', type: 'textarea', phBn: '২ বছরের অভিজ্ঞতা...', phEn: '2+ years in React & UI...' },
+      reason: { bn: 'কারণ / বিবরণ', en: 'Reason / Details', type: 'textarea', phBn: 'জ্বর ও শারীরিক অসুস্থতা...', phEn: 'Fever and recovery advised by doctor...' },
+      topic: { bn: 'বিষয়বস্তু / ডকুমেন্টের নাম', en: 'Topic / Document Name', type: 'text', phBn: 'অভিজ্ঞতার সনদপত্র', phEn: 'Experience Certificate' },
+      meetingDate: { bn: 'সাক্ষাতের তারিখ ও সময়', en: 'Proposed Date & Time', type: 'text', phBn: 'রবিবার সকাল ১১:০০টা', phEn: 'Sunday, 11:00 AM' },
+      lastDay: { bn: 'শেষ কর্মদিবস', en: 'Last Working Day', type: 'date', phBn: '', phEn: '' },
+      project: { bn: 'প্রজেক্টের নাম', en: 'Project Name', type: 'text', phBn: 'ই-কমার্স অ্যাপ রিজাইন', phEn: 'E-Commerce App Redesign' },
+      progress: { bn: 'বর্তমান অগ্রগতি', en: 'Current Progress', type: 'textarea', phBn: 'মূল ইউআই ডিজাইন শেষ হয়েছে...', phEn: 'Core UI completed, QA in progress...' },
+      nextStep: { bn: 'পরবর্তী পদক্ষেপ', en: 'Next Steps', type: 'text', phBn: 'আগামী মঙ্গলবার টেস্টিং', phEn: 'QA testing by Tuesday' },
+      issue: { bn: 'সমস্যার বিবরণ', en: 'Issue Description', type: 'textarea', phBn: 'অর্ডার ডেলিভারি বিলম্বিত হয়েছে...', phEn: 'Delayed delivery for order #...' },
+      amount: { bn: 'পরিমাণ / বাজেট', en: 'Amount / Budget', type: 'text', phBn: '২৫,০০০ টাকা', phEn: '$500' },
+      timeline: { bn: 'সময়সীমা', en: 'Timeline', type: 'text', phBn: '২ সপ্তাহ', phEn: '2 weeks' },
+      name: { bn: 'আপনার নাম', en: 'Your Name', type: 'text', phBn: 'তানভীর আহমেদ', phEn: 'Tanvir Ahmed' },
+      role: { bn: 'পদবি / শ্রেণি ও রোল', en: 'Your Role / ID', type: 'text', phBn: 'সিনিয়র এক্সিকিউটিভ', phEn: 'Software Engineer' },
+      phone: { bn: 'ফোন নম্বর', en: 'Phone Number', type: 'text', phBn: '017XX-XXXXXX', phEn: '+880 17XX-XXXXXX' },
+      email: { bn: 'ইমেইল ঠিকানা', en: 'Email Address', type: 'email', phBn: 'name@example.com', phEn: 'name@example.com' },
+    };
+
+    // =========================================================================
+    // BUILT-IN BILINGUAL TEMPLATES (12 RICH READY-MADE TEMPLATES)
+    // =========================================================================
+    const BUILTIN_TEMPLATES = [
+      // LEAVE (4)
+      {
+        id: 'sick-leave',
+        category: 'leave',
+        icon: 'stethoscope',
+        titleBn: 'অসুস্থতাজনিত ছুটির আবেদন',
+        titleEn: 'Sick Leave Application',
+        descBn: 'অফিস বা প্রতিষ্ঠানে অসুস্থতার জন্য ছুটি',
+        descEn: 'Medical or illness-related time off',
+        fields: ['recipient', 'org', 'orgAddress', 'date', 'startDate', 'endDate', 'days', 'reason', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'ব্যবস্থাপক (এইচআর বিভাগ)', reason: 'হঠাৎ জ্বর ও শারীরিক অসুস্থতার কারণে চিকিৎসক আমাকে বিশ্রামে থাকার পরামর্শ দিয়েছেন।' },
+        defaultsEn: { recipient: 'HR Manager', reason: 'I am experiencing sudden fever and have been advised by my doctor to take complete rest.' },
+        subject: {
+          bn: 'অসুস্থতাজনিত কারণে {{days}} দিনের ছুটির আবেদন',
+          en: 'Sick Leave Application for {{days}} Day(s) — {{name}}'
+        },
+        body: {
+          bn: {
+            formal: `সবিনয় নিবেদন এই যে, আমি {{name}}, আপনার প্রতিষ্ঠানে {{role}} পদে কর্মরত আছি। {{reason}} এমতাবস্থায় আগামী {{startDate}} তারিখ থেকে {{endDate}} তারিখ পর্যন্ত মোট {{days}} দিন অফিসে উপস্থিত থাকা আমার পক্ষে সম্ভব নয়।\n\nঅতএব, মহোদয়ের নিকট বিনীত প্রার্থনা, আমাকে উক্ত {{days}} দিনের অসুস্থতাজনিত ছুটি মঞ্জুর করে বাধিত করবেন।`,
+            polite: `আশা করি আপনি ভালো আছেন। {{reason}} তাই আমি {{startDate}} তারিখ থেকে {{endDate}} তারিখ পর্যন্ত (মোট {{days}} দিন) ছুটি নিতে চাই। সুস্থ হয়েই আমি পুনরায় কাজে যোগদান করব এবং জরুরি প্রয়োজনে ফোনে যোগাযোগ করতে পারবেন।\n\nঅনুগ্রহ করে আমার ছুটিটি মঞ্জুর করলে কৃতজ্ঞ থাকব।`,
+            concise: `{{reason}} তাই {{startDate}} থেকে {{endDate}} পর্যন্ত ({{days}} দিন) আমার অসুস্থতাজনিত ছুটি প্রয়োজন। অনুগ্রহ করে ছুটিটি অনুমোদন করবেন।`
+          },
+          en: {
+            formal: `I am writing to formally request sick leave for {{days}} day(s), from {{startDate}} to {{endDate}}. {{reason}}\n\nI will ensure that my urgent tasks are handed over smoothly and will remain reachable by phone for critical matters. I kindly request your approval for this leave.`,
+            polite: `I hope this message finds you well. {{reason}} Because of this, I will need to take sick leave from {{startDate}} to {{endDate}} ({{days}} day(s)). I will get back to work as soon as I recover and catch up promptly.\n\nThank you for your understanding and support.`,
+            concise: `I need to request sick leave from {{startDate}} to {{endDate}} ({{days}} day(s)). {{reason}} Please approve my request.`
+          }
+        }
+      },
+      {
+        id: 'casual-leave',
+        category: 'leave',
+        icon: 'calendar-off',
+        titleBn: 'ব্যক্তিগত / নৈমিত্তিক ছুটির আবেদন',
+        titleEn: 'Casual / Personal Leave',
+        descBn: 'পারিবারিক বা জরুরি ব্যক্তিগত কাজের ছুটি',
+        descEn: 'Personal or family matter leave request',
+        fields: ['recipient', 'org', 'orgAddress', 'date', 'startDate', 'endDate', 'days', 'reason', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'টিম লিড / ব্যবস্থাপক', reason: 'জরুরি পারিবারিক কাজে আমাকে বাড়ির বাইরে যেতে হবে।' },
+        defaultsEn: { recipient: 'Team Lead / Manager', reason: 'I need to attend an urgent personal family matter.' },
+        subject: {
+          bn: 'ব্যক্তিগত প্রয়োজনে {{days}} দিনের ছুটির আবেদন',
+          en: 'Request for Casual Leave ({{startDate}} to {{endDate}})'
+        },
+        body: {
+          bn: {
+            formal: `বিনীত নিবেদন এই যে, {{reason}} এ কারণে আগামী {{startDate}} তারিখ থেকে {{endDate}} তারিখ পর্যন্ত মোট {{days}} দিন আমার পক্ষে কর্মস্থলে উপস্থিত থাকা সম্ভব হবে না।\n\nঅতএব, আমাকে উক্ত {{days}} দিনের নৈমিত্তিক ছুটি মঞ্জুর করার জন্য সবিনয় অনুরোধ জানাচ্ছি।`,
+            polite: `আশা করি আপনি সুস্থ আছেন। {{reason}} এজন্য আমি আগামী {{startDate}} থেকে {{endDate}} তারিখ পর্যন্ত ({{days}} দিন) ছুটি চাইছি। ছুটিতে যাওয়ার আগেই আমি আমার চলমান কাজগুলো গুছিয়ে রাখব।\n\nছুটিটি মঞ্জুর করলে অত্যন্ত কৃতজ্ঞ থাকব।`,
+            concise: `{{reason}} এজন্য {{startDate}} থেকে {{endDate}} ({{days}} দিন) আমার নৈমিত্তিক ছুটি প্রয়োজন। অনুগ্রহ করে অনুমোদন করবেন।`
+          },
+          en: {
+            formal: `I respectfully request casual leave for {{days}} day(s) starting from {{startDate}} to {{endDate}}. {{reason}}\n\nI will complete my pending deliverables beforehand so work continues without interruption. Kindly grant me approval for the mentioned dates.`,
+            polite: `I hope you are having a good week. {{reason}} I would like to request {{days}} day(s) off from {{startDate}} to {{endDate}}. I will make sure everything is up to date before I step away.\n\nPlease let me know if this works for the team.`,
+            concise: `Requesting casual leave from {{startDate}} to {{endDate}} ({{days}} day(s)). {{reason}} Thanks for considering.`
+          }
+        }
+      },
+      {
+        id: 'school-leave',
+        category: 'leave',
+        icon: 'graduation-cap',
+        titleBn: 'স্কুল/কলেজে ছুটির আবেদন',
+        titleEn: 'School / College Leave Letter',
+        descBn: 'অধ্যক্ষ বা প্রধান শিক্ষকের নিকট ছুটির পত্র',
+        descEn: 'Formal leave letter for Principal or Teacher',
+        fields: ['recipient', 'org', 'orgAddress', 'date', 'startDate', 'endDate', 'days', 'reason', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'প্রধান শিক্ষক / অধ্যক্ষ', role: 'দশম শ্রেণি, শাখা: ক, রোল: ১২', reason: 'জরুরি পারিবারিক অনুষ্ঠানের কারণে ক্লাসে উপস্থিত থাকতে পারব না।' },
+        defaultsEn: { recipient: 'The Principal', role: 'Grade 10, Section A, Roll: 12', reason: 'I have an unavoidable family commitment out of town.' },
+        subject: {
+          bn: 'অগ্রিম {{days}} দিনের ছুটির জন্য আবেদন',
+          en: 'Application for Leave of Absence ({{days}} Days)'
+        },
+        body: {
+          bn: {
+            formal: `সবিনয় নিবেদন এই যে, আমি আপনার বিদ্যালয়ের/কলেজের {{role}}-এর একজন নিয়মিত শিক্ষার্থী। {{reason}} তাই আগামী {{startDate}} তারিখ থেকে {{endDate}} তারিখ পর্যন্ত মোট {{days}} দিন শ্রেণিকক্ষে উপস্থিত থাকতে পারব না।\n\nঅতএব, মহোদয়ের নিকট বিনীত প্রার্থনা, আমাকে উক্ত {{days}} দিনের ছুটি মঞ্জুর করে বাধিত করবেন।`,
+            polite: `আমি আপনার প্রতিষ্ঠানের {{role}}-এর শিক্ষার্থী। {{reason}} এজন্য {{startDate}} থেকে {{endDate}} তারিখ পর্যন্ত ({{days}} দিন) আমার পক্ষে ক্লাসে আসা সম্ভব নয়। ছুটি শেষে সহপাঠীদের সহায়তায় আমি মিস হওয়া পড়াগুলো সম্পন্ন করে নেব।\n\nঅনুগ্রহ করে আমাকে ছুটিটি মঞ্জুর করবেন।`,
+            concise: `আমি {{name}} ({{role}})। {{reason}} তাই {{startDate}} থেকে {{endDate}} পর্যন্ত ({{days}} দিন) ছুটির আবেদন করছি।`
+          },
+          en: {
+            formal: `I am a regular student of your institution ({{role}}). {{reason}} Consequently, I will be unable to attend classes from {{startDate}} to {{endDate}} ({{days}} day(s)).\n\nI kindly request you to grant me leave for the aforementioned period. I assure you I will cover all missed lessons upon my return.`,
+            polite: `I am writing to inform you that due to the following reason, I will miss classes from {{startDate}} to {{endDate}} ({{days}} day(s)): {{reason}} I will catch up on all classwork and assignments once I return.\n\nThank you for granting my leave.`,
+            concise: `As a student ({{role}}), I request leave from {{startDate}} to {{endDate}} ({{days}} day(s)). {{reason}}`
+          }
+        }
+      },
+      {
+        id: 'annual-leave',
+        category: 'leave',
+        icon: 'plane',
+        titleBn: 'বার্ষিক / অবকাশকালীন ছুটির আবেদন',
+        titleEn: 'Annual / Vacation Leave',
+        descBn: 'পূর্বপরিকল্পিত ভ্রমণ বা বার্ষিক ছুটি',
+        descEn: 'Planned annual vacation leave request',
+        fields: ['recipient', 'org', 'date', 'startDate', 'endDate', 'days', 'reason', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'বিভাগীয় প্রধান', reason: 'পরিবারের সাথে পূর্বপরিকল্পিত ভ্রমণের জন্য আমার বার্ষিক ছুটি প্রয়োজন।' },
+        defaultsEn: { recipient: 'Department Head', reason: 'I would like to utilize my annual leave for a planned family vacation.' },
+        subject: {
+          bn: 'বার্ষিক ছুটির আবেদন ({{startDate}} - {{endDate}})',
+          en: 'Annual Leave Request — {{startDate}} to {{endDate}}'
+        },
+        body: {
+          bn: {
+            formal: `সম্মানপূর্বক জানাচ্ছি যে, আগামী {{startDate}} তারিখ থেকে {{endDate}} তারিখ পর্যন্ত মোট {{days}} দিন আমি বার্ষিক ছুটি নিতে ইচ্ছুক। {{reason}}\n\nছুটিতে যাওয়ার পূর্বে আমি আমার সকল দায়িত্ব সহকর্মীর নিকট যথাযথভাবে হস্তান্তর করব। আমাকে উক্ত ছুটি মঞ্জুর করার জন্য বিনীত অনুরোধ জানাচ্ছি।`,
+            polite: `আমি আগামী {{startDate}} থেকে {{endDate}} তারিখ পর্যন্ত ({{days}} দিন) আমার বার্ষিক ছুটি নেওয়ার পরিকল্পনা করছি। {{reason}} যাওয়ার আগেই সকল জরুরি কাজ সম্পন্ন ও হস্তান্তর করে রাখব।\n\nঅনুগ্রহ করে তারিখগুলো অনুমোদন করবেন।`,
+            concise: `{{startDate}} থেকে {{endDate}} ({{days}} দিন) বার্ষিক ছুটির আবেদন করছি। {{reason}} সব কাজ আগেই হস্তান্তর করা থাকবে।`
+          },
+          en: {
+            formal: `I am writing to request annual leave from {{startDate}} to {{endDate}} ({{days}} day(s)). {{reason}}\n\nPrior to my departure, I will complete all priority assignments and brief my colleague to handle any routine inquiries. I kindly request your approval.`,
+            polite: `I would like to request my annual leave from {{startDate}} to {{endDate}} ({{days}} day(s)). {{reason}} Everything will be properly handed over before I leave.\n\nPlease let me know if these dates are approved.`,
+            concise: `Requesting {{days}} day(s) of annual leave from {{startDate}} to {{endDate}}. {{reason}} Handover will be completed beforehand.`
+          }
+        }
+      },
+
+      // JOB (4)
+      {
+        id: 'job-application',
+        category: 'job',
+        icon: 'briefcase',
+        titleBn: 'চাকরির আবেদন / কভার লেটার',
+        titleEn: 'Job Application / Cover Letter',
+        descBn: 'নতুন পদের জন্য পেশাদার আবেদনপত্র',
+        descEn: 'Professional application for an open role',
+        fields: ['recipient', 'org', 'orgAddress', 'date', 'position', 'source', 'experience', 'name', 'role', 'phone', 'email'],
+        defaultsBn: { recipient: 'নিয়োগ ব্যবস্থাপক', source: 'অনলাইন জব পোর্টাল', experience: 'সংশ্লিষ্ট ক্ষেত্রে আমার বাস্তব অভিজ্ঞতা, সমস্যা সমাধানের দক্ষতা এবং দলগতভাবে কাজ করার মানসিকতা রয়েছে।' },
+        defaultsEn: { recipient: 'Hiring Manager', source: 'LinkedIn', experience: 'I bring hands-on project experience, strong problem-solving skills, and a proven track record of delivering quality work on schedule.' },
+        subject: {
+          bn: '{{position}} পদের জন্য আবেদন — {{name}}',
+          en: 'Application for {{position}} — {{name}}'
+        },
+        body: {
+          bn: {
+            formal: `আমি সম্প্রতি {{source}}-এর মাধ্যমে জানতে পারলাম যে আপনার স্বনামধন্য প্রতিষ্ঠান {{org}}-এ "{{position}}" পদে যোগ্য প্রার্থী নিয়োগ দেওয়া হচ্ছে। আমি উক্ত পদের জন্য একজন আগ্রহী প্রার্থী হিসেবে আমার আবেদন ও জীবনবৃত্তান্ত সংযুক্ত করছি।\n\n{{experience}}\n\nসাক্ষাৎকারে উপস্থিত হয়ে আমার যোগ্যতা ও অভিজ্ঞতা সম্পর্কে বিস্তারিত আলোচনার সুযোগ পেলে অত্যন্ত আনন্দিত হব।`,
+            polite: `{{source}}-এ {{org}}-এর "{{position}}" পদের বিজ্ঞপ্তিটি দেখে আমি অত্যন্ত উৎসাহিত হয়ে আবেদন করছি। {{experience}}\n\nআমার জীবনবৃত্তান্তটি সংযুক্ত করলাম। আপনার সুবিধামতো সময়ে একটি সাক্ষাৎকারের সুযোগ পেলে কৃতজ্ঞ থাকব।`,
+            concise: `{{source}}-এর বিজ্ঞপ্তি অনুযায়ী {{org}}-এ "{{position}}" পদের জন্য আবেদন করছি। {{experience}} আমার সিভি সংযুক্ত করা হয়েছে।`
+          },
+          en: {
+            formal: `I am writing to express my strong interest in the {{position}} position at {{org}}, as advertised on {{source}}. With a solid background aligned with your requirements, I am eager to contribute to your team.\n\n{{experience}}\n\nPlease find my resume attached for your review. I would welcome the opportunity to discuss how my skills align with your goals in an interview.`,
+            polite: `I was excited to see the opening for {{position}} at {{org}} on {{source}} and would love to apply. {{experience}}\n\nI have attached my CV for your consideration and look forward to hearing from you.`,
+            concise: `Applying for {{position}} at {{org}} (via {{source}}). {{experience}} Resume attached for review.`
+          }
+        }
+      },
+      {
+        id: 'internship-app',
+        category: 'job',
+        icon: 'rocket',
+        titleBn: 'ইন্টার্নশিপের জন্য আবেদন',
+        titleEn: 'Internship Application',
+        descBn: 'শিক্ষার্থী বা ফ্রেশারদের জন্য আবেদন',
+        descEn: 'For students and fresh graduates',
+        fields: ['recipient', 'org', 'date', 'position', 'experience', 'name', 'role', 'phone', 'email'],
+        defaultsBn: { recipient: 'এইচআর বিভাগ', position: 'সফটওয়্যার ইন্টার্ন', experience: 'আমি বর্তমানে আমার একাডেমিক পড়াশোনার পাশাপাশি বিভিন্ন বাস্তব প্রজেক্টে কাজ করছি এবং দ্রুত নতুন প্রযুক্তি শিখতে আগ্রহী।' },
+        defaultsEn: { recipient: 'Talent Acquisition Team', position: 'UI/UX Design Intern', experience: 'I am eager to apply my academic foundation to real-world projects while learning from experienced mentors.' },
+        subject: {
+          bn: '{{position}} পদে ইন্টার্নশিপের জন্য আবেদন',
+          en: 'Internship Application: {{position}} — {{name}}'
+        },
+        body: {
+          bn: {
+            formal: `সম্মানপূর্বক জানাচ্ছি যে, আমি আপনার প্রতিষ্ঠান {{org}}-এ "{{position}}" হিসেবে ইন্টার্নশিপ করার জন্য আবেদন করছি। {{experience}}\n\nআমার সংক্ষিপ্ত জীবনবৃত্তান্ত সংযুক্ত করা হলো। শেখার ও অবদান রাখার একটি সুযোগ দিলে আমি চিরকৃতজ্ঞ থাকব।`,
+            polite: `আশা করি আপনি ভালো আছেন। {{org}}-এর কাজের মান আমাকে বরাবরই অনুপ্রাণিত করে। আমি "{{position}}" হিসেবে ইন্টার্নশিপ করার আগ্রহ প্রকাশ করছি। {{experience}}\n\nঅনুগ্রহ করে আমার সংযুক্ত সিভিটি দেখে জানাবেন।`,
+            concise: `{{org}}-এ "{{position}}" হিসেবে ইন্টার্নশিপের জন্য আবেদন করছি। {{experience}} সিভি সংযুক্ত আছে।`
+          },
+          en: {
+            formal: `I am writing to apply for an internship opportunity as {{position}} at {{org}}. {{experience}}\n\nI have attached my resume highlighting my coursework and projects. I would appreciate the opportunity to discuss how I can support your team.`,
+            polite: `I have been following {{org}}'s work closely and would love to apply for the {{position}} internship. {{experience}}\n\nMy resume is attached—thank you for your time and consideration.`,
+            concise: `Applying for the {{position}} internship at {{org}}. {{experience}} Resume attached.`
+          }
+        }
+      },
+      {
+        id: 'interview-followup',
+        category: 'job',
+        icon: 'message-square-reply',
+        titleBn: 'ইন্টারভিউ-পরবর্তী ধন্যবাদ মেসেজ',
+        titleEn: 'Post-Interview Follow-Up',
+        descBn: 'সাক্ষাৎকারের পর ফলো-আপ ও কৃতজ্ঞতা',
+        descEn: 'Thank you & status follow-up email',
+        fields: ['recipient', 'org', 'position', 'meetingDate', 'name', 'phone', 'email'],
+        defaultsBn: { recipient: 'সাক্ষাৎকার গ্রহণকারী', meetingDate: 'গতকাল' },
+        defaultsEn: { recipient: 'Hiring Manager', meetingDate: 'yesterday' },
+        subject: {
+          bn: '{{position}} পদের সাক্ষাৎকারের জন্য ধন্যবাদ — {{name}}',
+          en: 'Thank You — {{position}} Interview ({{name}})'
+        },
+        body: {
+          bn: {
+            formal: `{{meetingDate}} {{org}}-এর "{{position}}" পদের জন্য আমার সাক্ষাৎকার নেওয়ায় আপনাকে আন্তরিক ধন্যবাদ। আপনার সাথে কথা বলে প্রতিষ্ঠানটির লক্ষ্য ও দলের কাজ সম্পর্কে অনেক কিছু জানতে পেরেছি।\n\nএই সুযোগটির জন্য আমি অত্যন্ত আগ্রহী এবং পরবর্তী আপডেটের অপেক্ষায় রইলাম।`,
+            polite: `{{meetingDate}} আপনার মূল্যবান সময় দিয়ে "{{position}}" পদের সাক্ষাৎকারটি নেওয়ার জন্য অসংখ্য ধন্যবাদ। আলোচনাটি আমার খুব ভালো লেগেছে এবং এই দলের সাথে কাজ করার আগ্রহ আরও বেড়েছে।\n\nআপনার পরবর্তী সিদ্ধান্তের অপেক্ষায় রইলাম।`,
+            concise: `{{meetingDate}} "{{position}}" পদের ইন্টারভিউ নেওয়ার জন্য ধন্যবাদ। আপনার পরবর্তী আপডেটের অপেক্ষায় রইলাম।`
+          },
+          en: {
+            formal: `Thank you for taking the time to speak with me {{meetingDate}} regarding the {{position}} role at {{org}}. I truly enjoyed learning more about your team's objectives and how this position contributes to them.\n\nI remain very enthusiastic about the opportunity and look forward to hearing about the next steps.`,
+            polite: `Thanks again for the great conversation {{meetingDate}} about the {{position}} position at {{org}}. It only made me more excited about the possibility of joining your team.\n\nPlease let me know if you need any additional information from my side.`,
+            concise: `Thank you for interviewing me {{meetingDate}} for {{position}} at {{org}}. Looking forward to your update.`
+          }
+        }
+      },
+      {
+        id: 'resignation',
+        category: 'job',
+        icon: 'log-out',
+        titleBn: 'চাকরি থেকে পদত্যাগপত্র',
+        titleEn: 'Resignation Letter',
+        descBn: 'সৌজন্যমূলক ও আনুষ্ঠানিক পদত্যাগপত্র',
+        descEn: 'Professional resignation notice',
+        fields: ['recipient', 'org', 'date', 'lastDay', 'reason', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'ব্যবস্থাপনা পরিচালক / এইচআর', reason: 'নতুন পেশাগত সুযোগ ও ক্যারিয়ারের পরবর্তী ধাপে এগিয়ে যাওয়ার সিদ্ধান্ত নিয়েছি।' },
+        defaultsEn: { recipient: 'Manager / HR Department', reason: 'I have decided to pursue a new career opportunity aligned with my long-term goals.' },
+        subject: {
+          bn: 'পদত্যাগপত্র — {{name}} ({{role}})',
+          en: 'Resignation Notice — {{name}} ({{role}})'
+        },
+        body: {
+          bn: {
+            formal: `সবিনয় নিবেদন এই যে, আমি {{name}}, {{org}}-এ {{role}} পদে কর্মরত আছি। {{reason}} তাই এই পত্রের মাধ্যমে আমি আমার পদ থেকে আনুষ্ঠানিকভাবে পদত্যাগ করছি। প্রতিষ্ঠানের নিয়ম অনুযায়ী আগামী {{lastDay}} তারিখ হবে আমার শেষ কর্মদিবস।\n\nএখানে কাজ করার অভিজ্ঞতা ও আপনাদের সহযোগিতার জন্য আন্তরিক কৃতজ্ঞতা প্রকাশ করছি। এই সময়ের মধ্যে আমার সকল দায়িত্ব যথাযথভাবে হস্তান্তর করব।`,
+            polite: `আমি গভীর কৃতজ্ঞতার সাথে জানাচ্ছি যে {{org}}-এ {{role}} হিসেবে আমার সময়টি অত্যন্ত চমৎকার ছিল। {{reason}} তাই আমাকে পদত্যাগের সিদ্ধান্ত নিতে হচ্ছে এবং {{lastDay}} তারিখ আমার শেষ কর্মদিবস হবে।\n\nহ্যান্ডওভার প্রক্রিয়াটি সহজ করতে আমি সর্বোচ্চ সহযোগিতা করব।`,
+            concise: `{{org}}-এর {{role}} পদ থেকে পদত্যাগ করছি। {{reason}} আমার শেষ কর্মদিবস {{lastDay}}।`
+          },
+          en: {
+            formal: `Please accept this letter as formal notification of my resignation from my position as {{role}} at {{org}}, with my last working day being {{lastDay}}. {{reason}}\n\nI am sincerely grateful for the opportunities and guidance I have received during my tenure. I am committed to ensuring a smooth transition before my departure.`,
+            polite: `Thank you so much for the support and growth I have experienced as {{role}} at {{org}}. {{reason}} I am submitting my resignation today, with {{lastDay}} as my final working day.\n\nI will do everything needed to hand over my work smoothly.`,
+            concise: `I am resigning as {{role}} at {{org}}. My last working day will be {{lastDay}}. {{reason}}`
+          }
+        }
+      },
+
+      // FORMAL (4)
+      {
+        id: 'certificate-request',
+        category: 'formal',
+        icon: 'award',
+        titleBn: 'প্রত্যয়নপত্র / ডকুমেন্টের আবেদন',
+        titleEn: 'Document / Certificate Request',
+        descBn: 'অভিজ্ঞতা সনদ, NOC বা প্রত্যয়নপত্র',
+        descEn: 'Request official certificate or NOC',
+        fields: ['recipient', 'org', 'date', 'topic', 'reason', 'name', 'role', 'phone', 'email'],
+        defaultsBn: { recipient: 'প্রশাসনিক কর্মকর্তা / এইচআর', topic: 'অভিজ্ঞতার সনদপত্র (Experience Certificate)', reason: 'আমার উচ্চশিক্ষা / ভিসা আবেদনের জন্য এটি জরুরি প্রয়োজন।' },
+        defaultsEn: { recipient: 'HR / Administration', topic: 'Experience Certificate / NOC', reason: 'This document is required for my upcoming higher education / visa application.' },
+        subject: {
+          bn: '{{topic}} প্রদানের জন্য আবেদন',
+          en: 'Request for {{topic}} — {{name}}'
+        },
+        body: {
+          bn: {
+            formal: `বিনীত নিবেদন এই যে, আমি {{name}}, {{org}}-এ {{role}} হিসেবে যুক্ত আছি। {{reason}} এ কারণে আমাকে একটি "{{topic}}" প্রদান করা একান্ত প্রয়োজন।\n\nঅতএব, মহোদয়ের নিকট বিনীত অনুরোধ, প্রয়োজনীয় ব্যবস্থা গ্রহণ করে আমাকে উক্ত "{{topic}}" প্রদান করে বাধিত করবেন।`,
+            polite: `আশা করি আপনি ভালো আছেন। {{reason}} তাই আমি আপনার কাছ থেকে একটি "{{topic}}" সংগ্রহ করতে চাই।\n\nদয়া করে এটি প্রস্তুত হলে আমাকে জানালে কৃতজ্ঞ থাকব।`,
+            concise: `{{reason}} তাই আমাকে একটি "{{topic}}" প্রদানের অনুরোধ করছি।`
+          },
+          en: {
+            formal: `I respectfully request the issuance of a {{topic}} from {{org}}. {{reason}}\n\nI would be grateful if you could process this request at your earliest convenience and let me know when it is ready for collection or digital delivery.`,
+            polite: `I hope you are doing well. Could you please help me obtain a {{topic}}? {{reason}}\n\nThank you very much for your assistance.`,
+            concise: `Please issue a {{topic}} for me. {{reason}} Thanks in advance.`
+          }
+        }
+      },
+      {
+        id: 'meeting-request',
+        category: 'formal',
+        icon: 'calendar-clock',
+        titleBn: 'মিটিং / সাক্ষাতের অনুরোধ',
+        titleEn: 'Meeting / Appointment Request',
+        descBn: 'অফিসিয়াল আলোচনা বা ক্লায়েন্ট কল',
+        descEn: 'Schedule a formal call or meeting',
+        fields: ['recipient', 'org', 'topic', 'meetingDate', 'reason', 'name', 'role', 'phone', 'email'],
+        defaultsBn: { recipient: 'স্যার / ম্যাডাম', topic: 'নতুন প্রজেক্টের পরিকল্পনা', meetingDate: 'আগামী মঙ্গলবার সকাল ১১:০০টা', reason: 'গুরুত্বপূর্ণ কিছু বিষয় নিয়ে সরাসরি আলোচনা করে চূড়ান্ত সিদ্ধান্ত নিতে চাই।' },
+        defaultsEn: { recipient: 'Mr. / Ms.', topic: 'Upcoming Project Alignment', meetingDate: 'Tuesday at 11:00 AM', reason: 'I would like to align on deliverables, milestones, and key priorities.' },
+        subject: {
+          bn: '{{topic}} বিষয়ে মিটিংয়ের অনুরোধ',
+          en: 'Meeting Request: {{topic}}'
+        },
+        body: {
+          bn: {
+            formal: `"{{topic}}" বিষয়ে আপনার সাথে একটি সংক্ষিপ্ত আলোচনা করতে আগ্রহী। {{reason}}\n\nআপনার সুবিধামতো {{meetingDate}} অথবা অন্য কোনো উপযুক্ত সময় জানালে আমি মিটিংটি নির্ধারণ করব।`,
+            polite: `আশা করি আপনার দিনটি ভালো যাচ্ছে। "{{topic}}" নিয়ে আপনার সাথে একটু কথা বলতে চাইছিলাম। {{reason}}\n\n{{meetingDate}} কি আপনার জন্য সুবিধাজনক হবে? না হলে অন্য যেকোনো সময় জানান।`,
+            concise: `"{{topic}}" নিয়ে আলোচনার জন্য {{meetingDate}}-এ একটি সংক্ষিপ্ত মিটিংয়ের অনুরোধ করছি। {{reason}}`
+          },
+          en: {
+            formal: `I would like to request a brief meeting to discuss {{topic}}. {{reason}}\n\nWould {{meetingDate}} work for you? If not, please share an alternative time slot that fits your schedule.`,
+            polite: `Hope your week is going smoothly! Could we find 20–30 minutes to discuss {{topic}}? {{reason}}\n\nLet me know if {{meetingDate}} works on your end.`,
+            concise: `Can we schedule a brief call regarding {{topic}} on {{meetingDate}}? {{reason}}`
+          }
+        }
+      },
+      {
+        id: 'project-update',
+        category: 'formal',
+        icon: 'bar-chart-3',
+        titleBn: 'প্রজেক্ট স্ট্যাটাস / আপডেট মেসেজ',
+        titleEn: 'Project Status Update',
+        descBn: 'ম্যানেজার বা ক্লায়েন্টকে অগ্রগতি জানানো',
+        descEn: 'Share structured progress & next steps',
+        fields: ['recipient', 'project', 'progress', 'nextStep', 'name', 'role', 'phone'],
+        defaultsBn: { recipient: 'ম্যানেজার / ক্লায়েন্ট', project: 'ওয়েব পোর্টাল আপগ্রেড', progress: 'মূল ডিজাইন ও ফ্রন্টএন্ড ডেভেলপমেন্ট সম্পন্ন হয়েছে এবং ইন্টারনাল টেস্টিং চলছে।', nextStep: 'আগামী সপ্তাহের শুরুতে ডেমো লিংক শেয়ার করা হবে।' },
+        defaultsEn: { recipient: 'Project Manager / Client', project: 'Mobile App Redesign', progress: 'Core screens and navigation flows are complete and currently under internal QA review.', nextStep: 'Share staging build for client feedback by Thursday.' },
+        subject: {
+          bn: 'প্রজেক্ট আপডেট: {{project}}',
+          en: 'Status Update: {{project}}'
+        },
+        body: {
+          bn: {
+            formal: `"{{project}}" প্রজেক্টের বর্তমান অগ্রগতি সম্পর্কে আপনাকে অবহিত করতে এই বার্তাটি পাঠাচ্ছি।\n\nবর্তমান অবস্থা:\n{{progress}}\n\nপরবর্তী পদক্ষেপ:\n{{nextStep}}\n\nকোনো মতামত বা পরিবর্তন থাকলে অনুগ্রহ করে জানাবেন।`,
+            polite: `"{{project}}" প্রজেক্টের একটি সংক্ষিপ্ত আপডেট শেয়ার করছি।\n\nঅগ্রগতি: {{progress}}\nপরবর্তী ধাপ: {{nextStep}}\n\nআপনার কোনো পরামর্শ থাকলে অবশ্যই জানাবেন।`,
+            concise: `{{project}} আপডেট — অগ্রগতি: {{progress}} | পরবর্তী ধাপ: {{nextStep}}`
+          },
+          en: {
+            formal: `Here is the latest progress update for {{project}}:\n\nCurrent Progress:\n{{progress}}\n\nNext Steps:\n{{nextStep}}\n\nPlease let me know if you have any feedback or questions.`,
+            polite: `Just wanted to share a quick update on {{project}}.\n\nProgress: {{progress}}\nNext: {{nextStep}}\n\nHappy to walk through any details if needed.`,
+            concise: `{{project}} update — {{progress}} Next: {{nextStep}}`
+          }
+        }
+      },
+      {
+        id: 'complaint-apology',
+        category: 'formal',
+        icon: 'shield-alert',
+        titleBn: 'অভিযোগ / সমস্যা সমাধানের অনুরোধ',
+        titleEn: 'Formal Complaint / Issue Report',
+        descBn: 'সার্ভিস বা অর্ডার সংক্রান্ত অভিযোগ',
+        descEn: 'Report an issue professionally',
+        fields: ['recipient', 'org', 'date', 'topic', 'issue', 'name', 'phone', 'email'],
+        defaultsBn: { recipient: 'গ্রাহক সেবা বিভাগ', topic: 'অর্ডার/সার্ভিস সংক্রান্ত সমস্যা', issue: 'নির্ধারিত সময় পার হয়ে গেলেও আমি এখনো কাঙ্ক্ষিত সেবা/পণ্যটি বুঝে পাইনি।' },
+        defaultsEn: { recipient: 'Customer Support Team', topic: 'Service Issue / Delayed Order', issue: 'The service has not been resolved within the promised timeframe despite prior notice.' },
+        subject: {
+          bn: 'অভিযোগ: {{topic}} — {{name}}',
+          en: 'Formal Complaint: {{topic}} — {{name}}'
+        },
+        body: {
+          bn: {
+            formal: `আমি আপনার প্রতিষ্ঠান {{org}}-এর একজন গ্রাহক। "{{topic}}" বিষয়ে আমার একটি গুরুতর অসুবিধার কথা জানাচ্ছি:\n\n{{issue}}\n\nঅনুগ্রহ করে বিষয়টি দ্রুত তদন্ত করে প্রয়োজনীয় সমাধানের ব্যবস্থা গ্রহণ করুন এবং আমাকে আপডেট জানান।`,
+            polite: `আশা করি ভালো আছেন। সম্প্রতি "{{topic}}" নিয়ে আমি একটি সমস্যার সম্মুখীন হয়েছি: {{issue}}\n\nবিষয়টি দ্রুত সমাধান করে আমাকে জানালে অত্যন্ত কৃতজ্ঞ থাকব।`,
+            concise: `বিষয়: {{topic}}। সমস্যা: {{issue}} অনুগ্রহ করে দ্রুত সমাধান করুন।`
+          },
+          en: {
+            formal: `I am writing to formally bring an issue to your attention regarding {{topic}} with {{org}}.\n\nIssue Summary:\n{{issue}}\n\nI request that you investigate this matter promptly and provide a resolution timeline at your earliest convenience.`,
+            polite: `I am reaching out regarding an issue with {{topic}}. {{issue}}\n\nI would appreciate it if your team could look into this and help resolve it soon.`,
+            concise: `Reporting an issue with {{topic}}: {{issue}} Please advise on resolution.`
+          }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const todayISO = new Date().toISOString().split('T')[0];
+
+    const state = {
+      lang: safeGet(STORAGE_KEYS.lang, 'bn'),
+      theme: safeGet(STORAGE_KEYS.theme, 'dark'),
+      category: 'all',
+      filterOpen: false,
+      search: '',
+      format: 'email', // email | letter
+      tone: 'formal',  // formal | polite | concise
+      highlightMissing: true,
+      editMode: false,
+      fontSize: 14,
+      mobileTab: 'templates',
+      activeTemplateId: 'sick-leave',
+      formData: {},
+      manualOverrideText: '',
+      favorites: safeGet(STORAGE_KEYS.favorites, []),
+      history: safeGet(STORAGE_KEYS.history, []),
+      customTemplates: safeGet(STORAGE_KEYS.custom, []),
+      profile: safeGet(STORAGE_KEYS.profile, { name: '', role: '', phone: '', email: '', org: '' }),
+    };
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function getAllTemplates() {
+      return [...BUILTIN_TEMPLATES, ...state.customTemplates];
+    }
+
+    function getActiveTemplate() {
+      const all = getAllTemplates();
+      return all.find(t => t.id === state.activeTemplateId) || all[0];
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function showToast(message, iconName = 'check-circle-2') {
+      const container = $('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-enter pointer-events-auto px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-2xl border backdrop-blur-xl';
+      el.style.background = state.theme === 'dark' ? 'rgba(20,25,36,0.94)' : 'rgba(255,255,255,0.95)';
+      el.style.borderColor = 'var(--border-strong)';
+      el.style.color = 'var(--text-primary)';
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-blue-400"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextSafe(text, toastMsg) {
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(toastMsg, 'check-circle-2');
+        } catch (err) {
+          showToast('Copy failed', 'alert-triangle');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(toastMsg, 'check-circle-2'))
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function formatDisplayDate(isoDate, lang) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (isNaN(d.getTime())) return isoDate;
+      try {
+        return d.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      } catch (e) {
+        return isoDate;
+      }
+    }
+
+    function calcDaysBetween(startIso, endIso) {
+      if (!startIso || !endIso) return null;
+      const s = new Date(startIso);
+      const e = new Date(endIso);
+      if (isNaN(s) || isNaN(e)) return null;
+      const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
+      return diff >= 1 ? String(diff) : null;
+    }
+
+    // =========================================================================
+    // THEME & LANGUAGE
+    // =========================================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        $('themeIcon').setAttribute('data-lucide', 'sun');
+      } else {
+        root.classList.remove('dark');
+        $('themeIcon').setAttribute('data-lucide', 'moon');
+      }
+      safeSet(STORAGE_KEYS.theme, state.theme);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyUILanguage() {
+      const t = UI_TEXT[state.lang];
+      document.documentElement.lang = state.lang;
+      $('uiAppTitle').textContent = t.appTitle;
+      $('uiAppSubtitle').textContent = t.appSubtitle;
+      $('uiNewTemplateBtn').textContent = t.newTemplateBtn;
+      $('uiHistoryBtn').textContent = t.historyBtn;
+      $('uiMobTemplates').textContent = t.mobTemplates;
+      $('uiMobEditor').textContent = t.mobEditor;
+      $('uiMobPreview').textContent = t.mobPreview;
+      $('uiTemplatesHeading').textContent = t.templatesHeading;
+      $('templateSearch').placeholder = t.searchPlaceholder;
+      $('uiResetBtn').textContent = t.resetBtn;
+      $('uiFormatLabel').textContent = t.formatLabel;
+      $('uiFmtEmail').textContent = t.fmtEmail;
+      $('uiFmtLetter').textContent = t.fmtLetter;
+      $('uiToneLabel').textContent = t.toneLabel;
+      $('uiToneFormal').textContent = t.toneFormal;
+      $('uiTonePolite').textContent = t.tonePolite;
+      $('uiToneConcise').textContent = t.toneConcise;
+      $('uiSenderProfileHeading').textContent = t.senderProfileHeading;
+      $('uiLblMyName').textContent = t.lblMyName;
+      $('uiLblMyRole').textContent = t.lblMyRole;
+      $('uiLblMyPhone').textContent = t.lblMyPhone;
+      $('uiLblMyEmail').textContent = t.lblMyEmail;
+      $('uiLblMyOrg').textContent = t.lblMyOrg;
+      $('uiProfHint').textContent = t.profHint;
+      $('uiSaveProfileBtn').textContent = t.saveProfileBtn;
+      $('uiPreviewHeading').textContent = t.previewHeading;
+      $('uiHighlightBtn').textContent = t.highlightBtn;
+      $('uiEditModeBtn').textContent = state.editMode ? t.editDoneBtn : t.editModeBtn;
+      $('uiSubjectLabel').textContent = t.subjectLabel;
+      $('uiCopySubBtn').textContent = t.copySubBtn;
+      $('uiEditNoticeText').textContent = t.editNoticeText;
+      $('uiCopyAllBtn').textContent = t.copyAllBtn;
+      $('uiSaveDraftBtn').textContent = t.saveDraftBtn;
+      $('uiDownloadBtn').textContent = t.downloadBtn;
+      $('uiMailAppBtn').textContent = t.mailAppBtn;
+      $('uiPrintBtn').textContent = t.printBtn;
+      if ($('uiPdfModalTitle')) $('uiPdfModalTitle').textContent = t.pdfModalTitle;
+      if ($('uiPdfNativePrintBtn')) $('uiPdfNativePrintBtn').textContent = t.pdfNativePrintBtn;
+      if ($('uiPdfDownloadBtn')) $('uiPdfDownloadBtn').textContent = t.pdfDownloadBtn;
+      $('uiHistoryTitle').textContent = t.historyTitle;
+      $('uiClearHistoryBtn').textContent = t.clearHistoryBtn;
+      $('uiCustomModalTitle').textContent = t.customModalTitle;
+      $('uiCustomNameLbl').textContent = t.customNameLbl;
+      $('uiCustomCatLbl').textContent = t.customCatLbl;
+      $('uiCustomSubLbl').textContent = t.customSubLbl;
+      $('uiCustomBodyLbl').textContent = t.customBodyLbl;
+      $('uiCustomHint').textContent = t.customHint;
+      $('uiCancelBtn').textContent = t.cancelBtn;
+      $('uiSaveCustomBtn').textContent = t.saveCustomBtn;
+
+      // Active language pill
+      $('langBtnBn').classList.toggle('seg-active', state.lang === 'bn');
+      $('langBtnBn').style.color = state.lang === 'bn' ? '#FFFFFF' : 'var(--text-secondary)';
+      $('langBtnEn').classList.toggle('seg-active', state.lang === 'en');
+      $('langBtnEn').style.color = state.lang === 'en' ? '#FFFFFF' : 'var(--text-secondary)';
+
+      safeSet(STORAGE_KEYS.lang, state.lang);
+      renderCategories();
+      renderTemplateList();
+      renderEditorFields();
+      renderPreview();
+      renderHistory();
+    }
+
+    // =========================================================================
+    // TEMPLATE INITIALIZATION & SWITCHING
+    // =========================================================================
+    function initTemplateDefaults(tpl, prevLang = null) {
+      const defaults = (state.lang === 'bn' ? tpl.defaultsBn : tpl.defaultsEn) || {};
+      const prevDefaults = prevLang ? ((prevLang === 'bn' ? tpl.defaultsBn : tpl.defaultsEn) || {}) : {};
+      const next = {};
+      (tpl.fields || []).forEach((f) => {
+        const cur = state.formData[f];
+        const isOldDefault = prevLang && cur && prevDefaults[f] && cur.trim() === prevDefaults[f].trim();
+        if (cur && !isOldDefault) {
+          next[f] = cur;
+        } else if (state.profile[f]) {
+          next[f] = state.profile[f];
+        } else if (defaults[f]) {
+          next[f] = defaults[f];
+        } else if (state.profile[f]) {
+          next[f] = state.profile[f];
+        } else if (f === 'date') {
+          next[f] = todayISO;
+        } else {
+          next[f] = '';
+        }
+      });
+      state.formData = next;
+    }
+
+    function selectTemplate(id) {
+      state.activeTemplateId = id;
+      state.editMode = false;
+      $('previewBody').setAttribute('contenteditable', 'false');
+      $('editModeNotice').classList.add('hidden');
+      $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editModeBtn;
+
+      const tpl = getActiveTemplate();
+      state.formData = {};
+      initTemplateDefaults(tpl);
+
+      renderTemplateList();
+      renderEditorFields();
+      renderPreview();
+
+      // Switch to editor on mobile automatically
+      if (window.innerWidth < 1024) {
+        switchMobileTab('editor');
+      }
+    }
+
+    // =========================================================================
+    // RENDER: CATEGORIES & TEMPLATE LIST
+    // =========================================================================
+    function renderCategories() {
+      const ui = UI_TEXT[state.lang];
+      const t = ui.categories;
+      const filterCats = [
+        { id: 'leave', icon: 'calendar-off', label: t.leave },
+        { id: 'job', icon: 'briefcase', label: t.job },
+        { id: 'formal', icon: 'file-check-2', label: t.formal },
+      ];
+      if (state.customTemplates.length > 0) {
+        filterCats.push({ id: 'custom', icon: 'sparkles', label: t.custom });
+      }
+
+      const isFilterCatActive = filterCats.some(c => c.id === state.category);
+      const activeFilterObj = filterCats.find(c => c.id === state.category);
+      const filterLabel = activeFilterObj ? activeFilterObj.label : ui.filterBtn;
+
+      const container = $('categoryPills');
+      container.innerHTML = `
+        <button type="button" data-cat="all" class="one-btn min-w-0 px-2 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap border ${state.category === 'all' ? 'seg-active border-transparent' : ''}" style="${state.category === 'all' ? '' : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);'}">
+          <i data-lucide="grid-2x2" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">${escapeHtml(t.all)}</span>
+        </button>
+        <button type="button" data-cat="fav" class="one-btn min-w-0 px-2 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap border ${state.category === 'fav' ? 'seg-active border-transparent' : ''}" style="${state.category === 'fav' ? '' : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);'}">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">${escapeHtml(t.fav)}</span>
+        </button>
+        <button id="toggleFilterBtn" type="button" class="one-btn min-w-0 px-2 py-1.5 rounded-full text-[11px] font-semibold inline-flex items-center justify-center gap-1 whitespace-nowrap border ${isFilterCatActive ? 'seg-active border-transparent' : ''}" style="${isFilterCatActive ? '' : 'background: var(--bg-input); border-color: var(--border-subtle); color: var(--text-secondary);'}" aria-expanded="${state.filterOpen}">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">${escapeHtml(filterLabel)}</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 shrink-0 transition-transform ${state.filterOpen ? 'rotate-180' : ''}"></i>
+        </button>
+      `;
+
+      const dd = $('filterDropdown');
+      dd.classList.toggle('hidden', !state.filterOpen);
+      dd.innerHTML = `
+        <div class="text-[10px] font-semibold uppercase tracking-wider px-2 pb-1" style="color: var(--text-muted);">${escapeHtml(ui.filterTitle)}</div>
+        <div class="space-y-1">
+          ${filterCats.map(c => {
+            const active = state.category === c.id;
+            return `
+              <button type="button" data-filter-cat="${c.id}" class="one-btn w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 ${active ? '' : 'hover:bg-slate-500/10'}" style="${active ? 'background: var(--accent-soft); color: var(--accent);' : 'color: var(--text-primary);'}">
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="${c.icon}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(c.label)}</span>
+                </span>
+                ${active ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      container.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.getAttribute('data-cat');
+          state.filterOpen = false;
+          renderCategories();
+          renderTemplateList();
+        });
+      });
+
+      const toggleBtn = $('toggleFilterBtn');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.filterOpen = !state.filterOpen;
+          renderCategories();
+        });
+      }
+
+      dd.querySelectorAll('[data-filter-cat]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.category = btn.getAttribute('data-filter-cat');
+          state.filterOpen = false;
+          renderCategories();
+          renderTemplateList();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons({ nodes: [container, dd] });
+    }
+
+    function renderTemplateList() {
+      const all = getAllTemplates();
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = all.filter(tpl => {
+        if (state.category === 'fav' && !state.favorites.includes(tpl.id)) return false;
+        if (state.category === 'custom' && !tpl.isCustom) return false;
+        if (state.category !== 'all' && state.category !== 'fav' && state.category !== 'custom' && tpl.category !== state.category) return false;
+        if (!q) return true;
+        const hay = `${tpl.titleBn || ''} ${tpl.titleEn || ''} ${tpl.descBn || ''} ${tpl.descEn || ''} ${tpl.category}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      $('templateCountPill').textContent = filtered.length;
+      const listEl = $('templateList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center text-xs" style="color: var(--text-muted);">
+            <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+            <p>${escapeHtml(UI_TEXT[state.lang].noTemplatesFound)}</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tpl => {
+        const isActive = tpl.id === state.activeTemplateId;
+        const isFav = state.favorites.includes(tpl.id);
+        const title = state.lang === 'bn' ? (tpl.titleBn || tpl.titleEn) : (tpl.titleEn || tpl.titleBn);
+        const desc = state.lang === 'bn' ? (tpl.descBn || tpl.descEn || '') : (tpl.descEn || tpl.descBn || '');
+        return `
+          <button type="button" data-tpl="${tpl.id}" class="one-card w-full text-left p-3.5 flex items-start gap-3 ${isActive ? 'active' : ''}">
+            <div class="w-10 h-10 rounded-[14px] shrink-0 flex items-center justify-center" style="background: ${isActive ? 'var(--accent)' : 'var(--accent-soft)'}; color: ${isActive ? '#FFFFFF' : 'var(--accent)'};">
+              <i data-lucide="${tpl.icon || 'file-text'}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <h3 class="text-[13px] sm:text-sm font-semibold leading-snug line-clamp-2">${escapeHtml(title)}</h3>
+                ${isFav ? '<i data-lucide="bookmark" class="w-3.5 h-3.5 shrink-0 text-amber-400 fill-amber-400"></i>' : ''}
+              </div>
+              <p class="text-[11px] mt-0.5 line-clamp-1" style="color: var(--text-muted);">${escapeHtml(desc)}</p>
+            </div>
+            ${tpl.isCustom ? `<span data-del-custom="${tpl.id}" class="p-1 rounded-full hover:bg-rose-500/20 text-rose-400 shrink-0" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-tpl]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-custom]');
+          if (delBtn) {
+            e.stopPropagation();
+            const cid = delBtn.getAttribute('data-del-custom');
+            state.customTemplates = state.customTemplates.filter(x => x.id !== cid);
+            safeSet(STORAGE_KEYS.custom, state.customTemplates);
+            if (state.activeTemplateId === cid) {
+              state.activeTemplateId = BUILTIN_TEMPLATES[0].id;
+              state.formData = {};
+              initTemplateDefaults(getActiveTemplate());
+            }
+            showToast(UI_TEXT[state.lang].toastDeleted, 'trash-2');
+            renderCategories();
+            renderTemplateList();
+            renderEditorFields();
+            renderPreview();
+            return;
+          }
+          selectTemplate(btn.getAttribute('data-tpl'));
+        });
+      });
+
+      if (window.lucide) lucide.createIcons({ nodes: [listEl] });
+    }
+
+    // =========================================================================
+    // RENDER: DYNAMIC EDITOR FIELDS
+    // =========================================================================
+    function renderEditorFields() {
+      const tpl = getActiveTemplate();
+      const t = UI_TEXT[state.lang];
+      const title = state.lang === 'bn' ? (tpl.titleBn || tpl.titleEn) : (tpl.titleEn || tpl.titleBn);
+      const catLabel = t.categories[tpl.isCustom ? 'custom' : tpl.category] || tpl.category;
+
+      $('activeTemplateTitle').textContent = title;
+      $('activeCategoryChip').innerHTML = `<i data-lucide="${tpl.icon || 'file-text'}" class="w-3 h-3"></i><span>${escapeHtml(catLabel)}</span>`;
+
+      const isFav = state.favorites.includes(tpl.id);
+      const favIcon = $('favTemplateIcon');
+      favIcon.className = `w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : ''}`;
+      favIcon.style.color = isFav ? '' : 'var(--text-muted)';
+
+      const container = $('dynamicFields');
+      const fields = tpl.fields || [];
+
+      container.innerHTML = fields.map(key => {
+        const meta = FIELD_META[key] || { bn: key, en: key, type: 'text', phBn: key, phEn: key };
+        const label = state.lang === 'bn' ? meta.bn : meta.en;
+        const placeholder = state.lang === 'bn' ? meta.phBn : meta.phEn;
+        const value = state.formData[key] || '';
+
+        if (meta.type === 'textarea') {
+          return `
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" for="field_${key}">${escapeHtml(label)}</label>
+              <textarea id="field_${key}" data-field="${key}" rows="3" class="one-input w-full px-3.5 py-2.5 text-sm leading-relaxed" placeholder="${escapeHtml(placeholder)}">${escapeHtml(value)}</textarea>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" for="field_${key}">${escapeHtml(label)}</label>
+            <input id="field_${key}" data-field="${key}" type="${meta.type}" value="${escapeHtml(value)}" class="one-input w-full px-3.5 py-2.5 text-sm" placeholder="${escapeHtml(placeholder)}" />
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-field]').forEach(el => {
+        el.addEventListener('input', () => {
+          const key = el.getAttribute('data-field');
+          state.formData[key] = el.value;
+
+          // Auto-calculate leave days when both dates exist
+          if ((key === 'startDate' || key === 'endDate') && state.formData.startDate && state.formData.endDate) {
+            const diff = calcDaysBetween(state.formData.startDate, state.formData.endDate);
+            if (diff && $('field_days')) {
+              state.formData.days = diff;
+              $('field_days').value = diff;
+            }
+          }
+
+          // Changing form disables manual override so live preview stays accurate
+          if (state.editMode) {
+            state.editMode = false;
+            $('previewBody').setAttribute('contenteditable', 'false');
+            $('editModeNotice').classList.add('hidden');
+            $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editModeBtn;
+          }
+
+          renderPreview();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons({ nodes: [$('activeCategoryChip'), $('favTemplateBtn')] });
+    }
+
+    // =========================================================================
+    // MESSAGE COMPOSER (SUPPORTS BN/EN, EMAIL/LETTER, 3 TONES)
+    // =========================================================================
+    function fillTokens(templateStr, rawFields) {
+      const missingKeys = new Set();
+      const plain = templateStr.replace(/\{\{(\w+)\}\}/g, (_, key) => {
+        let val = (state.formData[key] || '').trim();
+        if (val && (key === 'date' || key === 'startDate' || key === 'endDate' || key === 'lastDay')) {
+          val = formatDisplayDate(val, state.lang);
+        }
+        if (!val) {
+          missingKeys.add(key);
+          const meta = FIELD_META[key];
+          return `[${meta ? (state.lang === 'bn' ? meta.bn : meta.en) : key}]`;
+        }
+        return val;
+      });
+
+      const html = escapeHtml(templateStr).replace(/\{\{(\w+)\}\}/g, (_, key) => {
+        let val = (state.formData[key] || '').trim();
+        if (val && (key === 'date' || key === 'startDate' || key === 'endDate' || key === 'lastDay')) {
+          val = formatDisplayDate(val, state.lang);
+        }
+        if (!val) {
+          const meta = FIELD_META[key];
+          const label = meta ? (state.lang === 'bn' ? meta.bn : meta.en) : key;
+          if (state.highlightMissing) {
+            return `<span class="ph-token">[${escapeHtml(label)}]</span>`;
+          }
+          return `[${escapeHtml(label)}]`;
+        }
+        return escapeHtml(val);
+      });
+
+      return { plain, html, missingCount: missingKeys.size };
+    }
+
+    function composeDocument() {
+      const tpl = getActiveTemplate();
+      const lang = state.lang;
+      const isCustom = Boolean(tpl.isCustom);
+
+      const rawSubject = isCustom ? (tpl.subjectRaw || '') : (tpl.subject[lang] || tpl.subject.en || '');
+      const rawCore = isCustom
+        ? (tpl.bodyRaw || '')
+        : ((tpl.body[lang] && tpl.body[lang][state.tone]) || (tpl.body[lang] && tpl.body[lang].formal) || '');
+
+      const hasField = (k) => (tpl.fields || []).includes(k);
+      let fullTemplate = '';
+
+      if (isCustom) {
+        fullTemplate = rawCore;
+      } else if (state.format === 'letter') {
+        if (lang === 'bn') {
+          const headerLines = [];
+          if (hasField('date')) headerLines.push('তারিখ: {{date}}');
+          headerLines.push('বরাবর,');
+          if (hasField('recipient')) headerLines.push('{{recipient}},');
+          if (hasField('org')) headerLines.push('{{org}}');
+          if (hasField('orgAddress')) headerLines.push('{{orgAddress}}');
+
+          const footerLines = [
+            state.tone === 'concise' ? 'ধন্যবাদান্তে,' : 'বিনীত নিবেদক,',
+            '{{name}}'
+          ];
+          if (hasField('role')) footerLines.push('{{role}}');
+          if (hasField('phone')) footerLines.push('ফোন: {{phone}}');
+          if (hasField('email')) footerLines.push('ইমেইল: {{email}}');
+
+          fullTemplate = `${headerLines.join('\n')}\n\nবিষয়: ${rawSubject}\n\nমহোদয়,\n${rawCore}\n\n${footerLines.join('\n')}`;
+        } else {
+          const headerLines = [];
+          if (hasField('date')) headerLines.push('Date: {{date}}');
+          headerLines.push('To,');
+          if (hasField('recipient')) headerLines.push('{{recipient}}');
+          if (hasField('org')) headerLines.push('{{org}}');
+          if (hasField('orgAddress')) headerLines.push('{{orgAddress}}');
+
+          const footerLines = [
+            state.tone === 'concise' ? 'Best regards,' : 'Yours sincerely,',
+            '{{name}}'
+          ];
+          if (hasField('role')) footerLines.push('{{role}}');
+          if (hasField('phone')) footerLines.push('Phone: {{phone}}');
+          if (hasField('email')) footerLines.push('Email: {{email}}');
+
+          fullTemplate = `${headerLines.join('\n')}\n\nSubject: ${rawSubject}\n\nDear {{recipient}},\n\n${rawCore}\n\n${footerLines.join('\n')}`;
+        }
+      } else {
+        // Email Format
+        if (lang === 'bn') {
+          const greeting = state.tone === 'concise' ? 'প্রিয় {{recipient}},' : 'আসসালামু আলাইকুম / প্রিয় {{recipient}},';
+          const closing = state.tone === 'concise' ? 'ধন্যবাদ,\n{{name}}' : 'বিনীত শুভেচ্ছান্তে,\n{{name}}';
+          const sigExtras = [];
+          if (hasField('role')) sigExtras.push('{{role}}');
+          if (hasField('org')) sigExtras.push('{{org}}');
+          if (hasField('phone')) sigExtras.push('{{phone}}');
+          if (hasField('email')) sigExtras.push('{{email}}');
+
+          fullTemplate = `${greeting}\n\n${rawCore}\n\n${closing}${sigExtras.length ? '\n' + sigExtras.join(' | ') : ''}`;
+        } else {
+          const greeting = state.tone === 'polite' ? 'Hi {{recipient}},' : 'Dear {{recipient}},';
+          const closing = state.tone === 'formal' ? 'Sincerely,' : (state.tone === 'polite' ? 'Warm regards,' : 'Best,');
+          const sigExtras = [];
+          if (hasField('role')) sigExtras.push('{{role}}');
+          if (hasField('phone')) sigExtras.push('{{phone}}');
+          if (hasField('email')) sigExtras.push('{{email}}');
+
+          fullTemplate = `${greeting}\n\n${rawCore}\n\n${closing}\n{{name}}${sigExtras.length ? '\n' + sigExtras.join(' | ') : ''}`;
+        }
+      }
+
+      const subRes = fillTokens(rawSubject);
+      const bodyRes = fillTokens(fullTemplate);
+
+      return {
+        subjectPlain: subRes.plain,
+        bodyPlain: bodyRes.plain,
+        bodyHtml: bodyRes.html,
+        missingCount: subRes.missingCount + bodyRes.missingCount
+      };
+    }
+
+    function renderPreview() {
+      const composed = composeDocument();
+      const t = UI_TEXT[state.lang];
+
+      $('subjectBar').classList.toggle('hidden', state.format !== 'email');
+      $('previewSubject').textContent = composed.subjectPlain;
+      $('printSubjectLine').textContent = state.format === 'email'
+        ? `${state.lang === 'bn' ? 'বিষয়:' : 'Subject:'} ${composed.subjectPlain}`
+        : '';
+      // printSubjectLine is print-only via Tailwind hidden print:block
+
+      if (!state.editMode) {
+        $('previewBody').innerHTML = composed.bodyHtml;
+      }
+
+      $('previewBody').style.fontSize = `${state.fontSize}px`;
+      $('fontSizeLabel').textContent = state.fontSize;
+
+      // Update live stats
+      const currentText = $('previewBody').innerText || '';
+      const words = currentText.trim() ? currentText.trim().split(/\s+/).length : 0;
+      const chars = currentText.length;
+      const readMin = Math.max(1, Math.ceil(words / 180));
+
+      $('wordCountText').textContent = `${words} ${t.words}`;
+      $('charCountText').textContent = `${chars} ${t.chars}`;
+      $('readTimeText').textContent = `${readMin} ${t.minRead}`;
+
+      if (composed.missingCount > 0 && !state.editMode) {
+        $('missingCountBadge').classList.remove('hidden');
+        $('missingCountText').textContent = `${composed.missingCount} ${t.missing}`;
+      } else {
+        $('missingCountBadge').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // HISTORY / DRAFTS
+    // =========================================================================
+    function renderHistory() {
+      const badge = $('historyBadge');
+      if (state.history.length > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = state.history.length > 99 ? '99+' : state.history.length;
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const list = $('historyList');
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="py-16 text-center text-xs" style="color: var(--text-muted);">
+            <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+            <p>${escapeHtml(UI_TEXT[state.lang].noHistory)}</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons({ nodes: [list] });
+        return;
+      }
+
+      list.innerHTML = state.history.map(item => `
+        <div class="one-card p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(item.savedAt)} • ${item.lang.toUpperCase()}</div>
+            </div>
+            <button type="button" data-del-hist="${item.id}" class="p-1.5 rounded-full hover:bg-rose-500/15 text-rose-400 shrink-0" aria-label="Delete draft">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <p class="text-[11px] line-clamp-2" style="color: var(--text-secondary);">${escapeHtml(item.body)}</p>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" data-copy-hist="${item.id}" class="one-btn px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1" style="background: var(--accent-soft); color: var(--accent);">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>${UI_TEXT[state.lang].copySubBtn}</span>
+            </button>
+            <button type="button" data-load-hist="${item.id}" class="one-btn px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 border" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+              <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              <span>Load</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-del-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-hist');
+          state.history = state.history.filter(x => x.id !== id);
+          safeSet(STORAGE_KEYS.history, state.history);
+          renderHistory();
+          showToast(UI_TEXT[state.lang].toastDeleted, 'trash-2');
+        });
+      });
+
+      list.querySelectorAll('[data-copy-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.history.find(x => x.id === btn.getAttribute('data-copy-hist'));
+          if (!item) return;
+          const full = item.subject ? `${item.subject}\n\n${item.body}` : item.body;
+          copyTextSafe(full, UI_TEXT[state.lang].toastCopied);
+        });
+      });
+
+      list.querySelectorAll('[data-load-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.history.find(x => x.id === btn.getAttribute('data-load-hist'));
+          if (!item) return;
+          state.editMode = true;
+          $('previewBody').setAttribute('contenteditable', 'true');
+          $('previewBody').innerText = item.body;
+          $('previewSubject').textContent = item.subject || '';
+          $('editModeNotice').classList.remove('hidden');
+          $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editDoneBtn;
+          closeHistoryDrawer();
+          if (window.innerWidth < 1024) switchMobileTab('preview');
+          renderPreview();
+        });
+      });
+
+      if (window.lucide) lucide.createIcons({ nodes: [list] });
+    }
+
+    function lockBodyScroll() {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function unlockBodyScroll() {
+      const pdfOpen = $('pdfModal') && !$('pdfModal').classList.contains('hidden');
+      const customOpen = $('customModal') && !$('customModal').classList.contains('hidden');
+      const histOpen = $('historyDrawerBackdrop') && !$('historyDrawerBackdrop').classList.contains('hidden');
+      if (!pdfOpen && !customOpen && !histOpen) {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+      }
+    }
+
+    function openHistoryDrawer() {
+      $('historyDrawerBackdrop').classList.remove('hidden');
+      $('historyDrawer').classList.remove('translate-x-full');
+      lockBodyScroll();
+    }
+
+    function closeHistoryDrawer() {
+      $('historyDrawerBackdrop').classList.add('hidden');
+      $('historyDrawer').classList.add('translate-x-full');
+      unlockBodyScroll();
+    }
+
+    // =========================================================================
+    // MOBILE TAB SWITCHER
+    // =========================================================================
+    function switchMobileTab(tab) {
+      state.mobileTab = tab;
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mobile-tab') === tab;
+        btn.classList.toggle('seg-active', active);
+        btn.style.color = active ? '#FFFFFF' : 'var(--text-secondary)';
+      });
+
+      if (window.innerWidth < 1024) {
+        $('paneTemplates').classList.toggle('hidden', tab !== 'templates');
+        $('paneTemplates').classList.toggle('flex', tab === 'templates');
+        $('paneEditor').classList.toggle('hidden', tab !== 'editor');
+        $('paneEditor').classList.toggle('flex', tab === 'editor');
+        $('panePreview').classList.toggle('hidden', tab !== 'preview');
+        $('panePreview').classList.toggle('flex', tab === 'preview');
+      } else {
+        $('paneTemplates').classList.remove('hidden');
+        $('paneTemplates').classList.add('flex');
+        $('paneEditor').classList.remove('hidden');
+        $('paneEditor').classList.add('flex');
+        $('panePreview').classList.remove('hidden');
+        $('panePreview').classList.add('flex');
+      }
+    }
+
+    // =========================================================================
+    // WIRE EVENT LISTENERS
+    // =========================================================================
+    function wireEvents() {
+      // Language switch
+      $('langBtnBn').addEventListener('click', () => {
+        if (state.lang === 'bn') return;
+        const prev = state.lang;
+        state.lang = 'bn';
+        initTemplateDefaults(getActiveTemplate(), prev);
+        applyUILanguage();
+      });
+      $('langBtnEn').addEventListener('click', () => {
+        if (state.lang === 'en') return;
+        const prev = state.lang;
+        state.lang = 'en';
+        initTemplateDefaults(getActiveTemplate(), prev);
+        applyUILanguage();
+      });
+
+      // Close filter dropdown on outside click
+      document.addEventListener('click', (e) => {
+        if (!state.filterOpen) return;
+        const dd = $('filterDropdown');
+        const pills = $('categoryPills');
+        if (dd && !dd.contains(e.target) && pills && !pills.contains(e.target)) {
+          state.filterOpen = false;
+          renderCategories();
+        }
+      });
+
+      // Theme toggle
+      $('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      // Mobile tabs
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchMobileTab(btn.getAttribute('data-mobile-tab')));
+      });
+      window.addEventListener('resize', () => switchMobileTab(state.mobileTab));
+
+      // Search
+      $('templateSearch').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        $('clearSearchBtn').classList.toggle('hidden', !state.search);
+        renderTemplateList();
+      });
+      $('clearSearchBtn').addEventListener('click', () => {
+        state.search = '';
+        $('templateSearch').value = '';
+        $('clearSearchBtn').classList.add('hidden');
+        renderTemplateList();
+      });
+
+      // Format buttons
+      document.querySelectorAll('.format-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.format = btn.getAttribute('data-format');
+          document.querySelectorAll('.format-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('seg-active', active);
+            b.style.color = active ? '#FFFFFF' : 'var(--text-secondary)';
+          });
+          state.editMode = false;
+          $('previewBody').setAttribute('contenteditable', 'false');
+          $('editModeNotice').classList.add('hidden');
+          $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editModeBtn;
+          renderPreview();
+        });
+      });
+
+      // Tone buttons
+      document.querySelectorAll('.tone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tone = btn.getAttribute('data-tone');
+          document.querySelectorAll('.tone-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('seg-active', active);
+            b.style.color = active ? '#FFFFFF' : 'var(--text-secondary)';
+          });
+          state.editMode = false;
+          $('previewBody').setAttribute('contenteditable', 'false');
+          $('editModeNotice').classList.add('hidden');
+          $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editModeBtn;
+          renderPreview();
+        });
+      });
+
+      // Favorite toggle
+      $('favTemplateBtn').addEventListener('click', () => {
+        const id = state.activeTemplateId;
+        if (state.favorites.includes(id)) {
+          state.favorites = state.favorites.filter(x => x !== id);
+        } else {
+          state.favorites.push(id);
+        }
+        safeSet(STORAGE_KEYS.favorites, state.favorites);
+        renderEditorFields();
+        renderTemplateList();
+      });
+
+      // Reset form fields
+      $('resetFieldsBtn').addEventListener('click', () => {
+        state.formData = {};
+        initTemplateDefaults(getActiveTemplate());
+        state.editMode = false;
+        $('previewBody').setAttribute('contenteditable', 'false');
+        $('editModeNotice').classList.add('hidden');
+        renderEditorFields();
+        renderPreview();
+        showToast(UI_TEXT[state.lang].toastReset, 'rotate-ccw');
+      });
+
+      // Sender profile collapse & save
+      $('toggleSenderProfileBtn').addEventListener('click', () => {
+        const box = $('senderProfileBox');
+        const hidden = box.classList.toggle('hidden');
+        $('senderChevron').style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      $('saveProfileBtn').addEventListener('click', () => {
+        state.profile = {
+          name: $('profName').value.trim(),
+          role: $('profRole').value.trim(),
+          phone: $('profPhone').value.trim(),
+          email: $('profEmail').value.trim(),
+          org: $('profOrg').value.trim(),
+        };
+        safeSet(STORAGE_KEYS.profile, state.profile);
+        // Apply immediately to matching empty/current fields
+        ['name', 'role', 'phone', 'email', 'org'].forEach(k => {
+          if (state.profile[k] && (getActiveTemplate().fields || []).includes(k)) {
+            state.formData[k] = state.profile[k];
+          }
+        });
+        renderEditorFields();
+        renderPreview();
+        showToast(UI_TEXT[state.lang].toastProfileSaved, 'user-check');
+      });
+
+      // Highlight missing toggle
+      $('toggleHighlightBtn').addEventListener('click', () => {
+        state.highlightMissing = !state.highlightMissing;
+        const btn = $('toggleHighlightBtn');
+        if (state.highlightMissing) {
+          btn.style.background = 'var(--accent-soft)';
+          btn.style.borderColor = 'var(--border-strong)';
+          btn.style.color = 'var(--accent)';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.borderColor = 'var(--border-subtle)';
+          btn.style.color = 'var(--text-secondary)';
+        }
+        renderPreview();
+      });
+
+      // Direct edit mode
+      $('toggleEditBtn').addEventListener('click', () => {
+        state.editMode = !state.editMode;
+        const body = $('previewBody');
+        body.setAttribute('contenteditable', state.editMode ? 'true' : 'false');
+        $('editModeNotice').classList.toggle('hidden', !state.editMode);
+        $('uiEditModeBtn').textContent = state.editMode ? UI_TEXT[state.lang].editDoneBtn : UI_TEXT[state.lang].editModeBtn;
+        if (state.editMode) {
+          body.focus();
+        } else {
+          renderPreview();
+        }
+      });
+
+      $('previewBody').addEventListener('input', () => {
+        if (!state.editMode) return;
+        const currentText = $('previewBody').innerText || '';
+        const t = UI_TEXT[state.lang];
+        const words = currentText.trim() ? currentText.trim().split(/\s+/).length : 0;
+        $('wordCountText').textContent = `${words} ${t.words}`;
+        $('charCountText').textContent = `${currentText.length} ${t.chars}`;
+        $('readTimeText').textContent = `${Math.max(1, Math.ceil(words / 180))} ${t.minRead}`;
+      });
+
+      $('syncFromFormBtn').addEventListener('click', () => {
+        state.editMode = false;
+        $('previewBody').setAttribute('contenteditable', 'false');
+        $('editModeNotice').classList.add('hidden');
+        $('uiEditModeBtn').textContent = UI_TEXT[state.lang].editModeBtn;
+        renderPreview();
+      });
+
+      // Font size controls
+      $('fontMinusBtn').addEventListener('click', () => {
+        state.fontSize = Math.max(12, state.fontSize - 1);
+        renderPreview();
+      });
+      $('fontPlusBtn').addEventListener('click', () => {
+        state.fontSize = Math.min(20, state.fontSize + 1);
+        renderPreview();
+      });
+
+      // Copy Subject
+      $('copySubjectBtn').addEventListener('click', () => {
+        copyTextSafe($('previewSubject').textContent || '', UI_TEXT[state.lang].toastSubCopied);
+      });
+
+      // Copy All
+      $('copyAllBtn').addEventListener('click', () => {
+        const bodyText = state.editMode ? ($('previewBody').innerText || '') : composeDocument().bodyPlain;
+        const subjectText = $('previewSubject').textContent || '';
+        const full = state.format === 'email' && subjectText
+          ? `${state.lang === 'bn' ? 'বিষয়:' : 'Subject:'} ${subjectText}\n\n${bodyText}`
+          : bodyText;
+        copyTextSafe(full, UI_TEXT[state.lang].toastCopied);
+      });
+
+      // Save Draft
+      $('saveDraftBtn').addEventListener('click', () => {
+        const tpl = getActiveTemplate();
+        const bodyText = state.editMode ? ($('previewBody').innerText || '') : composeDocument().bodyPlain;
+        const subjectText = state.format === 'email' ? ($('previewSubject').textContent || '') : '';
+        const title = state.lang === 'bn' ? (tpl.titleBn || tpl.titleEn) : (tpl.titleEn || tpl.titleBn);
+        const nowStr = new Date().toLocaleString(state.lang === 'bn' ? 'bn-BD' : 'en-US', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        state.history.unshift({
+          id: 'draft_' + Date.now(),
+          title,
+          subject: subjectText,
+          body: bodyText,
+          lang: state.lang,
+          savedAt: nowStr
+        });
+        if (state.history.length > 30) state.history = state.history.slice(0, 30);
+        safeSet(STORAGE_KEYS.history, state.history);
+        renderHistory();
+        showToast(UI_TEXT[state.lang].toastSaved, 'bookmark-check');
+      });
+
+      // Download TXT
+      $('downloadTxtBtn').addEventListener('click', () => {
+        const bodyText = state.editMode ? ($('previewBody').innerText || '') : composeDocument().bodyPlain;
+        const subjectText = $('previewSubject').textContent || '';
+        const full = state.format === 'email' && subjectText
+          ? `${state.lang === 'bn' ? 'বিষয়:' : 'Subject:'} ${subjectText}\n\n${bodyText}`
+          : bodyText;
+        const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${state.activeTemplateId}_${state.lang}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('TXT Downloaded', 'download');
+      });
+
+      // Mail App
+      $('openMailtoBtn').addEventListener('click', () => {
+        const bodyText = state.editMode ? ($('previewBody').innerText || '') : composeDocument().bodyPlain;
+        const subjectText = $('previewSubject').textContent || '';
+        const mailto = `mailto:?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(bodyText)}`;
+        window.location.href = mailto;
+      });
+
+      // A4 Print & Real PDF Export Engine (supports Bengali & English shaping)
+      const openPdfModal = () => {
+        const bodyText = state.editMode ? ($('previewBody').innerText || '') : composeDocument().bodyPlain;
+        const subjectText = $('previewSubject').textContent || '';
+        const a4Sub = $('a4SubjectBlock');
+        if (state.format === 'email' && subjectText.trim()) {
+          a4Sub.textContent = `${state.lang === 'bn' ? 'বিষয়:' : 'Subject:'} ${subjectText}`;
+          a4Sub.classList.remove('hidden');
+        } else {
+          a4Sub.textContent = '';
+          a4Sub.classList.add('hidden');
+        }
+        $('a4Sheet').style.fontFamily = state.lang === 'bn'
+          ? "'Kalpurush', 'Hind Siliguri', system-ui, sans-serif"
+          : "'Inter', 'Kalpurush', system-ui, sans-serif";
+        $('a4BodyContent').textContent = bodyText;
+        $('pdfModal').classList.remove('hidden');
+        $('pdfModal').classList.add('flex');
+        const wrap = $('pdfScrollWrap');
+        if (wrap) wrap.scrollTop = 0;
+        lockBodyScroll();
+        if (window.lucide) lucide.createIcons({ nodes: [$('pdfModal')] });
+      };
+
+      const closePdfModal = () => {
+        $('pdfModal').classList.add('hidden');
+        $('pdfModal').classList.remove('flex');
+        unlockBodyScroll();
+      };
+
+      $('printBtn').addEventListener('click', openPdfModal);
+      $('closePdfModalBtn').addEventListener('click', closePdfModal);
+      $('pdfModal').addEventListener('click', (e) => {
+        if (e.target === $('pdfModal')) closePdfModal();
+      });
+
+      $('pdfNativePrintBtn').addEventListener('click', () => {
+        closePdfModal();
+        try {
+          setTimeout(() => window.print(), 120);
+        } catch (err) {
+          showToast(UI_TEXT[state.lang].pdfFallbackMsg, 'info');
+        }
+      });
+
+      $('pdfDownloadNowBtn').addEventListener('click', async () => {
+        const btn = $('pdfDownloadNowBtn');
+        const label = $('uiPdfDownloadBtn');
+        const icon = $('pdfDownloadIcon');
+        const t = UI_TEXT[state.lang];
+
+        btn.disabled = true;
+        btn.style.opacity = '0.75';
+        label.textContent = t.pdfGenerating;
+        if (icon) icon.setAttribute('data-lucide', 'loader-2');
+        if (window.lucide) lucide.createIcons({ nodes: [btn] });
+
+        try {
+          const sheet = $('a4Sheet');
+          if (typeof window.html2canvas !== 'function' || !window.jspdf || !window.jspdf.jsPDF) {
+            throw new Error('PDF libraries unavailable');
+          }
+
+          if (document.fonts) {
+            try {
+              if (state.lang === 'bn' && document.fonts.load) {
+                await document.fonts.load("15px 'Kalpurush'");
+              }
+              await document.fonts.ready;
+            } catch (fe) {}
+          }
+
+          const canvas = await window.html2canvas(sheet, {
+            scale: 2,
+            backgroundColor: '#FFFFFF',
+            useCORS: true,
+            logging: false
+          });
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+          });
+
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 10;
+          const contentW = pageW - margin * 2;
+          const imgH = (canvas.height * contentW) / canvas.width;
+          const imgData = canvas.toDataURL('image/png', 1.0);
+
+          let heightLeft = imgH;
+          let position = margin;
+
+          pdf.addImage(imgData, 'PNG', margin, position, contentW, imgH, undefined, 'FAST');
+          heightLeft -= (pageH - margin * 2);
+
+          while (heightLeft > 2) {
+            position = margin - (imgH - heightLeft);
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', margin, position, contentW, imgH, undefined, 'FAST');
+            heightLeft -= (pageH - margin * 2);
+          }
+
+          const safeFileName = `${state.activeTemplateId || 'document'}_${state.lang}.pdf`;
+          pdf.save(safeFileName);
+          showToast(t.pdfDownloaded, 'check-circle-2');
+        } catch (err) {
+          // Graceful fallback: download clean print-ready HTML file that opens directly in any browser
+          try {
+            const bodyHtml = escapeHtml($('a4BodyContent').textContent || '').replace(/\n/g, '<br>');
+            const subHtml = $('a4SubjectBlock').classList.contains('hidden')
+              ? ''
+              : `<div style="font-weight:700;font-size:15px;border-bottom:1px solid #cbd5e1;padding-bottom:10px;margin-bottom:16px;">${escapeHtml($('a4SubjectBlock').textContent || '')}</div>`;
+            const htmlDoc = `<!DOCTYPE html><html lang="${state.lang}"><head><meta charset="UTF-8"><title>${escapeHtml(state.activeTemplateId)}</title><link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet"><style>body{font-family:'Kalpurush','Hind Siliguri','Inter',sans-serif;max-width:760px;margin:40px auto;padding:32px;line-height:1.88;color:#111827;background:#fff}@media print{.noprint{display:none}}</style></head><body><button class="noprint" onclick="window.print()" style="margin-bottom:20px;padding:8px 18px;border-radius:99px;border:1px solid #2563eb;background:#2563eb;color:#fff;cursor:pointer;font-weight:600;">Print / Save as PDF</button>${subHtml}<div>${bodyHtml}</div></body></html>`;
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${state.activeTemplateId || 'document'}_${state.lang}_print.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(t.pdfFallbackMsg, 'download');
+          } catch (fallbackErr) {
+            showToast(t.pdfFallbackMsg, 'alert-circle');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          label.textContent = t.pdfDownloadBtn;
+          if (icon) icon.setAttribute('data-lucide', 'download');
+          if (window.lucide) lucide.createIcons({ nodes: [btn] });
+        }
+      });
+
+      // History drawer
+      $('openHistoryBtn').addEventListener('click', openHistoryDrawer);
+      $('closeHistoryBtn').addEventListener('click', closeHistoryDrawer);
+      $('historyDrawerBackdrop').addEventListener('click', closeHistoryDrawer);
+      $('clearAllHistoryBtn').addEventListener('click', () => {
+        state.history = [];
+        safeSet(STORAGE_KEYS.history, state.history);
+        renderHistory();
+        showToast(UI_TEXT[state.lang].toastDeleted, 'trash-2');
+      });
+
+      // Custom template modal
+      const openModal = () => {
+        $('customModal').classList.remove('hidden');
+        $('customModal').classList.add('flex');
+        lockBodyScroll();
+      };
+      const closeModal = () => {
+        $('customModal').classList.add('hidden');
+        $('customModal').classList.remove('flex');
+        unlockBodyScroll();
+      };
+
+      $('openCustomModalBtn').addEventListener('click', openModal);
+      $('closeCustomModalBtn').addEventListener('click', closeModal);
+      $('cancelCustomBtn').addEventListener('click', closeModal);
+      $('customModal').addEventListener('click', (e) => {
+        if (e.target === $('customModal')) closeModal();
+      });
+
+      $('saveCustomTemplateBtn').addEventListener('click', () => {
+        const name = $('customNameInput').value.trim();
+        const cat = $('customCatInput').value;
+        const subjectRaw = $('customSubjectInput').value.trim();
+        const bodyRaw = $('customBodyInput').value.trim();
+
+        if (!name || !bodyRaw) {
+          showToast(UI_TEXT[state.lang].toastFillRequired, 'alert-circle');
+          return;
+        }
+
+        // Auto-extract {{tokens}}
+        const found = new Set();
+        const re = /\{\{(\w+)\}\}/g;
+        let m;
+        while ((m = re.exec(subjectRaw + ' ' + bodyRaw)) !== null) {
+          found.add(m[1]);
+        }
+
+        const newTpl = {
+          id: 'custom_' + Date.now(),
+          isCustom: true,
+          category: cat,
+          icon: 'file-code-2',
+          titleBn: name,
+          titleEn: name,
+          descBn: 'কাস্টম টেমপ্লেট',
+          descEn: 'Custom saved template',
+          fields: Array.from(found).length > 0 ? Array.from(found) : ['recipient', 'name'],
+          subjectRaw,
+          bodyRaw
+        };
+
+        state.customTemplates.unshift(newTpl);
+        safeSet(STORAGE_KEYS.custom, state.customTemplates);
+
+        $('customNameInput').value = '';
+        $('customSubjectInput').value = '';
+        $('customBodyInput').value = '';
+        closeModal();
+        showToast(UI_TEXT[state.lang].toastCustomAdded, 'sparkles');
+        renderCategories();
+        selectTemplate(newTpl.id);
+      });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    function init() {
+      // Load saved profile into inputs
+      $('profName').value = state.profile.name || '';
+      $('profRole').value = state.profile.role || '';
+      $('profPhone').value = state.profile.phone || '';
+      $('profEmail').value = state.profile.email || '';
+      $('profOrg').value = state.profile.org || '';
+
+      applyTheme();
+      initTemplateDefaults(getActiveTemplate());
+      wireEvents();
+      applyUILanguage();
+      switchMobileTab(state.mobileTab);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
