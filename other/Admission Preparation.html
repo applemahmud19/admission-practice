@@ -9705,7 +9705,10 @@ function renderReport(){
 }
 
 /* ---------- render ---------- */
+/* সব ইউনিটে বিষয়ের একই ক্রম: বাংলা, ইংরেজি, সাধারণ জ্ঞান, গণিত, বুদ্ধিমত্তা, অর্থনীতি, ICT */
+function sjRank(n){const i=[/বাংলা(?!দেশ)/,/ইংরেজি|English/i,/সাধারণ জ্ঞান|General/i,/গণিত/,/বুদ্ধিমত্তা|বিশ্লেষণ|IQ/i,/অর্থনীতি/,/ICT|আইসিটি/i].findIndex(r=&gt;r.test(n));return i&lt;0?7:i}
 function render(){
+  S.units.forEach(u=&gt;u.subjects.sort((a,b)=&gt;sjRank(a.name)-sjRank(b.name)));
   document.querySelectorAll(&quot;#seg button&quot;).forEach(b=&gt;b.classList.toggle(&quot;on&quot;,b.dataset.v===view));
   app.innerHTML=banner()+(view===&quot;units&quot;?renderUnits():renderReport());
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus();focusId=null}
