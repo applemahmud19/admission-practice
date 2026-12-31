@@ -1,0 +1,2978 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultQR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+      --radius-pill: 9999px;
+
+      --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 180ms var(--ease-oneui);
+      --transition-med: 280ms var(--ease-oneui);
+    }
+
+    html[data-theme="dark"] {
+      --bg-base: #060913;
+      --bg-mesh-1: rgba(56, 130, 246, 0.22);
+      --bg-mesh-2: rgba(124, 92, 255, 0.18);
+      --bg-mesh-3: rgba(0, 210, 255, 0.12);
+
+      --surface-1: rgba(18, 24, 42, 0.72);
+      --surface-2: rgba(28, 36, 62, 0.78);
+      --surface-3: rgba(38, 49, 82, 0.85);
+      --surface-input: rgba(10, 14, 26, 0.65);
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.45);
+
+      --text-primary: #f4f7ff;
+      --text-secondary: #a2b0d0;
+      --text-muted: #6f7fa3;
+
+      --accent: #3b82f6;
+      --accent-glow: #00d2ff;
+      --accent-2: #7c5cff;
+      --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #00d2ff 100%);
+      --accent-soft: rgba(59, 130, 246, 0.16);
+
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+
+      --shadow-card: 0 20px 50px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --shadow-btn: 0 10px 26px -10px rgba(59, 130, 246, 0.65);
+      --toggle-track: rgba(255, 255, 255, 0.14);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #eef2fb;
+      --bg-mesh-1: rgba(59, 130, 246, 0.16);
+      --bg-mesh-2: rgba(124, 92, 255, 0.12);
+      --bg-mesh-3: rgba(0, 198, 255, 0.12);
+
+      --surface-1: rgba(255, 255, 255, 0.82);
+      --surface-2: rgba(244, 247, 255, 0.92);
+      --surface-3: rgba(232, 238, 252, 0.95);
+      --surface-input: rgba(255, 255, 255, 0.95);
+
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --border-accent: rgba(59, 130, 246, 0.45);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #2563eb;
+      --accent-glow: #0284c7;
+      --accent-2: #6d28d9;
+      --accent-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #0ea5e9 100%);
+      --accent-soft: rgba(37, 99, 235, 0.1);
+
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --info: #0284c7;
+
+      --shadow-card: 0 18px 42px -22px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-btn: 0 10px 24px -10px rgba(37, 99, 235, 0.45);
+      --toggle-track: rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition-med), color var(--transition-med);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 10%, var(--bg-mesh-1), transparent 42%),
+        radial-gradient(circle at 88% 15%, var(--bg-mesh-2), transparent 40%),
+        radial-gradient(circle at 50% 90%, var(--bg-mesh-3), transparent 48%);
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* One UI Viewing Header */
+    .oneui-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 4px 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 17px;
+      background: var(--accent-gradient);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(18px);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(18px);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-accent);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Primary Segmented Navigation (One UI Pill Switch) */
+    .main-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(22px);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition-med), color var(--transition-med), box-shadow var(--transition-med), transform var(--transition-fast);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .nav-tab:not(.active):hover {
+      color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    /* Grid Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .sticky-panel {
+        position: static !important;
+      }
+    }
+
+    .panel-view {
+      display: none;
+      animation: panelFade 260ms var(--ease-oneui);
+    }
+
+    .panel-view.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* One UI Cards */
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--transition-fast), background var(--transition-med);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .sticky-panel {
+      position: sticky;
+      top: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-glow);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="light"] .card-icon {
+      color: var(--accent);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Sub-tabs for QR types */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-nav {
+        width: 100%;
+      }
+      .nav-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 11px 12px;
+        font-size: 0.86rem;
+      }
+    }
+
+    .type-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .type-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .type-chip.active {
+      border-color: var(--border-accent);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      box-shadow: inset 0 0 0 1px var(--border-accent);
+    }
+
+    .type-chip.active svg {
+      color: var(--accent-glow);
+    }
+
+    html[data-theme="light"] .type-chip.active svg {
+      color: var(--accent);
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    @media (max-width: 560px) {
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="url"],
+    input[type="tel"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-input);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    .input-wrap input {
+      padding-right: 44px;
+    }
+
+    .input-action {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .input-action:hover {
+      color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    select {
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    /* One UI Pill Switch Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .toggle-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .toggle-label {
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 27px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider-pill {
+      position: absolute;
+      inset: 0;
+      background: var(--toggle-track);
+      border-radius: var(--radius-pill);
+      transition: background var(--transition-fast);
+    }
+
+    .slider-pill::before {
+      content: "";
+      position: absolute;
+      width: 21px;
+      height: 21px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform var(--transition-fast);
+    }
+
+    .switch input:checked + .slider-pill {
+      background: var(--accent-gradient);
+    }
+
+    .switch input:checked + .slider-pill::before {
+      transform: translateX(21px);
+    }
+
+    /* Segmented Small Options */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill-opt {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .pill-opt:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-opt.active {
+      background: var(--accent-soft);
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+    }
+
+    /* Color swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+      position: relative;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--text-primary);
+      transform: scale(1.08);
+    }
+
+    .color-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field .color-box,
+    .color-box {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .color-box input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 8px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--toggle-track);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      transition: transform var(--transition-fast);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* QR Preview Frame */
+    .qr-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+        var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .qr-canvas-frame {
+      padding: 12px;
+      border-radius: 22px;
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+      transition: background var(--transition-fast);
+      max-width: 100%;
+    }
+
+    #qr-canvas {
+      display: block;
+      width: 256px;
+      height: 256px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .qr-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .stat-badge {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .payload-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+      max-height: 76px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-gradient);
+      filter: brightness(1.06);
+      border-color: transparent;
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Password Vault Display */
+    .pw-output-card {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(124, 92, 255, 0.16), transparent 55%),
+        var(--surface-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .pw-display {
+      font-family: var(--font-mono);
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: break-all;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      letter-spacing: 0.03em;
+      user-select: all;
+    }
+
+    .pw-ch-upper { color: var(--text-primary); }
+    .pw-ch-lower { color: var(--text-secondary); }
+    .pw-ch-num { color: #38bdf8; }
+    .pw-ch-sym { color: #a78bfa; }
+
+    html[data-theme="light"] .pw-ch-num { color: #0284c7; }
+    html[data-theme="light"] .pw-ch-sym { color: #7c3aed; }
+
+    .strength-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .strength-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .strength-label {
+      font-weight: 700;
+    }
+
+    .strength-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      height: 7px;
+    }
+
+    .strength-seg {
+      border-radius: 999px;
+      background: var(--toggle-track);
+      transition: background var(--transition-med), box-shadow var(--transition-med);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .toggles-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Batch / History Lists */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .list-item-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .list-item-primary {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.8rem;
+      align-items: center;
+      gap: 8px;
+    }
+
+    html[data-theme="light"] .error-banner {
+      color: #b91c1c;
+    }
+
+    .error-banner.show {
+      display: flex;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-fast), transform var(--transition-med);
+      z-index: 999;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    .sub-form {
+      display: none;
+    }
+    .sub-form.active {
+      display: block;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .value-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-glow);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-accent);
+    }
+
+    html[data-theme="light"] .value-pill {
+      color: var(--accent);
+    }
+
+    .hint-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="oneui-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v1"></path>
+            <path d="M20 19v2h-2"></path>
+            <path d="M14 21h1"></path>
+          </svg>
+        </div>
+        <h1 class="brand-title">VaultQR</h1>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill" title="সব ডেটা আপনার ব্রাউজারেই প্রসেস হয়">
+          <span class="status-dot"></span>
+          <span>সম্পূর্ণ অফলাইন ও নিরাপদ</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="থিম পরিবর্তন করুন" title="ডার্ক / লাইট থিম">
+          <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Switcher -->
+    <nav class="main-nav" aria-label="টুল নির্বাচন">
+      <button class="nav-tab active" data-tab="qr" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+          <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+          <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+          <path d="M15 15h2v2h-2zM19 15h2M15 19h2v2h-2zM19 19h2v2h-2"></path>
+        </svg>
+        <span>কিউআর জেনারেটর</span>
+      </button>
+      <button class="nav-tab" data-tab="pw" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="3"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <circle cx="12" cy="16" r="1"></circle>
+        </svg>
+        <span>পাসওয়ার্ড ভল্ট</span>
+      </button>
+    </nav>
+
+    <!-- QR Code Panel -->
+    <section class="panel-view active" id="panel-qr">
+      <div class="workspace-grid">
+        <!-- Left Controls -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v3m0 12v3M3 12h3m12 0h3"></path>
+                    <circle cx="12" cy="12" r="4"></circle>
+                  </svg>
+                </span>
+                <h2 class="card-title">কিউআর ধরন ও তথ্য</h2>
+              </div>
+              <button class="btn btn-sm" id="qr-reset-btn" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>রিসেট</span>
+              </button>
+            </div>
+
+            <div class="type-grid" role="tablist" aria-label="কিউআর কোডের ধরন">
+              <button class="type-chip active" data-qrtype="wifi" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                  <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                  <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+                <span>ওয়াই-ফাই</span>
+              </button>
+              <button class="type-chip" data-qrtype="vcard" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>কনট্যাক্ট</span>
+              </button>
+              <button class="type-chip" data-qrtype="payment" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+                <span>পেমেন্ট</span>
+              </button>
+              <button class="type-chip" data-qrtype="url" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>লিংক / টেক্সট</span>
+              </button>
+            </div>
+
+            <!-- Wi-Fi Form -->
+            <div class="sub-form active" id="form-wifi">
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="wifi-ssid">নেটওয়ার্কের নাম (SSID)</label>
+                  <input type="text" id="wifi-ssid" value="Studio_5G_Ultra" placeholder="যেমন: Home_WiFi_5G" />
+                </div>
+                <div class="field">
+                  <label for="wifi-pass">পাসওয়ার্ড</label>
+                  <div class="input-wrap">
+                    <input type="password" id="wifi-pass" value="Galaxy#2026!Pro" placeholder="ওয়াই-ফাই পাসওয়ার্ড" />
+                    <button class="input-action" id="toggle-wifi-pass" type="button" aria-label="পাসওয়ার্ড দেখুন বা লুকান">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="wifi-enc">নিরাপত্তা ধরন</label>
+                  <select id="wifi-enc">
+                    <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                    <option value="WEP">WEP</option>
+                    <option value="nopass">পাসওয়ার্ড ছাড়া (Open)</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <div class="toggle-row">
+                    <div class="toggle-info">
+                      <div>
+                        <div class="toggle-label">হিডেন নেটওয়ার্ক (Hidden SSID)</div>
+                        <div class="toggle-sub">নেটওয়ার্কটি স্ক্যানে লুকানো থাকলে চালু করুন</div>
+                      </div>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="wifi-hidden" />
+                      <span class="slider-pill"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- vCard Form -->
+            <div class="sub-form" id="form-vcard">
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="vc-name">পুরো নাম</label>
+                  <input type="text" id="vc-name" value="Arafat Hossain" placeholder="আপনার বা প্রতিষ্ঠানের নাম" />
+                </div>
+                <div class="field">
+                  <label for="vc-phone">ফোন নম্বর</label>
+                  <input type="tel" id="vc-phone" value="+8801700000000" placeholder="+8801XXXXXXXXX" />
+                </div>
+                <div class="field">
+                  <label for="vc-email">ইমেইল</label>
+                  <input type="email" id="vc-email" value="hello@example.com" placeholder="name@example.com" />
+                </div>
+                <div class="field">
+                  <label for="vc-org">প্রতিষ্ঠান</label>
+                  <input type="text" id="vc-org" value="Future Labs" placeholder="কোম্পানির নাম" />
+                </div>
+                <div class="field">
+                  <label for="vc-title">পদবি</label>
+                  <input type="text" id="vc-title" value="Product Designer" placeholder="পদবি লিখুন" />
+                </div>
+                <div class="field full">
+                  <label for="vc-url">ওয়েবসাইট</label>
+                  <input type="url" id="vc-url" value="https://example.com" placeholder="https://..." />
+                </div>
+                <div class="field full">
+                  <label for="vc-address">ঠিকানা</label>
+                  <input type="text" id="vc-address" value="Dhaka, Bangladesh" placeholder="শহর, এলাকা" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="sub-form" id="form-payment">
+              <div class="field-grid">
+                <div class="field full">
+                  <label for="pay-mode">পেমেন্ট পদ্ধতি</label>
+                  <select id="pay-mode">
+                    <option value="link" selected>পেমেন্ট লিংক (bKash / Nagad / Card URL)</option>
+                    <option value="upi">UPI পেমেন্ট (upi://pay)</option>
+                    <option value="crypto">কাস্টম ওয়ালেট / পেমেন্ট URI</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="pay-target" id="pay-target-label">পেমেন্ট লিংক বা মার্চেন্ট URL</label>
+                  <input type="text" id="pay-target" value="https://shop.bkash.com/demo-merchant/paymentlink" placeholder="https://..." />
+                </div>
+                <div class="field">
+                  <label for="pay-name">প্রাপকের নাম (ঐচ্ছিক)</label>
+                  <input type="text" id="pay-name" value="Demo Store" placeholder="নাম" />
+                </div>
+                <div class="field">
+                  <label for="pay-amount">পরিমাণ (ঐচ্ছিক)</label>
+                  <input type="number" id="pay-amount" min="0" step="0.01" placeholder="500" />
+                </div>
+                <div class="field full">
+                  <label for="pay-note">রেফারেন্স / নোট (ঐচ্ছিক)</label>
+                  <input type="text" id="pay-note" value="Invoice-1042" placeholder="নোট বা ইনভয়েস আইডি" />
+                </div>
+              </div>
+            </div>
+
+            <!-- URL / Text Form -->
+            <div class="sub-form" id="form-url">
+              <div class="field">
+                <label for="raw-text">ওয়েবসাইট লিংক বা যেকোনো টেক্সট</label>
+                <textarea id="raw-text" placeholder="https://example.com অথবা বাংলা/ইংরেজি টেক্সট লিখুন">https://example.com</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- QR Styling Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+                    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+                    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+                    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">স্টাইল ও এক্সপোর্ট কাস্টমাইজেশন</h2>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field full">
+                <label>রঙের থিম প্রিসেট</label>
+                <div class="swatch-row">
+                  <button class="swatch-btn active" type="button" data-fg="#0b1220" data-bg="#ffffff" title="ক্লাসিক" style="background: linear-gradient(135deg, #0b1220 50%, #ffffff 50%);"></button>
+                  <button class="swatch-btn" type="button" data-fg="#1d4ed8" data-bg="#f0f7ff" title="ওয়ান ইউআই ব্লু" style="background: linear-gradient(135deg, #1d4ed8 50%, #f0f7ff 50%);"></button>
+                  <button class="swatch-btn" type="button" data-fg="#00d2ff" data-bg="#081020" title="সাইবার ডার্ক" style="background: linear-gradient(135deg, #00d2ff 50%, #081020 50%);"></button>
+                  <button class="swatch-btn" type="button" data-fg="#6d28d9" data-bg="#f5f3ff" title="ভায়োলেট পালস" style="background: linear-gradient(135deg, #6d28d9 50%, #f5f3ff 50%);"></button>
+                  <button class="swatch-btn" type="button" data-fg="#047857" data-bg="#ecfdf5" title="এমারেল্ড" style="background: linear-gradient(135deg, #047857 50%, #ecfdf5 50%);"></button>
+                </div>
+                <div class="color-inputs">
+                  <label class="color-box">
+                    <input type="color" id="qr-fg" value="#0b1220" />
+                    <span>কোডের রঙ</span>
+                  </label>
+                  <label class="color-box">
+                    <input type="color" id="qr-bg" value="#ffffff" />
+                    <span>ব্যাকগ্রাউন্ড</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>মডিউল স্টাইল</label>
+                <div class="pill-group" id="qr-style-group">
+                  <button class="pill-opt active" type="button" data-style="rounded">রাউন্ডেড</button>
+                  <button class="pill-opt" type="button" data-style="square">স্কয়ার</button>
+                  <button class="pill-opt" type="button" data-style="dots">ডটস</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>এরর কারেকশন (ECL)</label>
+                <div class="pill-group" id="qr-ecl-group">
+                  <button class="pill-opt" type="button" data-ecl="L">L</button>
+                  <button class="pill-opt active" type="button" data-ecl="M">M</button>
+                  <button class="pill-opt" type="button" data-ecl="Q">Q</button>
+                  <button class="pill-opt" type="button" data-ecl="H">H</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="slider-header">
+                  <label for="qr-margin">মার্জিন (Quiet Zone)</label>
+                  <span class="value-pill" id="qr-margin-val">3</span>
+                </div>
+                <input type="range" id="qr-margin" min="1" max="6" value="3" />
+              </div>
+
+              <div class="field">
+                <label for="qr-export-size">PNG এক্সপোর্ট সাইজ</label>
+                <select id="qr-export-size">
+                  <option value="512">512 × 512 px</option>
+                  <option value="1024" selected>1024 × 1024 px (HD)</option>
+                  <option value="2048">2048 × 2048 px (Print)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sticky Preview -->
+        <div class="sticky-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </span>
+                <h2 class="card-title">লাইভ প্রিভিউ</h2>
+              </div>
+              <span class="card-meta" id="qr-version-meta">V4 · 33×33</span>
+            </div>
+
+            <div class="qr-stage">
+              <div class="qr-canvas-frame" id="qr-frame" style="background:#ffffff;">
+                <canvas id="qr-canvas" width="512" height="512"></canvas>
+              </div>
+              <div class="qr-stats">
+                <span class="stat-badge" id="qr-type-badge">Wi-Fi</span>
+                <span class="stat-badge" id="qr-bytes-badge">46 bytes</span>
+                <span class="stat-badge" id="qr-ecl-badge">ECL-M</span>
+              </div>
+            </div>
+
+            <div class="error-banner" id="qr-error">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span id="qr-error-text">তথ্য অনেক বড় হওয়ায় কিউআর কোড তৈরি করা যায়নি।</span>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-dl-png" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>PNG ডাউনলোড</span>
+              </button>
+              <button class="btn" id="btn-dl-svg" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>SVG ডাউনলোড</span>
+              </button>
+              <button class="btn" id="btn-copy-payload" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>ডেটা কপি</span>
+              </button>
+              <button class="btn" id="btn-save-qr" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                  <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                  <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>হিস্ট্রিতে সেভ</span>
+              </button>
+            </div>
+
+            <div class="payload-preview" id="qr-payload-preview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M12 7v5l4 2"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">সাম্প্রতিক কিউআর</h2>
+              </div>
+              <button class="btn btn-sm" id="btn-clear-qr-history" type="button">মুছুন</button>
+            </div>
+            <div class="list-stack" id="qr-history-list">
+              <div class="empty-state">কোনো সংরক্ষিত কিউআর নেই। "হিস্ট্রিতে সেভ" চাপলে এখানে যোগ হবে।</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Password Vault Panel -->
+    <section class="panel-view" id="panel-pw">
+      <div class="workspace-grid">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">শক্তিশালী পাসওয়ার্ড জেনারেটর</h2>
+              </div>
+              <div class="pill-group" id="pw-mode-group">
+                <button class="pill-opt active" type="button" data-mode="random">র‍্যান্ডম</button>
+                <button class="pill-opt" type="button" data-mode="passphrase">পাসফ্রেজ</button>
+              </div>
+            </div>
+
+            <div class="pw-output-card">
+              <div class="pw-display" id="pw-display" aria-live="polite"></div>
+
+              <div class="strength-wrap">
+                <div class="strength-top">
+                  <span>সুরক্ষার মান: <span class="strength-label" id="pw-strength-label">অভেদ্য</span></span>
+                  <span class="card-meta" id="pw-entropy-label">104 bits</span>
+                </div>
+                <div class="strength-bar" id="pw-strength-bar">
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                  <span class="strength-seg"></span>
+                </div>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <div class="metric-label">দৈর্ঘ্য</div>
+                  <div class="metric-val" id="pw-metric-len">18 অক্ষর</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">ক্যারেক্টার সেট</div>
+                  <div class="metric-val" id="pw-metric-pool">90টি</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">ব্রুট-ফোর্স আনুমানিক সময়</div>
+                  <div class="metric-val" id="pw-metric-crack">কয়েক বিলিয়ন বছর</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-pw-gen" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+                <span>নতুন তৈরি করুন</span>
+              </button>
+              <button class="btn" id="btn-pw-copy" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>পাসওয়ার্ড কপি</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card" id="pw-random-controls">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="21" x2="4" y2="14"></line>
+                    <line x1="4" y1="10" x2="4" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12" y2="3"></line>
+                    <line x1="20" y1="21" x2="20" y2="16"></line>
+                    <line x1="20" y1="12" x2="20" y2="3"></line>
+                    <line x1="1" y1="14" x2="7" y2="14"></line>
+                    <line x1="9" y1="8" x2="15" y2="8"></line>
+                    <line x1="17" y1="16" x2="23" y2="16"></line>
+                  </svg>
+                </span>
+                <h2 class="card-title">কনফিগারেশন</h2>
+              </div>
+            </div>
+
+            <div class="slider-header">
+              <label for="pw-length" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">পাসওয়ার্ডের দৈর্ঘ্য</label>
+              <span class="value-pill" id="pw-length-val">18</span>
+            </div>
+            <input type="range" id="pw-length" min="8" max="64" value="18" />
+
+            <div class="pill-group" style="margin-top:12px;">
+              <button class="pill-opt" type="button" data-len="12">12 অক্ষর</button>
+              <button class="pill-opt active" type="button" data-len="18">18 অক্ষর</button>
+              <button class="pill-opt" type="button" data-len="24">24 অক্ষর</button>
+              <button class="pill-opt" type="button" data-len="32">32 অক্ষর</button>
+              <button class="pill-opt" type="button" data-len="48">48 অক্ষর</button>
+            </div>
+
+            <div class="toggles-grid">
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">বড় হাতের অক্ষর</div>
+                    <div class="toggle-sub">A - Z</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-upper" checked />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">ছোট হাতের অক্ষর</div>
+                    <div class="toggle-sub">a - z</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-lower" checked />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">সংখ্যা</div>
+                    <div class="toggle-sub">0 - 9</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-num" checked />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">বিশেষ চিহ্ন</div>
+                    <div class="toggle-sub">!@#$%^&amp;*()-_=+</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-sym" checked />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">বিভ্রান্তিকর অক্ষর বাদ</div>
+                    <div class="toggle-sub">0, O, 1, l, I</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-ambig" />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div>
+                    <div class="toggle-label">সব ধরন নিশ্চিত করুন</div>
+                    <div class="toggle-sub">প্রতিটি সেট থেকে অন্তত ১টি</div>
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="opt-strict" checked />
+                  <span class="slider-pill"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="pw-phrase-controls" style="display:none;">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 7V4h16v3"></path>
+                    <path d="M9 20h6"></path>
+                    <path d="M12 4v16"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">পাসফ্রেজ অপশন</h2>
+              </div>
+            </div>
+
+            <div class="slider-header">
+              <label for="phrase-words" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);">শব্দের সংখ্যা</label>
+              <span class="value-pill" id="phrase-words-val">4</span>
+            </div>
+            <input type="range" id="phrase-words" min="3" max="8" value="4" />
+
+            <div class="field-grid" style="margin-top:14px;">
+              <div class="field">
+                <label for="phrase-sep">বিভাজক চিহ্ন</label>
+                <select id="phrase-sep">
+                  <option value="-" selected>হাইফেন (-)</option>
+                  <option value="_">আন্ডারস্কোর (_)</option>
+                  <option value=".">ডট (.)</option>
+                  <option value=" ">স্পেস ( )</option>
+                </select>
+              </div>
+              <div class="field">
+                <label style="opacity:0;">সংখ্যা</label>
+                <div class="toggle-row" style="padding:8px 12px;">
+                  <span class="toggle-label" style="font-size:0.82rem;">সংখ্যা যোগ করুন</span>
+                  <label class="switch">
+                    <input type="checkbox" id="phrase-num" checked />
+                    <span class="slider-pill"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <p class="hint-note">ক্রিপ্টোগ্রাফিকভাবে নিরাপদ র‍্যান্ডম শব্দ ব্যবহার করে মনে রাখা সহজ কিন্তু শক্তিশালী পাসফ্রেজ তৈরি হয়।</p>
+          </div>
+        </div>
+
+        <!-- Right Column: Batch & History -->
+        <div class="sticky-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2 2 7l10 5 10-5-10-5Z"></path>
+                    <path d="m2 17 10 5 10-5"></path>
+                    <path d="m2 12 10 5 10-5"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">এক ক্লিকে ৫টি বিকল্প</h2>
+              </div>
+              <button class="btn btn-sm" id="btn-batch-gen" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>রিফ্রেশ</span>
+              </button>
+            </div>
+            <div class="list-stack" id="pw-batch-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                    <path d="M12 7v5l4 2"></path>
+                  </svg>
+                </span>
+                <h2 class="card-title">সাম্প্রতিক পাসওয়ার্ড</h2>
+              </div>
+              <button class="btn btn-sm" id="btn-clear-pw-history" type="button">মুছুন</button>
+            </div>
+            <div class="list-stack" id="pw-history-list">
+              <div class="empty-state">কপি করা বা জেনারেট করা পাসওয়ার্ড এখানে সাময়িকভাবে দেখা যাবে।</div>
+            </div>
+            <p class="hint-note">সতর্কতা: পাসওয়ার্ডের মান কেবল আপনার এই ব্রাউজারেই লোকালি সংরক্ষিত থাকে। পাবলিক ডিভাইসে কাজ শেষে "মুছুন" বাটনে চাপ দিন।</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toast-text">সম্পন্ন হয়েছে</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       Minimal, Complete, Zero-Dependency QR Code Generator (Byte Mode, UTF-8)
+       Model 2, Versions 1..14, ECL L/M/Q/H, Full Reed-Solomon & Penalty Masking
+       ========================================================================= */
+    const QREngine = (() => {
+      // GF(256) exp & log tables for polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11d)
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function polyMul(p, q) {
+        const res = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++) {
+          for (let j = 0; j < q.length; j++) {
+            res[i + j] ^= gfMul(p[i], q[j]);
+          }
+        }
+        return res;
+      }
+
+      function rsGeneratorPoly(ecLen) {
+        let g = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) {
+          g = polyMul(g, new Uint8Array([1, EXP[i]]));
+        }
+        return g;
+      }
+
+      function rsRemainder(data, ecLen) {
+        const gen = rsGeneratorPoly(ecLen);
+        const msg = new Uint8Array(data.length + ecLen);
+        msg.set(data, 0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = msg[i];
+          if (factor !== 0) {
+            for (let j = 1; j < gen.length; j++) {
+              msg[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return msg.slice(data.length);
+      }
+
+      // [ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data] for versions 1..14
+      const RS_TABLE = {
+        L: [
+          null,
+          [7,1,19,0,0],[10,1,34,0,0],[15,1,55,0,0],[20,1,80,0,0],[26,1,108,0,0],
+          [18,2,68,0,0],[20,2,78,0,0],[24,2,97,0,0],[30,2,116,0,0],[18,2,68,2,69],
+          [20,4,81,0,0],[24,2,92,2,93],[26,4,107,0,0],[30,3,115,1,116]
+        ],
+        M: [
+          null,
+          [10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],
+          [16,4,27,0,0],[18,4,31,0,0],[22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44],
+          [30,1,50,4,51],[22,6,36,2,37],[22,8,37,1,38],[24,4,40,5,41]
+        ],
+        Q: [
+          null,
+          [13,1,13,0,0],[22,1,22,0,0],[18,2,17,0,0],[26,2,24,0,0],[18,2,15,2,16],
+          [24,4,19,0,0],[18,2,14,4,15],[22,4,18,2,19],[20,4,16,4,17],[24,6,19,2,20],
+          [28,4,22,4,23],[26,4,20,6,21],[24,8,20,4,21],[20,11,16,5,17]
+        ],
+        H: [
+          null,
+          [17,1,9,0,0],[28,1,16,0,0],[22,2,13,0,0],[16,4,9,0,0],[22,2,11,2,12],
+          [28,4,15,0,0],[26,4,13,1,14],[26,4,14,2,15],[24,4,12,4,13],[28,6,15,2,16],
+          [24,3,12,8,13],[28,7,14,4,15],[22,12,11,4,12],[24,11,12,5,13]
+        ]
+      };
+
+      const ALIGN_COORDS = [
+        null, [], [6,18], [6,22], [6,26], [6,30], [6,34],
+        [6,22,38], [6,24,42], [6,26,46], [6,28,50],
+        [6,30,54], [6,32,58], [6,34,62], [6,26,46,66]
+      ];
+
+      const ECL_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+
+      function getUTF8Bytes(str) {
+        return new TextEncoder().encode(str);
+      }
+
+      function getDataCapacityBytes(version, ecl) {
+        const spec = RS_TABLE[ecl][version];
+        return spec[1] * spec[2] + spec[3] * spec[4];
+      }
+
+      function chooseVersion(byteLen, ecl) {
+        for (let v = 1; v <= 14; v++) {
+          const cap = getDataCapacityBytes(v, ecl);
+          const countBits = v <= 9 ? 8 : 16;
+          const totalBitsNeeded = 4 + countBits + byteLen * 8;
+          if (Math.ceil(totalBitsNeeded / 8) <= cap) return v;
+        }
+        return -1;
+      }
+
+      function encodeCodewords(bytes, version, ecl) {
+        const cap = getDataCapacityBytes(version, ecl);
+        const countBits = version <= 9 ? 8 : 16;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, countBits);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = cap * 8;
+        const term = Math.min(4, maxBits - bits.length);
+        pushBits(0, term);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const data = new Uint8Array(cap);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          data[i] = b;
+        }
+        let padToggle = true;
+        for (let i = bits.length / 8; i < cap; i++) {
+          data[i] = padToggle ? 0xec : 0x11;
+          padToggle = !padToggle;
+        }
+
+        // Split into blocks & compute EC
+        const [ecPerBlock, g1b, g1d, g2b, g2d] = RS_TABLE[ecl][version];
+        const blocks = [];
+        const ecs = [];
+        let offset = 0;
+        for (let i = 0; i < g1b; i++) {
+          const blk = data.slice(offset, offset + g1d);
+          offset += g1d;
+          blocks.push(blk);
+          ecs.push(rsRemainder(blk, ecPerBlock));
+        }
+        for (let i = 0; i < g2b; i++) {
+          const blk = data.slice(offset, offset + g2d);
+          offset += g2d;
+          blocks.push(blk);
+          ecs.push(rsRemainder(blk, ecPerBlock));
+        }
+
+        // Interleave data then EC
+        const out = [];
+        const maxDataLen = Math.max(g1d, g2d);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < blocks.length; b++) {
+            if (i < blocks[b].length) out.push(blocks[b][i]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < ecs.length; b++) {
+            out.push(ecs[b][i]);
+          }
+        }
+        return new Uint8Array(out);
+      }
+
+      function computeFormatBits(ecl, mask) {
+        const data = (ECL_BITS[ecl] << 3) | mask;
+        let rem = data << 10;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+        }
+        return ((data << 10) | rem) ^ 0x5412;
+      }
+
+      function computeVersionBits(version) {
+        let rem = version << 12;
+        for (let i = 17; i >= 12; i--) {
+          if ((rem >>> i) & 1) rem ^= 0x1f25 << (i - 12);
+        }
+        return (version << 12) | rem;
+      }
+
+      function maskFn(mask, r, c) {
+        switch (mask) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          default: return false;
+        }
+      }
+
+      function buildMatrix(version, ecl, codewords, mask) {
+        const size = version * 4 + 17;
+        const modules = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, val) => {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          modules[r][c] = val ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        const placeFinder = (tr, tc) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              let dark = 0;
+              if (inOuter) {
+                if (r === 0 || r === 6 || c === 0 || c === 6) dark = 1;
+                else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) dark = 1;
+              }
+              setFunc(tr + r, tc + c, dark);
+            }
+          }
+        };
+
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns
+        const coords = ALIGN_COORDS[version];
+        for (let i = 0; i < coords.length; i++) {
+          for (let j = 0; j < coords.length; j++) {
+            const cr = coords[i], cc = coords[j];
+            if (isFunc[cr][cc]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                setFunc(cr + dr, cc + dc, dist !== 1);
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Dark module
+        setFunc(size - 8, 8, 1);
+
+        // Reserve format info cells
+        for (let i = 0; i <= 8; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = size - 8; i < size; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+
+        // Version info (v >= 7)
+        if (version >= 7) {
+          const vBits = computeVersionBits(version);
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        // Place data bits zig-zag
+        let bitIdx = 0;
+        const totalDataBits = codewords.length * 8;
+        let upward = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let step = 0; step < size; step++) {
+            const r = upward ? size - 1 - step : step;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (isFunc[r][c]) continue;
+              let dark = 0;
+              if (bitIdx < totalDataBits) {
+                dark = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+              }
+              bitIdx++;
+              if (maskFn(mask, r, c)) dark ^= 1;
+              modules[r][c] = dark;
+            }
+          }
+          upward = !upward;
+        }
+
+        // Apply format bits
+        const fmt = computeFormatBits(ecl, mask);
+        const fBit = (i) => (fmt >>> i) & 1;
+        for (let i = 0; i <= 5; i++) modules[8][i] = fBit(14 - i);
+        modules[8][7] = fBit(8);
+        modules[8][8] = fBit(7);
+        modules[7][8] = fBit(6);
+        for (let i = 0; i <= 5; i++) modules[5 - i][8] = fBit(5 - i);
+
+        for (let i = 0; i <= 6; i++) modules[size - 1 - i][8] = fBit(14 - i);
+        for (let i = 0; i <= 7; i++) modules[8][size - 8 + i] = fBit(7 - i);
+
+        return modules;
+      }
+
+      function scorePenalty(modules) {
+        const n = modules.length;
+        let score = 0;
+
+        // N1: runs in rows/cols
+        for (let r = 0; r < n; r++) {
+          let run = 1;
+          for (let c = 1; c < n; c++) {
+            if (modules[r][c] === modules[r][c - 1]) run++;
+            else {
+              if (run >= 5) score += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+        for (let c = 0; c < n; c++) {
+          let run = 1;
+          for (let r = 1; r < n; r++) {
+            if (modules[r][c] === modules[r - 1][c]) run++;
+            else {
+              if (run >= 5) score += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) score += 3 + (run - 5);
+        }
+
+        // N2: 2x2 blocks
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n - 1; c++) {
+            const sum = modules[r][c] + modules[r][c + 1] + modules[r + 1][c] + modules[r + 1][c + 1];
+            if (sum === 0 || sum === 4) score += 3;
+          }
+        }
+
+        // N4: dark ratio
+        let darkCount = 0;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) darkCount += modules[r][c];
+        const ratio = (darkCount * 100) / (n * n);
+        const k = Math.floor(Math.abs(ratio - 50) / 5);
+        score += k * 10;
+
+        return score;
+      }
+
+      function generate(text, ecl = "M") {
+        const safeText = text && text.length > 0 ? text : " ";
+        const bytes = getUTF8Bytes(safeText);
+        const version = chooseVersion(bytes.length, ecl);
+        if (version === -1) {
+          throw new Error(`ডেটা সীমা অতিক্রম করেছে (${bytes.length} bytes)। এরর কারেকশন কমান বা লেখা ছোট করুন।`);
+        }
+        const cw = encodeCodewords(bytes, version, ecl);
+        let bestMask = 0;
+        let bestScore = Infinity;
+        let bestModules = null;
+        for (let m = 0; m < 8; m++) {
+          const mat = buildMatrix(version, ecl, cw, m);
+          const s = scorePenalty(mat);
+          if (s < bestScore) {
+            bestScore = s;
+            bestMask = m;
+            bestModules = mat;
+          }
+        }
+        return { version, size: bestModules.length, modules: bestModules, bytes: bytes.length, mask: bestMask, ecl };
+      }
+
+      return { generate };
+    })();
+
+    /* =========================================================================
+       App State & Helpers
+       ========================================================================= */
+    const state = {
+      theme: "dark",
+      activeTab: "qr",
+      qrType: "wifi",
+      qrStyle: "rounded",
+      qrEcl: "M",
+      qrMargin: 3,
+      qrFg: "#0b1220",
+      qrBg: "#ffffff",
+      lastQR: null,
+      lastPayload: "",
+      qrHistory: [],
+      pwMode: "random",
+      currentPw: "",
+      pwHistory: []
+    };
+
+    const STORE_KEY = "oneui_qr_pw_studio_v1";
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
+        if (Array.isArray(parsed.qrHistory)) state.qrHistory = parsed.qrHistory.slice(0, 6);
+        if (Array.isArray(parsed.pwHistory)) state.pwHistory = parsed.pwHistory.slice(0, 6);
+      } catch (_) {}
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          theme: state.theme,
+          qrHistory: state.qrHistory.slice(0, 6),
+          pwHistory: state.pwHistory.slice(0, 6)
+        }));
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, label = "ক্লিপবোর্ডে কপি হয়েছে") {
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error("fallback");
+        }
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand("copy"); } catch (__) {}
+        document.body.removeChild(ta);
+      }
+      showToast(label);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("theme-icon-sun").style.display = theme === "dark" ? "block" : "none";
+      document.getElementById("theme-icon-moon").style.display = theme === "light" ? "block" : "none";
+      saveStorage();
+    }
+
+    /* =========================================================================
+       QR Payload Builders & Renderer
+       ========================================================================= */
+    function escapeWifi(val) {
+      return String(val).replace(/([\\;,:""])/g, "\\$1");
+    }
+
+    function buildQRPayload() {
+      if (state.qrType === "wifi") {
+        const ssid = document.getElementById("wifi-ssid").value.trim();
+        const pass = document.getElementById("wifi-pass").value;
+        const enc = document.getElementById("wifi-enc").value;
+        const hidden = document.getElementById("wifi-hidden").checked;
+        if (!ssid) return { payload: "", label: "Wi-Fi", summary: "খালি SSID" };
+        const pPart = enc === "nopass" ? "" : `P:${escapeWifi(pass)};`;
+        return {
+          payload: `WIFI:T:${enc};S:${escapeWifi(ssid)};${pPart}H:${hidden ? "true" : "false"};;`,
+          label: "Wi-Fi",
+          summary: `${ssid} (${enc === "nopass" ? "Open" : enc})`
+        };
+      }
+
+      if (state.qrType === "vcard") {
+        const name = document.getElementById("vc-name").value.trim();
+        const phone = document.getElementById("vc-phone").value.trim();
+        const email = document.getElementById("vc-email").value.trim();
+        const org = document.getElementById("vc-org").value.trim();
+        const title = document.getElementById("vc-title").value.trim();
+        const url = document.getElementById("vc-url").value.trim();
+        const addr = document.getElementById("vc-address").value.trim();
+        const lines = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          `FN:${name || "Contact"}`,
+          `N:;${name || "Contact"};;;`
+        ];
+        if (org) lines.push(`ORG:${org}`);
+        if (title) lines.push(`TITLE:${title}`);
+        if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
+        if (email) lines.push(`EMAIL:${email}`);
+        if (url) lines.push(`URL:${url}`);
+        if (addr) lines.push(`ADR;TYPE=HOME:;;${addr};;;;`);
+        lines.push("END:VCARD");
+        return {
+          payload: lines.join("\n"),
+          label: "vCard",
+          summary: name || phone || "নতুন কনট্যাক্ট"
+        };
+      }
+
+      if (state.qrType === "payment") {
+        const mode = document.getElementById("pay-mode").value;
+        const target = document.getElementById("pay-target").value.trim();
+        const name = document.getElementById("pay-name").value.trim();
+        const amt = document.getElementById("pay-amount").value.trim();
+        const note = document.getElementById("pay-note").value.trim();
+        if (mode === "upi") {
+          const params = new URLSearchParams();
+          params.set("pa", target || "merchant@upi");
+          if (name) params.set("pn", name);
+          if (amt) params.set("am", amt);
+          if (note) params.set("tn", note);
+          params.set("cu", "INR");
+          return {
+            payload: `upi://pay?${params.toString()}`,
+            label: "UPI",
+            summary: `${target || "UPI"}${amt ? " · " + amt : ""}`
+          };
+        }
+        if (mode === "link") {
+          let finalUrl = target || "https://example.com/pay";
+          if (amt || note) {
+            try {
+              const u = new URL(finalUrl);
+              if (amt) u.searchParams.set("amount", amt);
+              if (note) u.searchParams.set("ref", note);
+              finalUrl = u.toString();
+            } catch (_) {}
+          }
+          return {
+            payload: finalUrl,
+            label: "Payment Link",
+            summary: name || finalUrl
+          };
+        }
+        const suffix = [amt ? `amount=${amt}` : "", note ? `note=${encodeURIComponent(note)}` : ""].filter(Boolean).join("&");
+        const uri = suffix && !target.includes("?") ? `${target}?${suffix}` : target;
+        return {
+          payload: uri || "pay://wallet",
+          label: "Payment URI",
+          summary: name || target || "পেমেন্ট"
+        };
+      }
+
+      const raw = document.getElementById("raw-text").value;
+      return {
+        payload: raw,
+        label: raw.startsWith("http") ? "URL" : "Text",
+        summary: raw.trim().slice(0, 40) || "খালি টেক্সট"
+      };
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function isFinderZone(r, c, n) {
+      return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+    }
+
+    function renderQRToCanvas(canvas, qr, pixelSize, style, fg, bg, margin) {
+      canvas.width = pixelSize;
+      canvas.height = pixelSize;
+      const ctx = canvas.getContext("2d");
+      const n = qr.size;
+      const total = n + margin * 2;
+      const cell = pixelSize / total;
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, pixelSize, pixelSize);
+      ctx.fillStyle = fg;
+
+      // Draw data & alignment modules
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!qr.modules[r][c]) continue;
+          if (style !== "square" && isFinderZone(r, c, n)) continue;
+          const x = (c + margin) * cell;
+          const y = (r + margin) * cell;
+          if (style === "square") {
+            ctx.fillRect(Math.floor(x), Math.floor(y), Math.ceil(cell), Math.ceil(cell));
+          } else if (style === "rounded") {
+            drawRoundedRect(ctx, x + cell * 0.04, y + cell * 0.04, cell * 0.92, cell * 0.92, cell * 0.34);
+          } else {
+            ctx.beginPath();
+            ctx.arc(x + cell / 2, y + cell / 2, cell * 0.43, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Draw stylized crisp finder eyes for rounded/dots modes
+      if (style !== "square") {
+        const eyes = [[0, 0], [0, n - 7], [n - 7, 0]];
+        eyes.forEach(([er, ec]) => {
+          const ox = (ec + margin) * cell;
+          const oy = (er + margin) * cell;
+          ctx.fillStyle = fg;
+          drawRoundedRect(ctx, ox, oy, cell * 7, cell * 7, cell * 1.9);
+          ctx.fillStyle = bg;
+          drawRoundedRect(ctx, ox + cell, oy + cell, cell * 5, cell * 5, cell * 1.3);
+          ctx.fillStyle = fg;
+          drawRoundedRect(ctx, ox + cell * 2, oy + cell * 2, cell * 3, cell * 3, cell * 0.9);
+        });
+      }
+    }
+
+    function buildQRSVG(qr, sizePx, style, fg, bg, margin) {
+      const n = qr.size;
+      const total = n + margin * 2;
+      const cell = sizePx / total;
+      const parts = [
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 ${sizePx} ${sizePx}">`,
+        `<rect width="${sizePx}" height="${sizePx}" fill="${bg}"/>`
+      ];
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (!qr.modules[r][c]) continue;
+          if (style !== "square" && isFinderZone(r, c, n)) continue;
+          const x = ((c + margin) * cell).toFixed(2);
+          const y = ((r + margin) * cell).toFixed(2);
+          const s = cell.toFixed(2);
+          if (style === "square") {
+            parts.push(`<rect x="${x}" y="${y}" width="${(cell + 0.15).toFixed(2)}" height="${(cell + 0.15).toFixed(2)}" fill="${fg}"/>`);
+          } else if (style === "rounded") {
+            const p = (cell * 0.04);
+            parts.push(`<rect x="${((c + margin) * cell + p).toFixed(2)}" y="${((r + margin) * cell + p).toFixed(2)}" width="${(cell * 0.92).toFixed(2)}" height="${(cell * 0.92).toFixed(2)}" rx="${(cell * 0.34).toFixed(2)}" fill="${fg}"/>`);
+          } else {
+            parts.push(`<circle cx="${((c + margin + 0.5) * cell).toFixed(2)}" cy="${((r + margin + 0.5) * cell).toFixed(2)}" r="${(cell * 0.43).toFixed(2)}" fill="${fg}"/>`);
+          }
+        }
+      }
+
+      if (style !== "square") {
+        const eyes = [[0, 0], [0, n - 7], [n - 7, 0]];
+        eyes.forEach(([er, ec]) => {
+          const ox = (ec + margin) * cell;
+          const oy = (er + margin) * cell;
+          parts.push(`<rect x="${ox.toFixed(2)}" y="${oy.toFixed(2)}" width="${(cell * 7).toFixed(2)}" height="${(cell * 7).toFixed(2)}" rx="${(cell * 1.9).toFixed(2)}" fill="${fg}"/>`);
+          parts.push(`<rect x="${(ox + cell).toFixed(2)}" y="${(oy + cell).toFixed(2)}" width="${(cell * 5).toFixed(2)}" height="${(cell * 5).toFixed(2)}" rx="${(cell * 1.3).toFixed(2)}" fill="${bg}"/>`);
+          parts.push(`<rect x="${(ox + cell * 2).toFixed(2)}" y="${(oy + cell * 2).toFixed(2)}" width="${(cell * 3).toFixed(2)}" height="${(cell * 3).toFixed(2)}" rx="${(cell * 0.9).toFixed(2)}" fill="${fg}"/>`);
+        });
+      }
+
+      parts.push("</svg>");
+      return parts.join("");
+    }
+
+    function updateQR() {
+      const { payload, label } = buildQRPayload();
+      state.lastPayload = payload;
+      document.getElementById("qr-payload-preview").textContent = payload || "(কোনো তথ্য দেওয়া হয়নি)";
+      document.getElementById("qr-type-badge").textContent = label;
+      document.getElementById("qr-ecl-badge").textContent = `ECL-${state.qrEcl}`;
+      document.getElementById("qr-frame").style.background = state.qrBg;
+
+      const errEl = document.getElementById("qr-error");
+      try {
+        const qr = QREngine.generate(payload || " ", state.qrEcl);
+        state.lastQR = qr;
+        errEl.classList.remove("show");
+        document.getElementById("qr-version-meta").textContent = `V${qr.version} · ${qr.size}×${qr.size}`;
+        document.getElementById("qr-bytes-badge").textContent = `${qr.bytes} bytes`;
+        renderQRToCanvas(
+          document.getElementById("qr-canvas"),
+          qr,
+          512,
+          state.qrStyle,
+          state.qrFg,
+          state.qrBg,
+          state.qrMargin
+        );
+      } catch (err) {
+        state.lastQR = null;
+        document.getElementById("qr-error-text").textContent = err.message;
+        errEl.classList.add("show");
+      }
+    }
+
+    function renderQRHistory() {
+      const box = document.getElementById("qr-history-list");
+      if (!state.qrHistory.length) {
+        box.innerHTML = `<div class="empty-state">কোনো সংরক্ষিত কিউআর নেই। "হিস্ট্রিতে সেভ" চাপলে এখানে যোগ হবে।</div>`;
+        return;
+      }
+      box.innerHTML = state.qrHistory.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-item-text">
+            <div class="list-item-primary">${escapeHTML(item.summary)}</div>
+            <div class="list-item-sub">${escapeHTML(item.label)} · ${escapeHTML(item.time)}</div>
+          </div>
+          <button class="btn btn-sm" type="button" data-copy-qrh="${idx}">কপি</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-copy-qrh]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.qrHistory[Number(btn.dataset.copyQrh)];
+          if (item) copyText(item.payload, "সংরক্ষিত ডেটা কপি হয়েছে");
+        });
+      });
+    }
+
+    /* =========================================================================
+       Cryptographically Secure Password & Passphrase Generator
+       ========================================================================= */
+    const SETS = {
+      upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      lower: "abcdefghijklmnopqrstuvwxyz",
+      num: "0123456789",
+      sym: "!@#$%^&*()-_=+[]{}<>?/"
+    };
+    const AMBIGUOUS = /[0O1lI]/g;
+
+    const WORD_BANK = [
+      "orbit","nova","cipher","pulse","quantum","atlas","prism","zenith",
+      "matrix","cobalt","vector","apex","aurora","horizon","nebula","vertex",
+      "signal","quartz","photon","glacier","beacon","cipher","delta","ember",
+      "falcon","fusion","halo","ionic","kinetic","lunar","merit","nexus",
+      "omega","pixel","radar","sable","sonic","titan","ultra","vortex",
+      "zephyr","amber","breeze","crystal","drift","echo","flare","grove",
+      "harbor","ivory","jasper","kepler","lotus","mirror","nitro","onyx",
+      "pearl","quest","ridge","silver","tempo","unity","vivid","wonder"
+    ];
+
+    function secureRandomInt(max) {
+      if (max <= 1) return 0;
+      const range = Math.floor(0xffffffff / max) * max;
+      const buf = new Uint32Array(1);
+      let val;
+      do {
+        crypto.getRandomValues(buf);
+        val = buf[0];
+      } while (val >= range);
+      return val % max;
+    }
+
+    function secureShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function generateRandomPassword() {
+      const length = Number(document.getElementById("pw-length").value);
+      const useUpper = document.getElementById("opt-upper").checked;
+      const useLower = document.getElementById("opt-lower").checked;
+      const useNum = document.getElementById("opt-num").checked;
+      const useSym = document.getElementById("opt-sym").checked;
+      const noAmbig = document.getElementById("opt-ambig").checked;
+      const strict = document.getElementById("opt-strict").checked;
+
+      const filter = s => (noAmbig ? s.replace(AMBIGUOUS, "") : s);
+      const activePools = [];
+      if (useUpper) activePools.push(filter(SETS.upper));
+      if (useLower) activePools.push(filter(SETS.lower));
+      if (useNum) activePools.push(filter(SETS.num));
+      if (useSym) activePools.push(filter(SETS.sym));
+
+      if (activePools.length === 0) {
+        document.getElementById("opt-lower").checked = true;
+        activePools.push(filter(SETS.lower));
+      }
+
+      const pool = activePools.join("");
+      const chars = [];
+
+      if (strict) {
+        activePools.forEach(p => {
+          if (p.length > 0 && chars.length < length) {
+            chars.push(p[secureRandomInt(p.length)]);
+          }
+        });
+      }
+
+      while (chars.length < length) {
+        chars.push(pool[secureRandomInt(pool.length)]);
+      }
+
+      secureShuffle(chars);
+      return { value: chars.join(""), poolSize: pool.length };
+    }
+
+    function generatePassphrase() {
+      const count = Number(document.getElementById("phrase-words").value);
+      const sep = document.getElementById("phrase-sep").value;
+      const addNum = document.getElementById("phrase-num").checked;
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        const w = WORD_BANK[secureRandomInt(WORD_BANK.length)];
+        parts.push(w.charAt(0).toUpperCase() + w.slice(1));
+      }
+      if (addNum) {
+        const num = secureRandomInt(900) + 100;
+        parts.push(String(num));
+      }
+      const entropy = count * Math.log2(WORD_BANK.length) + (addNum ? Math.log2(900) : 0);
+      return { value: parts.join(sep), poolSize: WORD_BANK.length, entropyOverride: entropy };
+    }
+
+    function formatCrackTime(entropyBits) {
+      // Assume 10^11 guesses/sec offline GPU cluster, average 50% search space
+      const log10Sec = entropyBits * Math.LOG10E * Math.LN2 - Math.log10(2) - 11;
+      const sec = Math.pow(10, log10Sec);
+      if (sec < 1) return "১ সেকেন্ডের কম";
+      if (sec < 60) return `${Math.round(sec)} সেকেন্ড`;
+      if (sec < 3600) return `${Math.round(sec / 60)} মিনিট`;
+      if (sec < 86400) return `${Math.round(sec / 3600)} ঘণ্টা`;
+      if (sec < 86400 * 365) return `${Math.round(sec / 86400)} দিন`;
+      const years = sec / (86400 * 365);
+      if (years < 1000) return `${Math.round(years)} বছর`;
+      if (years < 1e6) return `${(years / 1e3).toFixed(1)} হাজার বছর`;
+      if (years < 1e9) return `${(years / 1e6).toFixed(1)} মিলিয়ন বছর`;
+      return "বিলিয়ন+ বছর";
+    }
+
+    function renderColoredPassword(pw) {
+      const el = document.getElementById("pw-display");
+      el.innerHTML = Array.from(pw).map(ch => {
+        if (/[A-Z]/.test(ch)) return `<span class="pw-ch-upper">${escapeHTML(ch)}</span>`;
+        if (/[a-z]/.test(ch)) return `<span class="pw-ch-lower">${escapeHTML(ch)}</span>`;
+        if (/[0-9]/.test(ch)) return `<span class="pw-ch-num">${escapeHTML(ch)}</span>`;
+        return `<span class="pw-ch-sym">${escapeHTML(ch)}</span>`;
+      }).join("");
+    }
+
+    function updatePasswordUI(recordHistory = false) {
+      const res = state.pwMode === "random" ? generateRandomPassword() : generatePassphrase();
+      state.currentPw = res.value;
+      renderColoredPassword(res.value);
+
+      const entropy = res.entropyOverride != null
+        ? res.entropyOverride
+        : res.value.length * Math.log2(Math.max(res.poolSize, 2));
+
+      document.getElementById("pw-entropy-label").textContent = `${Math.round(entropy)} bits`;
+      document.getElementById("pw-metric-len").textContent = `${res.value.length} অক্ষর`;
+      document.getElementById("pw-metric-pool").textContent = state.pwMode === "random" ? `${res.poolSize}টি` : `${res.poolSize} শব্দ`;
+      document.getElementById("pw-metric-crack").textContent = formatCrackTime(entropy);
+
+      let level = 1, label = "দুর্বল", color = "#ef4444";
+      if (entropy >= 90) { level = 4; label = "অভেদ্য (Ultra)"; color = "#00d2ff"; }
+      else if (entropy >= 65) { level = 3; label = "শক্তিশালী"; color = "#10b981"; }
+      else if (entropy >= 45) { level = 2; label = "মাঝারি"; color = "#f59e0b"; }
+
+      const lblEl = document.getElementById("pw-strength-label");
+      lblEl.textContent = label;
+      lblEl.style.color = color;
+
+      const segs = document.querySelectorAll("#pw-strength-bar .strength-seg");
+      segs.forEach((seg, i) => {
+        if (i < level) {
+          seg.style.background = color;
+          seg.style.boxShadow = `0 0 12px ${color}66`;
+        } else {
+          seg.style.background = "var(--toggle-track)";
+          seg.style.boxShadow = "none";
+        }
+      });
+
+      if (recordHistory) addPwHistory(res.value, `${Math.round(entropy)} bits`);
+    }
+
+    function addPwHistory(pw, meta) {
+      state.pwHistory = [{ pw, meta, time: timeNow() }, ...state.pwHistory.filter(x => x.pw !== pw)].slice(0, 6);
+      saveStorage();
+      renderPwHistory();
+    }
+
+    function renderBatchPasswords() {
+      const box = document.getElementById("pw-batch-list");
+      const items = [];
+      for (let i = 0; i < 5; i++) {
+        items.push(state.pwMode === "random" ? generateRandomPassword().value : generatePassphrase().value);
+      }
+      box.innerHTML = items.map((pw, idx) => `
+        <div class="list-item">
+          <div class="list-item-text">
+            <div class="list-item-primary">${escapeHTML(pw)}</div>
+          </div>
+          <button class="btn btn-sm" type="button" data-batch-idx="${idx}">কপি</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-batch-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = items[Number(btn.dataset.batchIdx)];
+          copyText(val, "বিকল্প পাসওয়ার্ড কপি হয়েছে");
+          addPwHistory(val, "ব্যাচ");
+        });
+      });
+    }
+
+    function renderPwHistory() {
+      const box = document.getElementById("pw-history-list");
+      if (!state.pwHistory.length) {
+        box.innerHTML = `<div class="empty-state">কপি করা বা জেনারেট করা পাসওয়ার্ড এখানে সাময়িকভাবে দেখা যাবে।</div>`;
+        return;
+      }
+      box.innerHTML = state.pwHistory.map((item, idx) => `
+        <div class="list-item">
+          <div class="list-item-text">
+            <div class="list-item-primary">${escapeHTML(item.pw)}</div>
+            <div class="list-item-sub">${escapeHTML(item.meta)} · ${escapeHTML(item.time)}</div>
+          </div>
+          <button class="btn btn-sm" type="button" data-pwh-idx="${idx}">কপি</button>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-pwh-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.pwHistory[Number(btn.dataset.pwhIdx)];
+          if (item) copyText(item.pw, "পাসওয়ার্ড কপি হয়েছে");
+        });
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function timeNow() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    /* =========================================================================
+       Event Binding
+       ========================================================================= */
+    loadStorage();
+    applyTheme(state.theme);
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+    });
+
+    // Primary tabs
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        state.activeTab = target;
+        document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t === tab));
+        document.getElementById("panel-qr").classList.toggle("active", target === "qr");
+        document.getElementById("panel-pw").classList.toggle("active", target === "pw");
+      });
+    });
+
+    // QR sub-types
+    document.querySelectorAll(".type-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        state.qrType = chip.dataset.qrtype;
+        document.querySelectorAll(".type-chip").forEach(c => c.classList.toggle("active", c === chip));
+        document.querySelectorAll(".sub-form").forEach(f => f.classList.remove("active"));
+        document.getElementById(`form-${state.qrType}`).classList.add("active");
+        updateQR();
+      });
+    });
+
+    // Show/hide Wi-Fi password
+    document.getElementById("toggle-wifi-pass").addEventListener("click", () => {
+      const inp = document.getElementById("wifi-pass");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    // Payment mode label sync
+    document.getElementById("pay-mode").addEventListener("change", (e) => {
+      const mode = e.target.value;
+      const lbl = document.getElementById("pay-target-label");
+      const inp = document.getElementById("pay-target");
+      if (mode === "upi") {
+        lbl.textContent = "UPI আইডি (যেমন: name@bank)";
+        inp.placeholder = "merchant@upi";
+        if (inp.value.startsWith("http")) inp.value = "merchant@upi";
+      } else if (mode === "link") {
+        lbl.textContent = "পেমেন্ট লিংক বা মার্চেন্ট URL";
+        inp.placeholder = "https://...";
+        if (!inp.value.startsWith("http")) inp.value = "https://shop.bkash.com/demo-merchant/paymentlink";
+      } else {
+        lbl.textContent = "পেমেন্ট URI বা ওয়ালেট ঠিকানা";
+        inp.placeholder = "bitcoin:bc1q...";
+      }
+      updateQR();
+    });
+
+    // Live QR inputs
+    document.querySelectorAll("#panel-qr input, #panel-qr select, #panel-qr textarea").forEach(el => {
+      if (el.id === "qr-fg" || el.id === "qr-bg" || el.id === "qr-margin") return;
+      el.addEventListener("input", updateQR);
+      el.addEventListener("change", updateQR);
+    });
+
+    // Color presets & pickers
+    document.querySelectorAll(".swatch-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.qrFg = btn.dataset.fg;
+        state.qrBg = btn.dataset.bg;
+        document.getElementById("qr-fg").value = state.qrFg;
+        document.getElementById("qr-bg").value = state.qrBg;
+        updateQR();
+      });
+    });
+
+    document.getElementById("qr-fg").addEventListener("input", (e) => {
+      state.qrFg = e.target.value;
+      document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
+      updateQR();
+    });
+    document.getElementById("qr-bg").addEventListener("input", (e) => {
+      state.qrBg = e.target.value;
+      document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
+      updateQR();
+    });
+
+    // Style & ECL pills
+    document.querySelectorAll("#qr-style-group .pill-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.qrStyle = btn.dataset.style;
+        document.querySelectorAll("#qr-style-group .pill-opt").forEach(b => b.classList.toggle("active", b === btn));
+        updateQR();
+      });
+    });
+    document.querySelectorAll("#qr-ecl-group .pill-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.qrEcl = btn.dataset.ecl;
+        document.querySelectorAll("#qr-ecl-group .pill-opt").forEach(b => b.classList.toggle("active", b === btn));
+        updateQR();
+      });
+    });
+
+    document.getElementById("qr-margin").addEventListener("input", (e) => {
+      state.qrMargin = Number(e.target.value);
+      document.getElementById("qr-margin-val").textContent = String(state.qrMargin);
+      updateQR();
+    });
+
+    // QR Export & Action Buttons
+    document.getElementById("btn-dl-png").addEventListener("click", () => {
+      if (!state.lastQR) return showToast("প্রথমে সঠিক তথ্য দিন");
+      const size = Number(document.getElementById("qr-export-size").value) || 1024;
+      const off = document.createElement("canvas");
+      renderQRToCanvas(off, state.lastQR, size, state.qrStyle, state.qrFg, state.qrBg, state.qrMargin);
+      const a = document.createElement("a");
+      a.download = `qr-${state.qrType}-${size}.png`;
+      a.href = off.toDataURL("image/png");
+      a.click();
+      showToast(`PNG (${size}px) ডাউনলোড হচ্ছে`);
+    });
+
+    document.getElementById("btn-dl-svg").addEventListener("click", () => {
+      if (!state.lastQR) return showToast("প্রথমে সঠিক তথ্য দিন");
+      const svg = buildQRSVG(state.lastQR, 1024, state.qrStyle, state.qrFg, state.qrBg, state.qrMargin);
+      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.download = `qr-${state.qrType}.svg`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("ভেক্টর SVG ডাউনলোড হচ্ছে");
+    });
+
+    document.getElementById("btn-copy-payload").addEventListener("click", () => {
+      copyText(state.lastPayload, "কিউআর ডেটা কপি হয়েছে");
+    });
+
+    document.getElementById("btn-save-qr").addEventListener("click", () => {
+      const { payload, label, summary } = buildQRPayload();
+      if (!payload) return showToast("সংরক্ষণ করার মতো কোনো তথ্য নেই");
+      state.qrHistory = [{ payload, label, summary, time: timeNow() }, ...state.qrHistory.filter(x => x.payload !== payload)].slice(0, 6);
+      saveStorage();
+      renderQRHistory();
+      showToast("কিউআর হিস্ট্রিতে সেভ হয়েছে");
+    });
+
+    document.getElementById("btn-clear-qr-history").addEventListener("click", () => {
+      state.qrHistory = [];
+      saveStorage();
+      renderQRHistory();
+      showToast("কিউআর হিস্ট্রি মুছে ফেলা হয়েছে");
+    });
+
+    document.getElementById("qr-reset-btn").addEventListener("click", () => {
+      document.querySelectorAll(`#form-${state.qrType} input[type="text"], #form-${state.qrType} input[type="password"], #form-${state.qrType} input[type="email"], #form-${state.qrType} input[type="url"], #form-${state.qrType} input[type="tel"], #form-${state.qrType} input[type="number"], #form-${state.qrType} textarea`).forEach(el => el.value = "");
+      if (state.qrType === "wifi") document.getElementById("wifi-hidden").checked = false;
+      updateQR();
+      showToast("ফর্ম খালি করা হয়েছে");
+    });
+
+    // Password Controls
+    document.querySelectorAll("#pw-mode-group .pill-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.pwMode = btn.dataset.mode;
+        document.querySelectorAll("#pw-mode-group .pill-opt").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("pw-random-controls").style.display = state.pwMode === "random" ? "block" : "none";
+        document.getElementById("pw-phrase-controls").style.display = state.pwMode === "passphrase" ? "block" : "none";
+        updatePasswordUI(false);
+        renderBatchPasswords();
+      });
+    });
+
+    document.getElementById("pw-length").addEventListener("input", (e) => {
+      const v = e.target.value;
+      document.getElementById("pw-length-val").textContent = v;
+      document.querySelectorAll("[data-len]").forEach(b => b.classList.toggle("active", b.dataset.len === v));
+      updatePasswordUI(false);
+    });
+
+    document.querySelectorAll("[data-len]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.len;
+        document.getElementById("pw-length").value = v;
+        document.getElementById("pw-length-val").textContent = v;
+        document.querySelectorAll("[data-len]").forEach(b => b.classList.toggle("active", b === btn));
+        updatePasswordUI(false);
+        renderBatchPasswords();
+      });
+    });
+
+    ["opt-upper", "opt-lower", "opt-num", "opt-sym", "opt-ambig", "opt-strict"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        updatePasswordUI(false);
+        renderBatchPasswords();
+      });
+    });
+
+    document.getElementById("phrase-words").addEventListener("input", (e) => {
+      document.getElementById("phrase-words-val").textContent = e.target.value;
+      updatePasswordUI(false);
+      renderBatchPasswords();
+    });
+    document.getElementById("phrase-sep").addEventListener("change", () => {
+      updatePasswordUI(false);
+      renderBatchPasswords();
+    });
+    document.getElementById("phrase-num").addEventListener("change", () => {
+      updatePasswordUI(false);
+      renderBatchPasswords();
+    });
+
+    document.getElementById("btn-pw-gen").addEventListener("click", () => {
+      updatePasswordUI(true);
+      renderBatchPasswords();
+    });
+
+    document.getElementById("btn-pw-copy").addEventListener("click", () => {
+      copyText(state.currentPw, "পাসওয়ার্ড কপি হয়েছে");
+      addPwHistory(state.currentPw, "কপিড");
+    });
+
+    document.getElementById("btn-batch-gen").addEventListener("click", () => {
+      renderBatchPasswords();
+      showToast("৫টি নতুন বিকল্প তৈরি হয়েছে");
+    });
+
+    document.getElementById("btn-clear-pw-history").addEventListener("click", () => {
+      state.pwHistory = [];
+      saveStorage();
+      renderPwHistory();
+      showToast("পাসওয়ার্ড হিস্ট্রি মুছে ফেলা হয়েছে");
+    });
+
+    // Initial Render
+    updateQR();
+    renderQRHistory();
+    updatePasswordUI(false);
+    renderBatchPasswords();
+    renderPwHistory();
+  </script>
+</body>
+</html>
