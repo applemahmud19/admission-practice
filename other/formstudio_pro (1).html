@@ -1,0 +1,3791 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormStudio Pro — চাকরি ও ফর্মের ছবি ও পিডিএফ টুল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    /* ===========================
+       ONE UI FUTURISTIC DESIGN SYSTEM
+       =========================== */
+    :root {
+      --font-sans: 'Hind Siliguri', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-num: 'Inter', 'Hind Siliguri', sans-serif;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --ease-oneui: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Dark OLED Futuristic Theme (Default) */
+      --bg-base: #06090F;
+      --bg-ambient-1: rgba(43, 127, 255, 0.16);
+      --bg-ambient-2: rgba(0, 210, 255, 0.10);
+      --surface-1: #0F141F;
+      --surface-2: #161D2C;
+      --surface-3: #1E273B;
+      --surface-glass: rgba(15, 20, 31, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text-primary: #F5F7FC;
+      --text-secondary: #98A4BE;
+      --text-muted: #64728D;
+      --accent: #388BFF;
+      --accent-2: #00D2FF;
+      --accent-soft: rgba(56, 139, 255, 0.14);
+      --accent-glow: 0 8px 28px -6px rgba(56, 139, 255, 0.45);
+      --success: #16C784;
+      --success-soft: rgba(22, 199, 132, 0.14);
+      --warning: #F5A623;
+      --warning-soft: rgba(245, 166, 35, 0.14);
+      --danger: #F2555A;
+      --danger-soft: rgba(242, 85, 90, 0.14);
+      --shadow-card: 0 12px 36px -12px rgba(0, 0, 0, 0.65);
+      --checker-a: #1a2130;
+      --checker-b: #111622;
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #F0F3F8;
+      --bg-ambient-1: rgba(56, 139, 255, 0.12);
+      --bg-ambient-2: rgba(0, 180, 230, 0.08);
+      --surface-1: #FFFFFF;
+      --surface-2: #F4F6FB;
+      --surface-3: #E9EEF6;
+      --surface-glass: rgba(255, 255, 255, 0.84);
+      --border-subtle: rgba(15, 23, 42, 0.07);
+      --border-strong: rgba(15, 23, 42, 0.13);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #7B879B;
+      --accent: #0066F5;
+      --accent-2: #00B4D8;
+      --accent-soft: rgba(0, 102, 245, 0.10);
+      --accent-glow: 0 8px 24px -6px rgba(0, 102, 245, 0.32);
+      --shadow-card: 0 10px 30px -14px rgba(15, 23, 42, 0.12);
+      --checker-a: #E2E8F0;
+      --checker-b: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 15% -5%, var(--bg-ambient-1), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 88% 8%, var(--bg-ambient-2), transparent 65%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      transition: background-color 0.35s var(--ease-oneui), color 0.35s var(--ease-oneui);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ===========================
+       LAYOUT SHELL
+       =========================== */
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 16px 96px;
+    }
+
+    /* One UI Viewing Area Header (Compact) */
+    .oneui-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow: var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.1rem, 1.8vw, 1.28rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 1px;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: transform 0.2s var(--ease-oneui), background 0.2s var(--ease-oneui), border-color 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Desktop Segmented One UI Pill Nav */
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: var(--shadow-card);
+    }
+
+    .desktop-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.28s var(--ease-oneui);
+    }
+
+    .nav-pill:hover {
+      color: var(--text-primary);
+      background: var(--surface-2);
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      box-shadow: var(--accent-glow);
+    }
+
+    /* Mobile Floating One UI Bottom Dock */
+    .mobile-dock {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 60;
+      background: var(--surface-glass);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 6px;
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.55);
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .dock-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 9px 4px;
+      border-radius: 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-oneui);
+    }
+
+    .dock-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ===========================
+       WORKSPACE GRID & CARDS
+       =========================== */
+    .tool-panel {
+      display: none;
+      animation: panelIn 0.35s var(--ease-oneui);
+    }
+
+    .tool-panel.active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .oneui-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      transition: background 0.3s var(--ease-oneui), border-color 0.3s;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .card-title .title-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-group {
+      padding: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ===========================
+       DROPZONE
+       =========================== */
+    .dropzone {
+      border: 1.8px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 40px 20px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: all 0.25s var(--ease-oneui);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .drop-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .dropzone h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .dropzone p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      max-width: 360px;
+    }
+
+    .drop-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    /* ===========================
+       BUTTONS & CHIPS
+       =========================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-oneui);
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      box-shadow: var(--accent-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-3);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      border-radius: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-oneui);
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===========================
+       CANVAS STAGE
+       =========================== */
+    .canvas-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: var(--checker-b);
+      border: 1px solid var(--border-subtle);
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .canvas-stage.solid-stage {
+      background: var(--surface-2);
+    }
+
+    .canvas-stage canvas {
+      max-width: 100%;
+      max-height: 460px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      display: block;
+    }
+
+    .rs-stage-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #rsCanvas {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #rsCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .crop-guide-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s var(--ease-oneui);
+      background:
+        linear-gradient(to right, transparent 33.1%, rgba(255,255,255,0.42) 33.3%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,0.42) 66.6%, transparent 66.9%),
+        linear-gradient(to bottom, transparent 33.1%, rgba(255,255,255,0.42) 33.3%, transparent 33.6%, transparent 66.4%, rgba(255,255,255,0.42) 66.6%, transparent 66.9%);
+      box-shadow: inset 0 0 0 2px rgba(56, 139, 255, 0.85);
+      border-radius: 12px;
+    }
+
+    .crop-guide-overlay.visible {
+      opacity: 1;
+    }
+
+    .canvas-stage.rs-stage-pad {
+      padding-bottom: 50px;
+    }
+
+    .stage-hint-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.2;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .tool-mode-bar {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--surface-1);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Before/After Compare Wrapper */
+    .bg-zoom-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      max-height: 490px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      cursor: default;
+    }
+
+    .bg-zoom-inner {
+      position: relative;
+      display: inline-block;
+      line-height: 0;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+    }
+
+    .bg-zoom-controls {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(6, 9, 15, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+
+    .bg-zoom-controls button {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .bg-zoom-controls button:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .bg-zoom-controls .z-pct {
+      font-family: var(--font-num);
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: center;
+      color: #e2e8f0;
+    }
+
+    .brush-cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #f87171;
+      background: rgba(248, 113, 113, 0.14);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      display: none;
+    }
+
+    .brush-cursor.restore {
+      border-color: #34d399;
+      background: rgba(52, 211, 153, 0.16);
+    }
+
+    .brush-cursor::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translate(-50%, -50%);
+    }
+
+    #bgCanvas.brush-active {
+      cursor: none !important;
+    }
+
+    #bgCanvas.pan-active {
+      cursor: grab !important;
+    }
+
+    #bgCanvas.pan-active.panning {
+      cursor: grabbing !important;
+    }
+
+    .compare-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .compare-overlay {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      border-right: 2px solid var(--accent-2);
+    }
+
+    .compare-overlay canvas {
+      max-width: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    .compare-slider-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 4;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+
+    /* ===========================
+       INPUTS & SLIDERS
+       =========================== */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-box label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: var(--font-num), var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    .slider-head .val {
+      font-family: var(--font-num);
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Color Swatches */
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s, border-color 0.2s;
+      overflow: hidden;
+    }
+
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .swatch-transparent {
+      background-image:
+        linear-gradient(45deg, #94a3b8 25%, transparent 25%),
+        linear-gradient(-45deg, #94a3b8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #94a3b8 75%),
+        linear-gradient(-45deg, transparent 75%, #94a3b8 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      background-color: #fff;
+    }
+
+    .swatch-picker {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+
+    /* Toggle Switch (One UI Style) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .oneui-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .oneui-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      transition: all 0.25s var(--ease-oneui);
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s var(--ease-oneui);
+    }
+
+    .oneui-switch input:checked + .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .oneui-switch input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    /* ===========================
+       STAT METRICS & PROGRESS
+       =========================== */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-pill {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: block;
+    }
+
+    .stat-pill .num {
+      font-family: var(--font-num);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .stat-pill.good .num { color: var(--success); }
+    .stat-pill.accent .num { color: var(--accent); }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s var(--ease-oneui);
+    }
+
+    /* PDF File List */
+    .pdf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pdf-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .pdf-item:hover { border-color: var(--border-strong); }
+
+    .pdf-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .pdf-badge.is-pdf {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .pdf-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pdf-meta .name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pdf-meta .sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-num), var(--font-sans);
+    }
+
+    .pdf-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mini-btn.del:hover { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+    /* Sub-tabs inside PDF Tool */
+    .segmented-ctrl {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-oneui);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-1);
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .transfer-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Toast Notification */
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: min(360px, calc(100vw - 36px));
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55);
+      animation: toastIn 0.28s var(--ease-oneui);
+      pointer-events: auto;
+    }
+
+    .toast.success .t-ico { color: var(--success); }
+    .toast.error .t-ico { color: var(--danger); }
+    .toast.info .t-ico { color: var(--accent); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Print Styling for Passport Sheet */
+    @media print {
+      body * { visibility: hidden !important; }
+      #passportCanvas, #passportCanvas * { visibility: visible !important; }
+      #passportCanvas {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .oneui-card, .control-group, .field-box, .stat-pill, .workspace-grid > * {
+      min-width: 0;
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { padding: 10px 10px calc(92px + env(safe-area-inset-bottom)); }
+      .oneui-header { padding: 8px 2px 14px; gap: 10px; }
+      .brand-mark { width: 42px; height: 42px; border-radius: 14px; }
+      .brand-text h1 { font-size: 1.2rem; }
+      .brand-text p { font-size: 0.78rem; gap: 6px; }
+      .desktop-nav { display: none; }
+      .mobile-dock {
+        display: flex;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        right: 10px;
+        padding: 5px;
+        border-radius: 24px;
+      }
+      .dock-item { padding: 8px 2px; font-size: 0.68rem; }
+      .oneui-card { padding: 14px; border-radius: 22px; }
+      .card-header { margin-bottom: 12px; }
+      .card-title { font-size: 1rem; }
+      .canvas-stage { min-height: 260px; padding: 10px; }
+      .canvas-stage canvas { max-height: 360px; }
+      .bg-zoom-viewport { min-height: 260px; max-height: 360px; }
+      .canvas-stage.rs-stage-pad { padding-bottom: 46px; }
+      .stage-hint-pill {
+        font-size: 0.68rem;
+        padding: 4px 10px;
+        max-width: calc(100% - 16px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stage-toolbar { gap: 8px; }
+      .tool-mode-bar {
+        width: 100%;
+        justify-content: center;
+      }
+      .mode-btn { padding: 7px 9px; font-size: 0.75rem; }
+      .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .stat-pill { padding: 8px 5px; }
+      .stat-pill .lbl { font-size: 0.68rem; }
+      .stat-pill .num { font-size: 0.78rem; overflow-wrap: anywhere; }
+      .field-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+      .input-ctrl, .select-ctrl { padding: 9px 10px; font-size: 0.84rem; min-width: 0; }
+      .segmented-ctrl { flex-wrap: nowrap; }
+      .seg-btn { font-size: 0.78rem; padding: 8px 8px; gap: 5px; }
+      .transfer-bar { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .transfer-bar .btn { white-space: normal; text-align: center; line-height: 1.25; padding: 8px 8px; }
+      .btn { font-size: 0.86rem; padding: 10px 14px; }
+      .btn-sm { font-size: 0.78rem; padding: 7px 10px; }
+      .chip { font-size: 0.77rem; padding: 7px 10px; }
+      .dropzone { padding: 28px 14px; }
+      .dropzone h3 { font-size: 1rem; }
+      .dropzone p { font-size: 0.82rem; }
+      .pdf-item { padding: 10px; gap: 8px; }
+      .bg-zoom-controls { bottom: 6px; right: 6px; padding: 3px; }
+      .bg-zoom-controls button { width: 26px; height: 26px; }
+      .bg-zoom-controls .z-pct { font-size: 0.7rem; min-width: 36px; }
+    }
+
+    @media (max-width: 400px) {
+      .field-row { grid-template-columns: 1fr; }
+      .transfer-bar { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat-pill .num { font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toastWrap"></div>
+  <div class="brush-cursor" id="bgBrushCursor"></div>
+
+  <div class="app-shell">
+    <!-- One UI Header -->
+    <header class="oneui-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="layers" style="width:19px;height:19px;"></i>
+        </div>
+        <div class="brand-text">
+          <h1>FormStudio Pro</h1>
+          <p>
+            <span>চাকরি ও ফর্মের ছবি ও পিডিএফ টুলকিট</span>
+            <span class="privacy-badge">
+              <i data-lucide="shield-check" style="width:13px;height:13px;"></i>
+              সম্পূর্ণ ব্রাউজারে নিরাপদ
+            </span>
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="থিম পরিবর্তন করুন" aria-label="থিম পরিবর্তন করুন">
+          <i data-lucide="sun" id="themeIcon" style="width:17px;height:17px;"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Segmented Pill Nav -->
+    <nav class="desktop-nav" aria-label="মূল টুল নির্বাচন">
+      <button class="nav-pill active" data-tab="bg">
+        <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+        ব্যাকগ্রাউন্ড রিমুভ
+      </button>
+      <button class="nav-pill" data-tab="resize">
+        <i data-lucide="maximize-2" style="width:18px;height:18px;"></i>
+        রিসাইজ ও সাইজ কমানো
+      </button>
+      <button class="nav-pill" data-tab="pdf">
+        <i data-lucide="file-text" style="width:18px;height:18px;"></i>
+        পিডিএফ মার্জ ও কমপ্রেস
+      </button>
+      <button class="nav-pill" data-tab="passport">
+        <i data-lucide="layout-grid" style="width:18px;height:18px;"></i>
+        পাসপোর্ট শিট মেকার
+      </button>
+    </nav>
+
+    <!-- ===========================
+         TOOL 1: BACKGROUND REMOVER
+         =========================== -->
+    <section class="tool-panel active" id="panel-bg">
+      <div class="workspace-grid">
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="scissors" style="width:18px;height:18px;"></i></span>
+              ব্যাকগ্রাউন্ড রিমুভার
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" id="bgDemoBtn">
+                <i data-lucide="image" style="width:15px;height:15px;"></i>
+                নমুনা ছবি
+              </button>
+              <button class="btn btn-ghost btn-sm hidden" id="bgNewBtn">
+                <i data-lucide="upload" style="width:15px;height:15px;"></i>
+                নতুন ছবি
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="bgFileInput" accept="image/*" class="hidden" />
+          <div class="dropzone" id="bgDropzone">
+            <div class="drop-icon"><i data-lucide="image-plus" style="width:28px;height:28px;"></i></div>
+            <h3>ছবি আপলোড করুন বা এখানে ছেড়ে দিন</h3>
+            <p>সলিড ব্যাকগ্রাউন্ডের পাসপোর্ট, পোর্ট্রেট বা পণ্যের ছবি দিলে এক ক্লিকেই ব্যাকগ্রাউন্ড রিমুভ হবে।</p>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="bgBrowseBtn">
+                <i data-lucide="folder-open" style="width:17px;height:17px;"></i>
+                ছবি নির্বাচন করুন
+              </button>
+            </div>
+          </div>
+
+          <div id="bgWorkspace" class="hidden">
+            <div class="canvas-stage" id="bgStage" style="padding:10px;">
+              <div class="bg-zoom-viewport" id="bgZoomViewport">
+                <div class="bg-zoom-inner" id="bgZoomInner">
+                  <div class="compare-wrap" id="bgCompareWrap">
+                    <canvas id="bgCanvas"></canvas>
+                    <div class="compare-overlay hidden" id="bgCompareOverlay">
+                      <canvas id="bgOriginalCanvas"></canvas>
+                    </div>
+                    <div class="compare-handle hidden" id="bgCompareHandle">
+                      <i data-lucide="move-horizontal" style="width:16px;height:16px;"></i>
+                    </div>
+                    <input type="range" min="0" max="100" value="50" class="compare-slider-input hidden" id="bgCompareRange" aria-label="আগে ও পরের তুলনা" />
+                  </div>
+                </div>
+                <div class="bg-zoom-controls">
+                  <button type="button" id="bgZoomOutBtn" title="জুম আউট"><i data-lucide="minus" style="width:14px;height:14px;"></i></button>
+                  <span class="z-pct" id="bgZoomPct">100%</span>
+                  <button type="button" id="bgZoomInBtn" title="জুম ইন"><i data-lucide="plus" style="width:14px;height:14px;"></i></button>
+                  <button type="button" id="bgZoomResetBtn" title="জুম রিসেট"><i data-lucide="scan" style="width:14px;height:14px;"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-toolbar">
+              <div class="tool-mode-bar">
+                <button class="mode-btn active" data-bgmode="pick" id="bgModePick">
+                  <i data-lucide="pipette" style="width:14px;height:14px;"></i>
+                  রঙ পিক
+                </button>
+                <button class="mode-btn" data-bgmode="erase" id="bgModeErase">
+                  <i data-lucide="eraser" style="width:14px;height:14px;"></i>
+                  ইরেজার
+                </button>
+                <button class="mode-btn" data-bgmode="restore" id="bgModeRestore">
+                  <i data-lucide="brush" style="width:14px;height:14px;"></i>
+                  ফিরিয়ে আনুন
+                </button>
+                <button class="mode-btn" data-bgmode="pan" id="bgModePan">
+                  <i data-lucide="hand" style="width:14px;height:14px;"></i>
+                  সরান (Pan)
+                </button>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" id="bgUndoBtn" disabled title="পূর্বাবস্থা">
+                  <i data-lucide="undo-2" style="width:15px;height:15px;"></i>
+                  আনডু
+                </button>
+                <button class="btn btn-secondary btn-sm" id="bgToggleCompare">
+                  <i data-lucide="columns-2" style="width:15px;height:15px;"></i>
+                  তুলনা
+                </button>
+                <button class="btn btn-ghost btn-sm" id="bgResetBtn">
+                  <i data-lucide="rotate-ccw" style="width:15px;height:15px;"></i>
+                  রিসেট
+                </button>
+              </div>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <span class="lbl">রেজোলিউশন</span>
+                <span class="num" id="bgDimStat">—</span>
+              </div>
+              <div class="stat-pill accent">
+                <span class="lbl">রিমুভকৃত অংশ</span>
+                <span class="num" id="bgRemovedStat">0%</span>
+              </div>
+              <div class="stat-pill good">
+                <span class="lbl">ব্যাকগ্রাউন্ড</span>
+                <span class="num" id="bgTypeStat">স্বচ্ছ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BG Controls -->
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="sliders-horizontal" style="width:18px;height:18px;"></i></span>
+              স্মার্ট কন্ট্রোল
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>অটো রিমুভ সেটিংস</span></div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>সহনশীলতা (Tolerance)</span>
+                <span class="val" id="bgTolVal">38</span>
+              </div>
+              <input type="range" id="bgTol" min="5" max="120" value="38" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>এজ স্মুথনেস (Feather)</span>
+                <span class="val" id="bgFeatherVal">16</span>
+              </div>
+              <input type="range" id="bgFeather" min="0" max="50" value="16" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>কিনারা পরিষ্কার (Defringe)</span>
+                <span class="val" id="bgDefringeVal">2</span>
+              </div>
+              <input type="range" id="bgDefringe" min="0" max="5" value="2" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>ব্রাশ সাইজ</span>
+                <span class="val" id="bgBrushVal">28 px</span>
+              </div>
+              <input type="range" id="bgBrush" min="6" max="120" value="28" />
+            </div>
+            <label class="toggle-row" style="margin:10px 0 8px;font-size:0.82rem;">
+              <span>ভিতরের ফাঁকা গ্যাপও মুছুন</span>
+              <span class="oneui-switch">
+                <input type="checkbox" id="bgInteriorGaps" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+            <button class="btn btn-secondary btn-full btn-sm" id="bgAutoRunBtn">
+              <i data-lucide="wand-2" style="width:15px;height:15px;"></i>
+              পুনরায় অটো রিমুভ করুন
+            </button>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>নতুন ব্যাকগ্রাউন্ড রঙ</span></div>
+            <div class="swatch-row" id="bgSwatches">
+              <button class="swatch swatch-transparent active" data-bg="#transparent" title="স্বচ্ছ (PNG)"></button>
+              <button class="swatch" data-bg="#FFFFFF" style="background:#FFFFFF;" title="সাদা (ফর্ম/পাসপোর্ট)"></button>
+              <button class="swatch" data-bg="#0077CC" style="background:#0077CC;" title="পাসপোর্ট নীল"></button>
+              <button class="swatch" data-bg="#3B82F6" style="background:#3B82F6;" title="আকাশি নীল"></button>
+              <button class="swatch" data-bg="#E2E8F0" style="background:#E2E8F0;" title="হালকা ধূসর"></button>
+              <input type="color" class="swatch-picker" id="bgCustomColor" value="#1D4ED8" title="কাস্টম রঙ" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>ডাউনলোড ও পরবর্তী ধাপ</span></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" style="flex:1;" id="bgDownloadPngBtn" disabled>
+                <i data-lucide="download" style="width:16px;height:16px;"></i>
+                PNG সেভ
+              </button>
+              <button class="btn btn-secondary" style="flex:1;" id="bgDownloadJpgBtn" disabled>
+                <i data-lucide="download" style="width:16px;height:16px;"></i>
+                JPG সেভ
+              </button>
+            </div>
+            <div class="transfer-bar">
+              <button class="btn btn-ghost btn-sm" id="bgSendResizeBtn" disabled>
+                <i data-lucide="arrow-right-circle" style="width:15px;height:15px;"></i>
+                রিসাইজারে পাঠান
+              </button>
+              <button class="btn btn-ghost btn-sm" id="bgSendPassportBtn" disabled>
+                <i data-lucide="layout-grid" style="width:15px;height:15px;"></i>
+                পাসপোর্ট শিটে পাঠান
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         TOOL 2: RESIZE & COMPRESS
+         =========================== -->
+    <section class="tool-panel" id="panel-resize">
+      <div class="workspace-grid">
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="crop" style="width:18px;height:18px;"></i></span>
+              ছবি রিসাইজ ও সাইজ কমানো
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" id="rsDemoBtn">
+                <i data-lucide="image" style="width:15px;height:15px;"></i>
+                নমুনা ছবি
+              </button>
+              <button class="btn btn-ghost btn-sm hidden" id="rsNewBtn">
+                <i data-lucide="upload" style="width:15px;height:15px;"></i>
+                নতুন ছবি
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="rsFileInput" accept="image/*" class="hidden" />
+          <div class="dropzone" id="rsDropzone">
+            <div class="drop-icon"><i data-lucide="scaling" style="width:28px;height:28px;"></i></div>
+            <h3>যেকোনো ছবি আপলোড করুন</h3>
+            <p>Teletalk, BCS, বিশ্ববিদ্যালয় ভর্তি বা পাসপোর্টের জন্য সঠিক পিক্সেল ও নির্ধারিত KB সাইজে তৈরি করুন।</p>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="rsBrowseBtn">
+                <i data-lucide="folder-open" style="width:17px;height:17px;"></i>
+                ছবি নির্বাচন করুন
+              </button>
+            </div>
+          </div>
+
+          <div id="rsWorkspace" class="hidden">
+            <div class="canvas-stage solid-stage rs-stage-pad">
+              <div class="rs-stage-wrap">
+                <canvas id="rsCanvas"></canvas>
+                <div class="crop-guide-overlay" id="rsCropGuide"></div>
+              </div>
+              <div class="stage-hint-pill">
+                <i data-lucide="move" style="width:13px;height:13px;"></i>
+                ড্র্যাগ করে ছবি সরান • স্ক্রোল করে জুম
+              </div>
+            </div>
+
+            <div class="stage-toolbar">
+              <div class="tool-mode-bar">
+                <button class="mode-btn" id="rsRotLeftBtn" title="বামে ঘোরান">
+                  <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+                  ৯০° বামে
+                </button>
+                <button class="mode-btn" id="rsRotRightBtn" title="ডানে ঘোরান">
+                  <i data-lucide="rotate-cw" style="width:14px;height:14px;"></i>
+                  ৯০° ডানে
+                </button>
+                <button class="mode-btn" id="rsFlipBtn" title="উল্টান">
+                  <i data-lucide="flip-horizontal" style="width:14px;height:14px;"></i>
+                  ফ্লিপ
+                </button>
+                <button class="mode-btn" id="rsGridToggleBtn" title="ক্রপ গ্রিড দেখান">
+                  <i data-lucide="grid-3x3" style="width:14px;height:14px;"></i>
+                  গ্রিড
+                </button>
+                <button class="mode-btn" id="rsResetCropBtn" title="ক্রপ রিসেট করুন">
+                  <i data-lucide="focus" style="width:14px;height:14px;"></i>
+                  রিসেট ক্রপ
+                </button>
+              </div>
+              <span style="font-size:0.8rem;color:var(--text-secondary);" id="rsQualityReadout">কোয়ালিটি: —</span>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <span class="lbl">মূল সাইজ</span>
+                <span class="num" id="rsOrigStat">—</span>
+              </div>
+              <div class="stat-pill accent">
+                <span class="lbl">নতুন ডাইমেনশন</span>
+                <span class="num" id="rsNewDimStat">—</span>
+              </div>
+              <div class="stat-pill good">
+                <span class="lbl">চূড়ান্ত ফাইল</span>
+                <span class="num" id="rsFinalSizeStat">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resize Controls -->
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="settings-2" style="width:18px;height:18px;"></i></span>
+              প্রিসেট ও সাইজ
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>এক-ক্লিক চাকরি/ফর্ম ও রেজোলিউশন প্রিসেট</span></div>
+            <div class="chip-grid" id="rsPresets" style="margin-bottom:10px;">
+              <button class="chip active" data-w="300" data-h="300" data-kb="100" data-fit="cover">টেলিটক ছবি (300×300)</button>
+              <button class="chip" data-w="300" data-h="80" data-kb="60" data-fit="contain">স্বাক্ষর (300×80)</button>
+              <button class="chip" data-w="531" data-h="650" data-kb="150" data-fit="cover">পাসপোর্ট (45×55mm)</button>
+              <button class="chip" data-w="236" data-h="295" data-kb="80" data-fit="cover">স্ট্যাম্প (20×25mm)</button>
+              <button class="chip" data-w="600" data-h="600" data-kb="150" data-fit="cover">NID / ভিসা (600×600)</button>
+            </div>
+            <div class="section-label" style="margin-top:6px;"><span>হাই-রেজোলিউশন (অটো রেশিও, সাদা বর্ডার ছাড়া)</span></div>
+            <div class="chip-grid" id="rsHdPresets">
+              <button class="chip" data-edge="1280">HD (1280px)</button>
+              <button class="chip" data-edge="1920">FHD (1920px)</button>
+              <button class="chip" data-edge="2560">2K (2560px)</button>
+              <button class="chip" data-edge="3840">4K (3840px)</button>
+              <button class="chip" data-edge="7680">8K (7680px)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>কাস্টম পিক্সেল ও ফিট</span></div>
+            <div class="field-row" style="margin-bottom:10px;">
+              <div class="field-box">
+                <label for="rsWidth">প্রস্থ (px)</label>
+                <input type="number" class="input-ctrl" id="rsWidth" value="300" min="16" max="8192" />
+              </div>
+              <div class="field-box">
+                <label for="rsHeight">উচ্চতা (px)</label>
+                <input type="number" class="input-ctrl" id="rsHeight" value="300" min="16" max="8192" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-box">
+                <label for="rsFit">ফিট মোড</label>
+                <select class="select-ctrl" id="rsFit">
+                  <option value="cover">Cover (পূর্ণ ফ্রেম)</option>
+                  <option value="contain">Contain (সম্পূর্ণ ছবি)</option>
+                  <option value="stretch">Stretch (নির্দিষ্ট মাপ)</option>
+                </select>
+              </div>
+              <div class="field-box">
+                <label for="rsFormat">ফরম্যাট</label>
+                <select class="select-ctrl" id="rsFormat">
+                  <option value="image/jpeg">JPG (ফর্মের জন্য সেরা)</option>
+                  <option value="image/webp">WebP (সবচেয়ে ছোট)</option>
+                  <option value="image/png">PNG (স্বচ্ছ)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label">
+              <span>ক্রপ, জুম ও পজিশন</span>
+              <span style="font-size:0.72rem;color:var(--accent);font-weight:600;text-transform:none;">ছবি টেনে সরান</span>
+            </div>
+            <div class="chip-grid" id="rsAlignChips" style="margin-bottom:12px;">
+              <button class="chip" data-align="top">
+                <i data-lucide="arrow-up-to-line" style="width:13px;height:13px;"></i>
+                উপর (মাথা)
+              </button>
+              <button class="chip active" data-align="center">
+                <i data-lucide="align-center-vertical" style="width:13px;height:13px;"></i>
+                মাঝখানে
+              </button>
+              <button class="chip" data-align="bottom">
+                <i data-lucide="arrow-down-to-line" style="width:13px;height:13px;"></i>
+                নিচ
+              </button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>জুম (Zoom / Crop)</span>
+                <span class="val" id="rsZoomVal">100%</span>
+              </div>
+              <input type="range" id="rsZoom" min="100" max="400" value="100" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>উপর-নিচ পজিশন (Y)</span>
+                <span class="val" id="rsPanYVal">0%</span>
+              </div>
+              <input type="range" id="rsPanY" min="-100" max="100" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>ডানে-বামে পজিশন (X)</span>
+                <span class="val" id="rsPanXVal">0%</span>
+              </div>
+              <input type="range" id="rsPanX" min="-100" max="100" value="0" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>ফাইল সাইজ ও কোয়ালিটি কন্ট্রোল</span></div>
+            <div class="segmented-ctrl" style="margin-bottom:12px;">
+              <button class="seg-btn active" id="rsSizeModeAuto" style="padding:7px 10px;font-size:0.8rem;">অটো KB সীমা</button>
+              <button class="seg-btn" id="rsSizeModeManual" style="padding:7px 10px;font-size:0.8rem;">ম্যানুয়াল কোয়ালিটি</button>
+            </div>
+            <div class="slider-row" id="rsAutoKbRow">
+              <div class="slider-head">
+                <span>সর্বোচ্চ সাইজ সীমা</span>
+                <span class="val" id="rsMaxKbVal">100 KB</span>
+              </div>
+              <input type="range" id="rsMaxKb" min="10" max="5000" step="10" value="100" />
+            </div>
+            <div class="slider-row hidden" id="rsManualQualRow">
+              <div class="slider-head">
+                <span>কোয়ালিটি (ফাইল সাইজ কমান/বাড়ান)</span>
+                <span class="val" id="rsManualQualVal">92%</span>
+              </div>
+              <input type="range" id="rsManualQual" min="10" max="100" step="1" value="92" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>উজ্জ্বলতা (Brightness)</span>
+                <span class="val" id="rsBrightVal">100%</span>
+              </div>
+              <input type="range" id="rsBright" min="60" max="150" value="100" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>কন্ট্রাস্ট (Contrast)</span>
+                <span class="val" id="rsContrastVal">100%</span>
+              </div>
+              <input type="range" id="rsContrast" min="60" max="150" value="100" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <button class="btn btn-primary btn-full" id="rsDownloadBtn" disabled>
+              <i data-lucide="download" style="width:17px;height:17px;"></i>
+              রিসাইজ করা ছবি ডাউনলোড করুন
+            </button>
+            <div class="transfer-bar">
+              <button class="btn btn-ghost btn-sm" id="rsSendBgBtn" disabled>
+                <i data-lucide="sparkles" style="width:15px;height:15px;"></i>
+                ব্যাকগ্রাউন্ড রিমুভ
+              </button>
+              <button class="btn btn-ghost btn-sm" id="rsSendPassportBtn" disabled>
+                <i data-lucide="layout-grid" style="width:15px;height:15px;"></i>
+                পাসপোর্ট শিট
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         TOOL 3: PDF MERGE & COMPRESS
+         =========================== -->
+    <section class="tool-panel" id="panel-pdf">
+      <div class="oneui-card" style="max-width:960px;margin:0 auto;">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="title-icon"><i data-lucide="files" style="width:18px;height:18px;"></i></span>
+            পিডিএফ মার্জ ও কমপ্রেস স্টুডিও
+          </div>
+        </div>
+
+        <div class="segmented-ctrl">
+          <button class="seg-btn active" id="pdfModeMergeBtn">
+            <i data-lucide="combine" style="width:16px;height:16px;"></i>
+            পিডিএফ মার্জ (একাধিক ফাইল জোড়া দিন)
+          </button>
+          <button class="seg-btn" id="pdfModeCompressBtn">
+            <i data-lucide="minimize-2" style="width:16px;height:16px;"></i>
+            পিডিএফ কমপ্রেস (সাইজ কমান)
+          </button>
+        </div>
+
+        <!-- MERGE SUB-VIEW -->
+        <div id="pdfMergeView">
+          <input type="file" id="pdfMergeInput" accept=".pdf,image/*" multiple class="hidden" />
+          <div class="dropzone" id="pdfMergeDropzone">
+            <div class="drop-icon"><i data-lucide="file-plus-2" style="width:28px;height:28px;"></i></div>
+            <h3>একাধিক PDF বা ছবি নির্বাচন করুন</h3>
+            <p>সার্টিফিকেট, এনআইডি, মার্কশিট ইত্যাদি PDF বা JPG/PNG ফাইল একসাথে জোড়া দিয়ে একটি PDF তৈরি করুন।</p>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="pdfMergeBrowseBtn">
+                <i data-lucide="folder-plus" style="width:17px;height:17px;"></i>
+                ফাইল যোগ করুন
+              </button>
+            </div>
+          </div>
+
+          <div class="pdf-list" id="pdfMergeList"></div>
+
+          <div id="pdfMergeFooter" class="hidden" style="margin-top:18px;">
+            <div class="stats-strip" style="margin-bottom:14px;">
+              <div class="stat-pill">
+                <span class="lbl">মোট ফাইল</span>
+                <span class="num" id="mergeFileCount">0</span>
+              </div>
+              <div class="stat-pill accent">
+                <span class="lbl">মোট পৃষ্ঠা</span>
+                <span class="num" id="mergePageCount">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="lbl">আনুমানিক সাইজ</span>
+                <span class="num" id="mergeTotalSize">0 KB</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" style="flex:1;" id="pdfMergeRunBtn">
+                <i data-lucide="file-check-2" style="width:17px;height:17px;"></i>
+                একটি PDF বানিয়ে ডাউনলোড করুন
+              </button>
+              <button class="btn btn-danger-soft" id="pdfMergeClearBtn">
+                <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+                সব মুছুন
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPRESS SUB-VIEW -->
+        <div id="pdfCompressView" class="hidden">
+          <input type="file" id="pdfCompressInput" accept=".pdf" class="hidden" />
+          <div class="dropzone" id="pdfCompressDropzone">
+            <div class="drop-icon"><i data-lucide="file-down" style="width:28px;height:28px;"></i></div>
+            <h3>কমপ্রেস করার জন্য PDF আপলোড করুন</h3>
+            <p>বড় সাইজের স্ক্যান করা সার্টিফিকেট বা ফর্মের PDF ফাইল গুণগত মান ঠিক রেখে ছোট সাইজে রূপান্তর করুন।</p>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="pdfCompressBrowseBtn">
+                <i data-lucide="folder-open" style="width:17px;height:17px;"></i>
+                PDF নির্বাচন করুন
+              </button>
+            </div>
+          </div>
+
+          <div id="pdfCompressPanel" class="hidden" style="margin-top:16px;">
+            <div class="pdf-item" style="margin-bottom:14px;">
+              <div class="pdf-badge is-pdf"><i data-lucide="file-text" style="width:20px;height:20px;"></i></div>
+              <div class="pdf-meta">
+                <div class="name" id="compPdfName">—</div>
+                <div class="sub" id="compPdfMeta">—</div>
+              </div>
+              <button class="mini-btn del" id="compPdfRemoveBtn" title="বাদ দিন">
+                <i data-lucide="x" style="width:16px;height:16px;"></i>
+              </button>
+            </div>
+
+            <div class="control-group">
+              <div class="section-label"><span>কম্প্রেশন মাত্রা নির্বাচন</span></div>
+              <div class="chip-grid" id="pdfCompPresets" style="margin-bottom:14px;">
+                <button class="chip" data-scale="1.6" data-q="0.80">হালকা (উচ্চ মান)</button>
+                <button class="chip active" data-scale="1.2" data-q="0.62">সুষম (প্রস্তাবিত)</button>
+                <button class="chip" data-scale="0.85" data-q="0.42">সর্বোচ্চ (সবচেয়ে ছোট)</button>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head">
+                  <span>ইমেজ কোয়ালিটি</span>
+                  <span class="val" id="compQualVal">62%</span>
+                </div>
+                <input type="range" id="compQual" min="20" max="92" value="62" />
+              </div>
+              <label class="toggle-row" style="margin-top:10px;">
+                <span>সাদা-কালো (Grayscale) মোড — ফাইল আরও ছোট হবে</span>
+                <span class="oneui-switch">
+                  <input type="checkbox" id="compGrayToggle" />
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+            </div>
+
+            <div id="compProgressWrap" class="control-group hidden">
+              <div class="slider-head">
+                <span id="compProgressText">প্রসেস হচ্ছে...</span>
+                <span class="val" id="compProgressPct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="compProgressFill"></div>
+              </div>
+            </div>
+
+            <div class="stats-strip hidden" id="compResultStats" style="margin-bottom:14px;">
+              <div class="stat-pill">
+                <span class="lbl">মূল সাইজ</span>
+                <span class="num" id="compOrigSize">—</span>
+              </div>
+              <div class="stat-pill accent">
+                <span class="lbl">নতুন সাইজ</span>
+                <span class="num" id="compNewSize">—</span>
+              </div>
+              <div class="stat-pill good">
+                <span class="lbl">সাশ্রয় হয়েছে</span>
+                <span class="num" id="compSavedPct">—</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-full" id="pdfCompressRunBtn">
+              <i data-lucide="zap" style="width:17px;height:17px;"></i>
+              কমপ্রেস করে ডাউনলোড করুন
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================
+         TOOL 4: PASSPORT PHOTO SHEET
+         =========================== -->
+    <section class="tool-panel" id="panel-passport">
+      <div class="workspace-grid">
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="grid-3x3" style="width:18px;height:18px;"></i></span>
+              পাসপোর্ট সাইজ ছবির শিট প্রিভিউ
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" id="ppDemoBtn">
+                <i data-lucide="image" style="width:15px;height:15px;"></i>
+                নমুনা ছবি
+              </button>
+              <button class="btn btn-ghost btn-sm hidden" id="ppNewBtn">
+                <i data-lucide="upload" style="width:15px;height:15px;"></i>
+                নতুন ছবি
+              </button>
+            </div>
+          </div>
+
+          <input type="file" id="ppFileInput" accept="image/*" class="hidden" />
+          <div class="dropzone" id="ppDropzone">
+            <div class="drop-icon"><i data-lucide="contact" style="width:28px;height:28px;"></i></div>
+            <h3>পাসপোর্ট ছবির শিট বানান এক ক্লিকে</h3>
+            <p>A4 বা 4R কাগজে প্রিন্টের উপযোগী ৩০০ DPI রেজোলিউশনের পাসপোর্ট ও স্ট্যাম্প সাইজ ছবির শিট তৈরি করুন।</p>
+            <div class="drop-actions">
+              <button type="button" class="btn btn-primary" id="ppBrowseBtn">
+                <i data-lucide="folder-open" style="width:17px;height:17px;"></i>
+                ছবি নির্বাচন করুন
+              </button>
+            </div>
+          </div>
+
+          <div id="ppWorkspace" class="hidden">
+            <div class="canvas-stage solid-stage">
+              <canvas id="passportCanvas"></canvas>
+            </div>
+
+            <div class="stats-strip">
+              <div class="stat-pill">
+                <span class="lbl">কাগজের সাইজ</span>
+                <span class="num" id="ppPaperStat">A4</span>
+              </div>
+              <div class="stat-pill accent">
+                <span class="lbl">মোট কপি</span>
+                <span class="num" id="ppCopyStat">0</span>
+              </div>
+              <div class="stat-pill good">
+                <span class="lbl">প্রিন্ট রেজোলিউশন</span>
+                <span class="num">300 DPI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passport Sheet Controls -->
+        <div class="oneui-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="title-icon"><i data-lucide="printer" style="width:18px;height:18px;"></i></span>
+              শিট লেআউট সেটিংস
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="field-row" style="margin-bottom:10px;">
+              <div class="field-box">
+                <label for="ppPaper">কাগজের সাইজ</label>
+                <select class="select-ctrl" id="ppPaper">
+                  <option value="a4">A4 (210×297 mm)</option>
+                  <option value="4r">4R (4×6 inch)</option>
+                  <option value="5r">5R (5×7 inch)</option>
+                  <option value="letter">Letter (8.5×11 in)</option>
+                </select>
+              </div>
+              <div class="field-box">
+                <label for="ppSizePreset">ছবির মাপ</label>
+                <select class="select-ctrl" id="ppSizePreset">
+                  <option value="38x48">স্ট্যান্ডার্ড BD (38×48 mm)</option>
+                  <option value="45x55">পাসপোর্ট (45×55 mm)</option>
+                  <option value="51x51">ভিসা US (51×51 mm)</option>
+                  <option value="20x25">স্ট্যাম্প (20×25 mm)</option>
+                </select>
+              </div>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>কপি সংখ্যা</span>
+                <span class="val" id="ppCountVal">12 কপি</span>
+              </div>
+              <input type="range" id="ppCount" min="1" max="40" value="12" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>মাঝের ফাঁকা জায়গা (Gap)</span>
+                <span class="val" id="ppGapVal">4 mm</span>
+              </div>
+              <input type="range" id="ppGap" min="1" max="12" value="4" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>ছবির পজিশন ও জুম</span></div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>জুম (Zoom)</span>
+                <span class="val" id="ppZoomVal">100%</span>
+              </div>
+              <input type="range" id="ppZoom" min="80" max="200" value="100" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <span>উপর-নিচ পজিশন (Y)</span>
+                <span class="val" id="ppPosYVal">0%</span>
+              </div>
+              <input type="range" id="ppPosY" min="-40" max="40" value="0" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label"><span>বর্ডার ও ব্যাকগ্রাউন্ড</span></div>
+            <div class="swatch-row" id="ppBgSwatches" style="margin-bottom:12px;">
+              <button class="swatch active" data-ppbg="#FFFFFF" style="background:#FFFFFF;" title="সাদা"></button>
+              <button class="swatch" data-ppbg="#0077CC" style="background:#0077CC;" title="নীল"></button>
+              <button class="swatch" data-ppbg="#3B82F6" style="background:#3B82F6;" title="আকাশি"></button>
+              <button class="swatch" data-ppbg="#E2E8F0" style="background:#E2E8F0;" title="ধূসর"></button>
+            </div>
+            <label class="toggle-row" style="margin-bottom:10px;">
+              <span>কাটিং গাইড লাইন (Cut Marks)</span>
+              <span class="oneui-switch">
+                <input type="checkbox" id="ppCutMarks" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <span>ছবির চারপাশে পাতলা বর্ডার</span>
+              <span class="oneui-switch">
+                <input type="checkbox" id="ppBorder" checked />
+                <span class="switch-track"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <button class="btn btn-primary btn-full" id="ppDownloadJpgBtn" disabled>
+              <i data-lucide="download" style="width:17px;height:17px;"></i>
+              300 DPI শিট ডাউনলোড (JPG)
+            </button>
+            <div class="transfer-bar">
+              <button class="btn btn-secondary btn-sm" id="ppDownloadPngBtn" disabled>
+                <i data-lucide="image" style="width:15px;height:15px;"></i>
+                PNG ডাউনলোড
+              </button>
+              <button class="btn btn-secondary btn-sm" id="ppPrintBtn" disabled>
+                <i data-lucide="printer" style="width:15px;height:15px;"></i>
+                প্রিন্ট করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile One UI Floating Dock -->
+  <nav class="mobile-dock" aria-label="মোবাইল নেভিগেশন">
+    <button class="dock-item active" data-tab="bg">
+      <i data-lucide="sparkles" style="width:20px;height:20px;"></i>
+      <span>রিমুভ</span>
+    </button>
+    <button class="dock-item" data-tab="resize">
+      <i data-lucide="maximize-2" style="width:20px;height:20px;"></i>
+      <span>রিসাইজ</span>
+    </button>
+    <button class="dock-item" data-tab="pdf">
+      <i data-lucide="file-text" style="width:20px;height:20px;"></i>
+      <span>পিডিএফ</span>
+    </button>
+    <button class="dock-item" data-tab="passport">
+      <i data-lucide="layout-grid" style="width:20px;height:20px;"></i>
+      <span>পাসপোর্ট</span>
+    </button>
+  </nav>
+
+  <script>
+    // Safe PDF.js worker setup
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Utility: Refresh Lucide icons
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Utility: Toast Notification (never uses alert/confirm)
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      el.innerHTML = `<i data-lucide="${iconName}" class="t-ico" style="width:18px;height:18px;flex-shrink:0;"></i><span>${msg}</span>`;
+      wrap.appendChild(el);
+      refreshIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // Utility: Format Bytes
+    function fmtBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    // Utility: Download Blob
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // Utility: Load File to HTMLImageElement
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve({ img, bytes: file.size });
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImageFromDataUrl(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    // Utility: Create a clean synthetic demo portrait on an offscreen canvas (no external URLs)
+    function generateDemoPortraitDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 600;
+      c.height = 720;
+      const ctx = c.getContext('2d');
+      // Solid bright studio background for crisp BG removal testing
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Shoulders / Formal Suit
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(300, 740, 225, 210, 0, Math.PI, 0, false);
+      ctx.fill();
+      // Shirt V-neck
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(235, 535);
+      ctx.lineTo(300, 670);
+      ctx.lineTo(365, 535);
+      ctx.closePath();
+      ctx.fill();
+      // Tie
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.moveTo(286, 558);
+      ctx.lineTo(314, 558);
+      ctx.lineTo(322, 665);
+      ctx.lineTo(300, 695);
+      ctx.lineTo(278, 665);
+      ctx.closePath();
+      ctx.fill();
+      // Neck
+      ctx.fillStyle = '#e5b899';
+      ctx.fillRect(256, 440, 88, 110);
+      // Head shadow under chin
+      ctx.fillStyle = 'rgba(130,75,45,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(300, 456, 48, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Ears
+      ctx.fillStyle = '#dfb08f';
+      ctx.beginPath();
+      ctx.ellipse(180, 320, 20, 34, 0, 0, Math.PI * 2);
+      ctx.ellipse(420, 320, 20, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Face
+      ctx.fillStyle = '#eac2a3';
+      ctx.beginPath();
+      ctx.ellipse(300, 315, 118, 150, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Hair
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(300, 265, 126, Math.PI * 0.96, Math.PI * 2.04, false);
+      ctx.quadraticCurveTo(426, 200, 390, 170);
+      ctx.quadraticCurveTo(300, 118, 202, 178);
+      ctx.quadraticCurveTo(174, 210, 178, 275);
+      ctx.fill();
+      // Hair side contour
+      ctx.beginPath();
+      ctx.ellipse(187, 270, 16, 46, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(413, 270, 16, 46, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Eyebrows
+      ctx.strokeStyle = '#292524';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(228, 278);
+      ctx.quadraticCurveTo(255, 266, 280, 278);
+      ctx.moveTo(320, 278);
+      ctx.quadraticCurveTo(345, 266, 372, 278);
+      ctx.stroke();
+      // Eyes
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.ellipse(254, 308, 11, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(346, 308, 11, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(258, 305, 3, 0, Math.PI * 2);
+      ctx.arc(350, 305, 3, 0, Math.PI * 2);
+      ctx.fill();
+      // Nose
+      ctx.strokeStyle = '#c49272';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(300, 308);
+      ctx.lineTo(295, 362);
+      ctx.quadraticCurveTo(302, 370, 314, 362);
+      ctx.stroke();
+      // Subtle Smile
+      ctx.strokeStyle = '#9f5247';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(266, 400);
+      ctx.quadraticCurveTo(300, 422, 334, 400);
+      ctx.stroke();
+      return c.toDataURL('image/png');
+    }
+
+    // ===========================
+    // THEME TOGGLE
+    // ===========================
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeIcon.setAttribute('data-lucide', t === 'dark' ? 'sun' : 'moon');
+      refreshIcons();
+      try { localStorage.setItem('fs_theme', t); } catch (e) {}
+    }
+    try {
+      const saved = localStorage.getItem('fs_theme');
+      if (saved === 'light' || saved === 'dark') applyTheme(saved);
+    } catch (e) {}
+    themeBtn.addEventListener('click', () => {
+      const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(curr === 'dark' ? 'light' : 'dark');
+    });
+
+    // ===========================
+    // NAVIGATION TABS
+    // ===========================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      const target = document.getElementById(`panel-${tabId}`);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ===========================
+    // DRAG & DROP HELPER
+    // ===========================
+    function bindDropzone(zoneEl, inputEl, onFiles) {
+      zoneEl.addEventListener('dragover', e => { e.preventDefault(); zoneEl.classList.add('dragover'); });
+      zoneEl.addEventListener('dragleave', () => zoneEl.classList.remove('dragover'));
+      zoneEl.addEventListener('drop', e => {
+        e.preventDefault();
+        zoneEl.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) onFiles(e.dataTransfer.files);
+      });
+      zoneEl.addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        inputEl.click();
+      });
+      inputEl.addEventListener('change', () => {
+        if (inputEl.files && inputEl.files.length) onFiles(inputEl.files);
+        inputEl.value = '';
+      });
+    }
+
+    // ===========================
+    // TOOL 1: BACKGROUND REMOVER (ZOOM/PAN, BRUSH CURSOR, UNDO, PRO AUTO REMOVAL)
+    // ===========================
+    const bgState = {
+      loaded: false,
+      width: 0,
+      height: 0,
+      origData: null,     // Uint8ClampedArray original RGBA
+      alphaMask: null,    // Uint8ClampedArray 0-255 alpha
+      undoStack: [],      // snapshots of alphaMask
+      bgColor: '#transparent',
+      mode: 'pick',       // 'pick' | 'erase' | 'restore' | 'pan'
+      compare: false,
+      painting: false,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      panning: false,
+      panStartX: 0,
+      panStartY: 0,
+      panOrigX: 0,
+      panOrigY: 0,
+      autoTimer: null
+    };
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const bgOrigCanvas = document.getElementById('bgOriginalCanvas');
+    const bgOrigCtx = bgOrigCanvas.getContext('2d');
+    const bgZoomInner = document.getElementById('bgZoomInner');
+    const bgZoomViewport = document.getElementById('bgZoomViewport');
+    const bgBrushCursor = document.getElementById('bgBrushCursor');
+
+    function pushBgUndo() {
+      if (!bgState.alphaMask) return;
+      bgState.undoStack.push(new Uint8ClampedArray(bgState.alphaMask));
+      if (bgState.undoStack.length > 15) bgState.undoStack.shift();
+      document.getElementById('bgUndoBtn').disabled = false;
+    }
+
+    function applyBgTransform() {
+      bgZoomInner.style.transform = `translate(${bgState.panX}px, ${bgState.panY}px) scale(${bgState.zoom})`;
+      document.getElementById('bgZoomPct').textContent = Math.round(bgState.zoom * 100) + '%';
+      syncBgCursorMode();
+    }
+
+    function resetBgZoom() {
+      bgState.zoom = 1;
+      bgState.panX = 0;
+      bgState.panY = 0;
+      applyBgTransform();
+    }
+
+    function syncBgCursorMode() {
+      const isBrush = (bgState.mode === 'erase' || bgState.mode === 'restore') && !bgState.compare;
+      bgCanvas.classList.toggle('brush-active', isBrush);
+      bgCanvas.classList.toggle('pan-active', bgState.mode === 'pan');
+      bgBrushCursor.classList.toggle('restore', bgState.mode === 'restore');
+      if (!isBrush) bgBrushCursor.style.display = 'none';
+    }
+
+    function updateBrushCursorVisual(clientX, clientY) {
+      if (!bgState.loaded || bgState.compare || (bgState.mode !== 'erase' && bgState.mode !== 'restore')) {
+        bgBrushCursor.style.display = 'none';
+        return;
+      }
+      const rect = bgCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const inside = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+      if (!inside && !bgState.painting) {
+        bgBrushCursor.style.display = 'none';
+        return;
+      }
+      const brushPx = parseInt(document.getElementById('bgBrush').value, 10);
+      // rect.width already reflects zoom scale!
+      const screenDiameter = Math.max(8, brushPx * (rect.width / bgCanvas.width));
+      bgBrushCursor.style.display = 'block';
+      bgBrushCursor.style.width = screenDiameter + 'px';
+      bgBrushCursor.style.height = screenDiameter + 'px';
+      bgBrushCursor.style.left = clientX + 'px';
+      bgBrushCursor.style.top = clientY + 'px';
+    }
+
+    function initBgWithImage(img) {
+      const maxDim = 1000;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      bgState.width = w;
+      bgState.height = h;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      bgOrigCanvas.width = w;
+      bgOrigCanvas.height = h;
+
+      bgOrigCtx.clearRect(0, 0, w, h);
+      bgOrigCtx.drawImage(img, 0, 0, w, h);
+      const id = bgOrigCtx.getImageData(0, 0, w, h);
+      bgState.origData = new Uint8ClampedArray(id.data);
+      bgState.alphaMask = new Uint8ClampedArray(w * h);
+      for (let i = 0; i < w * h; i++) bgState.alphaMask[i] = id.data[i * 4 + 3];
+      bgState.undoStack = [];
+      document.getElementById('bgUndoBtn').disabled = true;
+      bgState.loaded = true;
+      resetBgZoom();
+
+      document.getElementById('bgDropzone').classList.add('hidden');
+      document.getElementById('bgWorkspace').classList.remove('hidden');
+      document.getElementById('bgNewBtn').classList.remove('hidden');
+      document.getElementById('bgDimStat').textContent = `${w} × ${h}`;
+      ['bgDownloadPngBtn', 'bgDownloadJpgBtn', 'bgSendResizeBtn', 'bgSendPassportBtn'].forEach(id => {
+        document.getElementById(id).disabled = false;
+      });
+      autoRemoveBg();
+    }
+
+    function colorDist(r1, g1, b1, r2, g2, b2) {
+      const dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+      return Math.sqrt(dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114);
+    }
+
+    // Smooth edge feathering & halo cleanup on alpha mask
+    function smoothAlphaEdges(mask, w, h, passes) {
+      if (passes <= 0) return;
+      const tmp = new Uint8ClampedArray(mask.length);
+      for (let pass = 0; pass < passes; pass++) {
+        tmp.set(mask);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const p = row + x;
+            const c = tmp[p];
+            // Only smooth transition boundary pixels
+            const minN = Math.min(tmp[p - 1], tmp[p + 1], tmp[p - w], tmp[p + w]);
+            const maxN = Math.max(tmp[p - 1], tmp[p + 1], tmp[p - w], tmp[p + w]);
+            if (minN !== maxN) {
+              // Slight erosion-weighted blur removes thin fringe halos
+              const avg = (
+                tmp[p - w - 1] + tmp[p - w] * 2 + tmp[p - w + 1] +
+                tmp[p - 1] * 2 + c * 3 + tmp[p + 1] * 2 +
+                tmp[p + w - 1] + tmp[p + w] * 2 + tmp[p + w + 1]
+              ) / 15;
+              mask[p] = avg < 48 ? 0 : avg > 235 ? 255 : Math.round(avg);
+            }
+          }
+        }
+      }
+    }
+
+    function floodRemoveFromSeed(seeds, adaptive = false) {
+      if (!bgState.loaded) return;
+      const w = bgState.width, h = bgState.height;
+      const data = bgState.origData;
+      const mask = bgState.alphaMask;
+      const tol = parseInt(document.getElementById('bgTol').value, 10);
+      const feather = parseInt(document.getElementById('bgFeather').value, 10);
+      const visited = new Uint8Array(w * h);
+
+      for (const [sx, sy] of seeds) {
+        if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+        const startP = sy * w + sx;
+        if (visited[startP]) continue;
+        const sIdx = startP * 4;
+        const sr = data[sIdx], sg = data[sIdx + 1], sb = data[sIdx + 2];
+        const stack = [startP];
+        while (stack.length) {
+          const p = stack.pop();
+          if (visited[p]) continue;
+          visited[p] = 1;
+          const idx = p * 4;
+          const cr = data[idx], cg = data[idx + 1], cb = data[idx + 2];
+          const dSeed = colorDist(cr, cg, cb, sr, sg, sb);
+          if (dSeed <= tol) {
+            mask[p] = 0;
+            const x = p % w, y = (p - x) / w;
+            const neigh = [];
+            if (x > 0 && !visited[p - 1]) neigh.push(p - 1);
+            if (x < w - 1 && !visited[p + 1]) neigh.push(p + 1);
+            if (y > 0 && !visited[p - w]) neigh.push(p - w);
+            if (y < h - 1 && !visited[p + w]) neigh.push(p + w);
+            for (const np of neigh) {
+              if (!adaptive) {
+                stack.push(np);
+              } else {
+                const nIdx = np * 4;
+                const dStep = colorDist(cr, cg, cb, data[nIdx], data[nIdx + 1], data[nIdx + 2]);
+                // Edge-aware stop prevents bleeding into sharply contrasting subject outlines
+                if (dStep <= Math.max(12, tol * 0.52)) stack.push(np);
+              }
+            }
+          } else if (feather > 0 && dSeed <= tol + feather) {
+            const soft = Math.round(((dSeed - tol) / feather) * 255);
+            if (soft < mask[p]) mask[p] = soft;
+          }
+        }
+      }
+      renderBgCanvas();
+    }
+
+    function autoRemoveBg() {
+      if (!bgState.loaded) return;
+      const w = bgState.width, h = bgState.height;
+      const data = bgState.origData;
+      for (let i = 0; i < w * h; i++) bgState.alphaMask[i] = data[i * 4 + 3];
+
+      // Sample seeds all along all 4 borders so radial/gradient studio backgrounds clear cleanly
+      const step = Math.max(12, Math.floor(Math.min(w, h) / 28));
+      const seeds = [];
+      const borderSamples = [];
+      for (let x = 0; x < w; x += step) {
+        seeds.push([x, 0], [x, h - 1]);
+        borderSamples.push([x, 0], [x, h - 1]);
+      }
+      for (let y = 0; y < h; y += step) {
+        seeds.push([0, y], [w - 1, y]);
+        borderSamples.push([0, y], [w - 1, y]);
+      }
+      seeds.push([w - 1, 0], [0, h - 1], [w - 1, h - 1]);
+
+      // Pass 1: adaptive multi-border flood fill
+      floodRemoveFromSeed(seeds, true);
+
+      // Pass 2: optional interior gap cleanup (pockets between arms/legs matching border BG color)
+      const clearGaps = document.getElementById('bgInteriorGaps').checked;
+      if (clearGaps && borderSamples.length) {
+        let sumR = 0, sumG = 0, sumB = 0;
+        for (const [bx, by] of borderSamples) {
+          const i4 = (by * w + bx) * 4;
+          sumR += data[i4]; sumG += data[i4 + 1]; sumB += data[i4 + 2];
+        }
+        const avgR = sumR / borderSamples.length;
+        const avgG = sumG / borderSamples.length;
+        const avgB = sumB / borderSamples.length;
+        const strictTol = Math.max(10, parseInt(document.getElementById('bgTol').value, 10) * 0.58);
+        const mask = bgState.alphaMask;
+        for (let i = 0; i < w * h; i++) {
+          if (mask[i] > 180) {
+            const i4 = i * 4;
+            if (colorDist(data[i4], data[i4 + 1], data[i4 + 2], avgR, avgG, avgB) <= strictTol) {
+              mask[i] = 0;
+            }
+          }
+        }
+      }
+
+      // Pass 3: Defringe / soft anti-alias edge cleanup
+      const defringe = parseInt(document.getElementById('bgDefringe').value, 10);
+      smoothAlphaEdges(bgState.alphaMask, w, h, defringe);
+      renderBgCanvas();
+    }
+
+    function renderBgCanvas() {
+      if (!bgState.loaded) return;
+      const w = bgState.width, h = bgState.height;
+      const out = bgCtx.createImageData(w, h);
+      const orig = bgState.origData;
+      const mask = bgState.alphaMask;
+      let removedCount = 0;
+
+      const isTrans = bgState.bgColor === '#transparent';
+      let br = 255, bg = 255, bb = 255;
+      if (!isTrans) {
+        const hex = bgState.bgColor.replace('#', '');
+        br = parseInt(hex.slice(0, 2), 16) || 255;
+        bg = parseInt(hex.slice(2, 4), 16) || 255;
+        bb = parseInt(hex.slice(4, 6), 16) || 255;
+      }
+
+      for (let i = 0; i < w * h; i++) {
+        const idx = i * 4;
+        const a = mask[i] / 255;
+        if (mask[i] < 128) removedCount++;
+        if (isTrans) {
+          out.data[idx] = orig[idx];
+          out.data[idx + 1] = orig[idx + 1];
+          out.data[idx + 2] = orig[idx + 2];
+          out.data[idx + 3] = mask[i];
+        } else {
+          out.data[idx] = Math.round(orig[idx] * a + br * (1 - a));
+          out.data[idx + 1] = Math.round(orig[idx + 1] * a + bg * (1 - a));
+          out.data[idx + 2] = Math.round(orig[idx + 2] * a + bb * (1 - a));
+          out.data[idx + 3] = 255;
+        }
+      }
+      bgCtx.putImageData(out, 0, 0);
+      const pct = Math.round((removedCount / (w * h)) * 100);
+      document.getElementById('bgRemovedStat').textContent = `${pct}%`;
+      document.getElementById('bgTypeStat').textContent = isTrans ? 'স্বচ্ছ' : bgState.bgColor.toUpperCase();
+      syncCompareOverlaySize();
+    }
+
+    function syncCompareOverlaySize() {
+      const rect = bgCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      bgOrigCanvas.style.width = (rect.width / bgState.zoom) + 'px';
+      bgOrigCanvas.style.height = (rect.height / bgState.zoom) + 'px';
+      const val = document.getElementById('bgCompareRange').value;
+      document.getElementById('bgCompareOverlay').style.width = val + '%';
+      document.getElementById('bgCompareHandle').style.left = val + '%';
+    }
+
+    function getCanvasCoords(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.floor((clientX - rect.left) * (canvas.width / rect.width));
+      const y = Math.floor((clientY - rect.top) * (canvas.height / rect.height));
+      return { x, y };
+    }
+
+    function paintBrush(x, y, mode) {
+      const r = parseInt(document.getElementById('bgBrush').value, 10) / 2;
+      const w = bgState.width, h = bgState.height;
+      const rSq = r * r;
+      const softStart = Math.max(0, r * 0.72);
+      const minX = Math.max(0, Math.floor(x - r));
+      const maxX = Math.min(w - 1, Math.ceil(x + r));
+      const minY = Math.max(0, Math.floor(y - r));
+      const maxY = Math.min(h - 1, Math.ceil(y + r));
+      for (let py = minY; py <= maxY; py++) {
+        for (let px = minX; px <= maxX; px++) {
+          const dSq = (px - x) * (px - x) + (py - y) * (py - y);
+          if (dSq <= rSq) {
+            const d = Math.sqrt(dSq);
+            const p = py * w + px;
+            if (d <= softStart) {
+              bgState.alphaMask[p] = mode === 'erase' ? 0 : bgState.origData[p * 4 + 3];
+            } else {
+              const t = (d - softStart) / Math.max(0.01, r - softStart);
+              if (mode === 'erase') {
+                bgState.alphaMask[p] = Math.min(bgState.alphaMask[p], Math.round(t * 255));
+              } else {
+                const target = bgState.origData[p * 4 + 3];
+                bgState.alphaMask[p] = Math.max(bgState.alphaMask[p], Math.round(target * (1 - t)));
+              }
+            }
+          }
+        }
+      }
+      renderBgCanvas();
+    }
+
+    bgCanvas.addEventListener('pointerdown', e => {
+      if (!bgState.loaded || bgState.compare) return;
+      if (bgState.mode === 'pan') {
+        bgState.panning = true;
+        bgState.panStartX = e.clientX;
+        bgState.panStartY = e.clientY;
+        bgState.panOrigX = bgState.panX;
+        bgState.panOrigY = bgState.panY;
+        bgCanvas.classList.add('panning');
+        bgCanvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      const { x, y } = getCanvasCoords(bgCanvas, e.clientX, e.clientY);
+      pushBgUndo();
+      if (bgState.mode === 'pick') {
+        floodRemoveFromSeed([[x, y]], true);
+        showToast('নির্বাচিত রঙের ব্যাকগ্রাউন্ড রিমুভ হয়েছে', 'success');
+      } else {
+        bgState.painting = true;
+        paintBrush(x, y, bgState.mode);
+        updateBrushCursorVisual(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (bgState.panning) {
+        bgState.panX = bgState.panOrigX + (e.clientX - bgState.panStartX);
+        bgState.panY = bgState.panOrigY + (e.clientY - bgState.panStartY);
+        applyBgTransform();
+        return;
+      }
+      if (bgState.loaded) updateBrushCursorVisual(e.clientX, e.clientY);
+      if (!bgState.painting || !bgState.loaded) return;
+      const { x, y } = getCanvasCoords(bgCanvas, e.clientX, e.clientY);
+      paintBrush(x, y, bgState.mode);
+    });
+
+    window.addEventListener('pointerup', () => {
+      bgState.painting = false;
+      bgState.panning = false;
+      bgCanvas.classList.remove('panning');
+    });
+
+    bgCanvas.addEventListener('pointerleave', () => {
+      if (!bgState.painting) bgBrushCursor.style.display = 'none';
+    });
+
+    // Zoom with mouse wheel on BG viewport
+    bgZoomViewport.addEventListener('wheel', e => {
+      if (!bgState.loaded) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      bgState.zoom = Math.max(1, Math.min(5, +(bgState.zoom + delta).toFixed(2)));
+      if (bgState.zoom === 1) { bgState.panX = 0; bgState.panY = 0; }
+      applyBgTransform();
+      updateBrushCursorVisual(e.clientX, e.clientY);
+    }, { passive: false });
+
+    document.getElementById('bgZoomInBtn').addEventListener('click', () => {
+      bgState.zoom = Math.min(5, +(bgState.zoom + 0.35).toFixed(2));
+      applyBgTransform();
+    });
+    document.getElementById('bgZoomOutBtn').addEventListener('click', () => {
+      bgState.zoom = Math.max(1, +(bgState.zoom - 0.35).toFixed(2));
+      if (bgState.zoom === 1) { bgState.panX = 0; bgState.panY = 0; }
+      applyBgTransform();
+    });
+    document.getElementById('bgZoomResetBtn').addEventListener('click', resetBgZoom);
+
+    document.getElementById('bgUndoBtn').addEventListener('click', () => {
+      if (!bgState.undoStack.length) return;
+      bgState.alphaMask = bgState.undoStack.pop();
+      document.getElementById('bgUndoBtn').disabled = bgState.undoStack.length === 0;
+      renderBgCanvas();
+      showToast('পূর্ববর্তী ধাপে ফিরে যাওয়া হয়েছে', 'info');
+    });
+
+    bindDropzone(document.getElementById('bgDropzone'), document.getElementById('bgFileInput'), async files => {
+      try {
+        const { img } = await loadImageFromFile(files[0]);
+        initBgWithImage(img);
+        showToast('ছবি লোড হয়েছে এবং অটো রিমুভ সম্পন্ন', 'success');
+      } catch (e) { showToast('ছবিটি পড়া যায়নি', 'error'); }
+    });
+    document.getElementById('bgBrowseBtn').addEventListener('click', () => document.getElementById('bgFileInput').click());
+    document.getElementById('bgNewBtn').addEventListener('click', () => document.getElementById('bgFileInput').click());
+    document.getElementById('bgDemoBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(generateDemoPortraitDataUrl());
+      initBgWithImage(img);
+      showToast('নমুনা ছবি দিয়ে ব্যাকগ্রাউন্ড রিমুভ সম্পন্ন', 'success');
+    });
+
+    function scheduleAutoBg() {
+      if (!bgState.loaded) return;
+      clearTimeout(bgState.autoTimer);
+      bgState.autoTimer = setTimeout(autoRemoveBg, 140);
+    }
+
+    document.getElementById('bgTol').addEventListener('input', e => {
+      document.getElementById('bgTolVal').textContent = e.target.value;
+      scheduleAutoBg();
+    });
+    document.getElementById('bgFeather').addEventListener('input', e => {
+      document.getElementById('bgFeatherVal').textContent = e.target.value;
+      scheduleAutoBg();
+    });
+    document.getElementById('bgDefringe').addEventListener('input', e => {
+      document.getElementById('bgDefringeVal').textContent = e.target.value;
+      scheduleAutoBg();
+    });
+    document.getElementById('bgInteriorGaps').addEventListener('change', scheduleAutoBg);
+    document.getElementById('bgBrush').addEventListener('input', e => {
+      document.getElementById('bgBrushVal').textContent = e.target.value + ' px';
+    });
+    document.getElementById('bgAutoRunBtn').addEventListener('click', () => {
+      pushBgUndo();
+      autoRemoveBg();
+      showToast('উন্নত অটো ব্যাকগ্রাউন্ড রিমুভ সম্পন্ন', 'success');
+    });
+    document.getElementById('bgResetBtn').addEventListener('click', () => {
+      if (!bgState.loaded) return;
+      pushBgUndo();
+      for (let i = 0; i < bgState.width * bgState.height; i++) bgState.alphaMask[i] = bgState.origData[i * 4 + 3];
+      renderBgCanvas();
+      showToast('মূল ছবি ফিরিয়ে আনা হয়েছে', 'info');
+    });
+
+    document.querySelectorAll('[data-bgmode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-bgmode]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        bgState.mode = btn.dataset.bgmode;
+        syncBgCursorMode();
+      });
+    });
+
+    document.querySelectorAll('#bgSwatches .swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#bgSwatches .swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        bgState.bgColor = sw.dataset.bg;
+        renderBgCanvas();
+      });
+    });
+    document.getElementById('bgCustomColor').addEventListener('input', e => {
+      document.querySelectorAll('#bgSwatches .swatch').forEach(s => s.classList.remove('active'));
+      bgState.bgColor = e.target.value;
+      renderBgCanvas();
+    });
+
+    document.getElementById('bgToggleCompare').addEventListener('click', () => {
+      bgState.compare = !bgState.compare;
+      ['bgCompareOverlay', 'bgCompareHandle', 'bgCompareRange'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', !bgState.compare);
+      });
+      syncCompareOverlaySize();
+    });
+    document.getElementById('bgCompareRange').addEventListener('input', syncCompareOverlaySize);
+    window.addEventListener('resize', syncCompareOverlaySize);
+
+    document.getElementById('bgDownloadPngBtn').addEventListener('click', () => {
+      bgCanvas.toBlob(blob => {
+        if (blob) { downloadBlob(blob, 'bg-removed.png'); showToast('PNG ডাউনলোড শুরু হয়েছে', 'success'); }
+      }, 'image/png');
+    });
+    document.getElementById('bgDownloadJpgBtn').addEventListener('click', () => {
+      const tmp = document.createElement('canvas');
+      tmp.width = bgCanvas.width; tmp.height = bgCanvas.height;
+      const tctx = tmp.getContext('2d');
+      tctx.fillStyle = bgState.bgColor === '#transparent' ? '#FFFFFF' : bgState.bgColor;
+      tctx.fillRect(0, 0, tmp.width, tmp.height);
+      tctx.drawImage(bgCanvas, 0, 0);
+      tmp.toBlob(blob => {
+        if (blob) { downloadBlob(blob, 'bg-removed.jpg'); showToast('JPG ডাউনলোড শুরু হয়েছে', 'success'); }
+      }, 'image/jpeg', 0.94);
+    });
+
+    document.getElementById('bgSendResizeBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(bgCanvas.toDataURL('image/png'));
+      initResizeWithImage(img, bgCanvas.toDataURL('image/png').length * 0.75);
+      switchTab('resize');
+      showToast('ছবিটি রিসাইজারে পাঠানো হয়েছে', 'success');
+    });
+    document.getElementById('bgSendPassportBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(bgCanvas.toDataURL('image/png'));
+      initPassportWithImage(img);
+      switchTab('passport');
+      showToast('ছবিটি পাসপোর্ট শিটে পাঠানো হয়েছে', 'success');
+    });
+
+    // ===========================
+    // TOOL 2: RESIZER & KB COMPRESSOR (WITH INTERACTIVE CROP/PAN/ZOOM)
+    // ===========================
+    const rsState = {
+      img: null,
+      origBytes: 0,
+      rot: 0,
+      flip: false,
+      zoom: 1,       // 1.0 to 4.0
+      panX: 0,       // -1 (left) to +1 (right)
+      panY: 0,       // -1 (top) to +1 (bottom)
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragStartPanX: 0,
+      dragStartPanY: 0,
+      showGrid: false,
+      sizeMode: 'auto', // 'auto' | 'manual'
+      compressTimer: null,
+      lastBlob: null
+    };
+    const rsCanvas = document.getElementById('rsCanvas');
+    const rsCtx = rsCanvas.getContext('2d');
+    const rsCropGuide = document.getElementById('rsCropGuide');
+
+    function syncRsCropSliders() {
+      const zPct = Math.round(rsState.zoom * 100);
+      const pxPct = Math.round(rsState.panX * 100);
+      const pyPct = Math.round(rsState.panY * 100);
+      document.getElementById('rsZoom').value = zPct;
+      document.getElementById('rsZoomVal').textContent = zPct + '%';
+      document.getElementById('rsPanX').value = pxPct;
+      document.getElementById('rsPanXVal').textContent = pxPct + '%';
+      document.getElementById('rsPanY').value = pyPct;
+      document.getElementById('rsPanYVal').textContent = pyPct + '%';
+      document.querySelectorAll('#rsAlignChips .chip').forEach(ch => {
+        const a = ch.dataset.align;
+        const active = (a === 'top' && pyPct <= -95) || (a === 'bottom' && pyPct >= 95) || (a === 'center' && Math.abs(pyPct) <= 5);
+        ch.classList.toggle('active', active);
+      });
+    }
+
+    function resetRsCrop() {
+      rsState.zoom = 1;
+      rsState.panX = 0;
+      rsState.panY = 0;
+      syncRsCropSliders();
+      renderResize();
+    }
+
+    function initResizeWithImage(img, bytes) {
+      rsState.img = img;
+      rsState.origBytes = bytes || 0;
+      rsState.rot = 0;
+      rsState.flip = false;
+      rsState.zoom = 1;
+      rsState.panX = 0;
+      // Default slightly upward for tall portrait photos so face/head isn't cut off
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      rsState.panY = ih > iw * 1.15 ? -0.65 : 0;
+      syncRsCropSliders();
+
+      document.getElementById('rsDropzone').classList.add('hidden');
+      document.getElementById('rsWorkspace').classList.remove('hidden');
+      document.getElementById('rsNewBtn').classList.remove('hidden');
+      ['rsDownloadBtn', 'rsSendBgBtn', 'rsSendPassportBtn'].forEach(id => document.getElementById(id).disabled = false);
+      document.getElementById('rsOrigStat').textContent =
+        `${iw}×${ih}${bytes ? ' (' + fmtBytes(bytes) + ')' : ''}`;
+      renderResize();
+    }
+
+    function canvasToBlobAsync(canvas, mime, quality) {
+      return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    }
+
+    function drawResizeFrame() {
+      if (!rsState.img) return null;
+      const w = Math.max(16, Math.min(8192, parseInt(document.getElementById('rsWidth').value, 10) || 300));
+      const h = Math.max(16, Math.min(8192, parseInt(document.getElementById('rsHeight').value, 10) || 300));
+      const fit = document.getElementById('rsFit').value;
+      const mime = document.getElementById('rsFormat').value;
+      const bright = document.getElementById('rsBright').value;
+      const contrast = document.getElementById('rsContrast').value;
+
+      rsCanvas.width = w;
+      rsCanvas.height = h;
+      rsCtx.save();
+      rsCtx.imageSmoothingEnabled = true;
+      rsCtx.imageSmoothingQuality = 'high';
+      if (mime === 'image/jpeg') {
+        rsCtx.fillStyle = '#FFFFFF';
+        rsCtx.fillRect(0, 0, w, h);
+      } else {
+        rsCtx.clearRect(0, 0, w, h);
+      }
+
+      // Draw rotated source to temp canvas
+      const src = rsState.img;
+      const sw0 = src.naturalWidth || src.width;
+      const sh0 = src.naturalHeight || src.height;
+      const swap = rsState.rot % 180 !== 0;
+      const tmp = document.createElement('canvas');
+      tmp.width = swap ? sh0 : sw0;
+      tmp.height = swap ? sw0 : sh0;
+      const tctx = tmp.getContext('2d');
+      tctx.filter = `brightness(${bright}%) contrast(${contrast}%)`;
+      tctx.translate(tmp.width / 2, tmp.height / 2);
+      tctx.rotate((rsState.rot * Math.PI) / 180);
+      if (rsState.flip) tctx.scale(-1, 1);
+      tctx.drawImage(src, -sw0 / 2, -sh0 / 2);
+
+      const tw = tmp.width, th = tmp.height;
+      let maxOffsetX = 0, maxOffsetY = 0;
+
+      if (fit === 'stretch') {
+        const dw = w * rsState.zoom;
+        const dh = h * rsState.zoom;
+        maxOffsetX = Math.max(0, (dw - w) / 2);
+        maxOffsetY = Math.max(0, (dh - h) / 2);
+        const dx = (w - dw) / 2 - rsState.panX * maxOffsetX;
+        const dy = (h - dh) / 2 - rsState.panY * maxOffsetY;
+        rsCtx.drawImage(tmp, dx, dy, dw, dh);
+      } else if (fit === 'contain') {
+        const scale = Math.min(w / tw, h / th) * rsState.zoom;
+        const dw = tw * scale, dh = th * scale;
+        maxOffsetX = Math.max(0, Math.abs(dw - w) / 2);
+        maxOffsetY = Math.max(0, Math.abs(dh - h) / 2);
+        const dx = (w - dw) / 2 - rsState.panX * maxOffsetX;
+        const dy = (h - dh) / 2 - rsState.panY * maxOffsetY;
+        rsCtx.drawImage(tmp, dx, dy, dw, dh);
+      } else {
+        const scale = Math.max(w / tw, h / th) * rsState.zoom;
+        const sw = w / scale, sh = h / scale;
+        const availX = Math.max(0, tw - sw);
+        const availY = Math.max(0, th - sh);
+        const sx = (availX / 2) * (1 + rsState.panX);
+        const sy = (availY / 2) * (1 + rsState.panY);
+        maxOffsetX = availX * scale / 2;
+        maxOffsetY = availY * scale / 2;
+        rsCtx.drawImage(tmp, sx, sy, sw, sh, 0, 0, w, h);
+      }
+      rsCtx.restore();
+      return { w, h, mime, maxOffsetX, maxOffsetY };
+    }
+
+    async function compressResizeOutput(meta) {
+      if (!meta) return;
+      const { w, h, mime } = meta;
+      const maxKb = parseInt(document.getElementById('rsMaxKb').value, 10);
+      let blob = null;
+      let chosenQ = 1;
+      if (mime === 'image/png') {
+        blob = await canvasToBlobAsync(rsCanvas, mime, 1);
+      } else if (rsState.sizeMode === 'manual') {
+        chosenQ = Math.max(0.1, Math.min(1, parseInt(document.getElementById('rsManualQual').value, 10) / 100));
+        blob = await canvasToBlobAsync(rsCanvas, mime, chosenQ);
+      } else {
+        const targetBytes = maxKb * 1024;
+        let low = 0.10, high = 1.0, best = null, bestQ = 0.10;
+        for (let i = 0; i < 8; i++) {
+          const mid = (low + high) / 2;
+          const b = await canvasToBlobAsync(rsCanvas, mime, mid);
+          if (b && b.size <= targetBytes) {
+            best = b; bestQ = mid; low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        blob = best || await canvasToBlobAsync(rsCanvas, mime, 0.10);
+        chosenQ = bestQ;
+      }
+
+      rsState.lastBlob = blob;
+      document.getElementById('rsNewDimStat').textContent = `${w} × ${h} px`;
+      document.getElementById('rsFinalSizeStat').textContent = blob ? fmtBytes(blob.size) : '—';
+      if (mime === 'image/png') {
+        document.getElementById('rsQualityReadout').textContent = 'ফরম্যাট: PNG (লসলেস)';
+      } else if (rsState.sizeMode === 'manual') {
+        document.getElementById('rsQualityReadout').textContent = `ম্যানুয়াল কোয়ালিটি: ${Math.round(chosenQ * 100)}%`;
+      } else {
+        document.getElementById('rsQualityReadout').textContent = `অটো কোয়ালিটি: ${Math.round(chosenQ * 100)}%`;
+      }
+    }
+
+    function renderResize(immediateCompress = true) {
+      const meta = drawResizeFrame();
+      if (!meta) return;
+      if (immediateCompress) {
+        clearTimeout(rsState.compressTimer);
+        compressResizeOutput(meta);
+      } else {
+        clearTimeout(rsState.compressTimer);
+        rsState.compressTimer = setTimeout(() => compressResizeOutput(meta), 160);
+      }
+    }
+
+    // Direct drag-to-pan on #rsCanvas (mouse & touch)
+    let rsLastMeta = null;
+    rsCanvas.addEventListener('pointerdown', e => {
+      if (!rsState.img) return;
+      rsState.dragging = true;
+      rsState.dragStartX = e.clientX;
+      rsState.dragStartY = e.clientY;
+      rsState.dragStartPanX = rsState.panX;
+      rsState.dragStartPanY = rsState.panY;
+      rsLastMeta = drawResizeFrame();
+      rsCanvas.classList.add('dragging');
+      rsCropGuide.classList.add('visible');
+      rsCanvas.setPointerCapture(e.pointerId);
+    });
+
+    rsCanvas.addEventListener('pointermove', e => {
+      if (!rsState.dragging || !rsState.img || !rsLastMeta) return;
+      const rect = rsCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dxCanvas = (e.clientX - rsState.dragStartX) * (rsLastMeta.w / rect.width);
+      const dyCanvas = (e.clientY - rsState.dragStartY) * (rsLastMeta.h / rect.height);
+
+      if (rsLastMeta.maxOffsetX > 0.5) {
+        rsState.panX = Math.max(-1, Math.min(1, rsState.dragStartPanX - dxCanvas / rsLastMeta.maxOffsetX));
+      }
+      if (rsLastMeta.maxOffsetY > 0.5) {
+        rsState.panY = Math.max(-1, Math.min(1, rsState.dragStartPanY - dyCanvas / rsLastMeta.maxOffsetY));
+      }
+      syncRsCropSliders();
+      renderResize(false);
+    });
+
+    function endRsDrag() {
+      if (!rsState.dragging) return;
+      rsState.dragging = false;
+      rsCanvas.classList.remove('dragging');
+      if (!rsState.showGrid) rsCropGuide.classList.remove('visible');
+      renderResize(true);
+    }
+    rsCanvas.addEventListener('pointerup', endRsDrag);
+    rsCanvas.addEventListener('pointercancel', endRsDrag);
+
+    // Mouse wheel zoom directly on #rsCanvas
+    rsCanvas.addEventListener('wheel', e => {
+      if (!rsState.img) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      rsState.zoom = Math.max(1, Math.min(4, +(rsState.zoom + delta).toFixed(2)));
+      syncRsCropSliders();
+      renderResize(false);
+    }, { passive: false });
+
+    bindDropzone(document.getElementById('rsDropzone'), document.getElementById('rsFileInput'), async files => {
+      try {
+        const { img, bytes } = await loadImageFromFile(files[0]);
+        initResizeWithImage(img, bytes);
+        showToast('ছবি রিসাইজারে লোড হয়েছে', 'success');
+      } catch (e) { showToast('ছবিটি পড়া যায়নি', 'error'); }
+    });
+    document.getElementById('rsBrowseBtn').addEventListener('click', () => document.getElementById('rsFileInput').click());
+    document.getElementById('rsNewBtn').addEventListener('click', () => document.getElementById('rsFileInput').click());
+    document.getElementById('rsDemoBtn').addEventListener('click', async () => {
+      const url = generateDemoPortraitDataUrl();
+      const img = await loadImageFromDataUrl(url);
+      initResizeWithImage(img, Math.round(url.length * 0.75));
+      showToast('নমুনা ছবি লোড হয়েছে', 'success');
+    });
+
+    document.querySelectorAll('#rsPresets .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#rsPresets .chip, #rsHdPresets .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        document.getElementById('rsWidth').value = chip.dataset.w;
+        document.getElementById('rsHeight').value = chip.dataset.h;
+        document.getElementById('rsFit').value = chip.dataset.fit;
+        rsState.sizeMode = 'auto';
+        document.getElementById('rsSizeModeAuto').classList.add('active');
+        document.getElementById('rsSizeModeManual').classList.remove('active');
+        document.getElementById('rsAutoKbRow').classList.remove('hidden');
+        document.getElementById('rsManualQualRow').classList.add('hidden');
+        document.getElementById('rsMaxKb').value = chip.dataset.kb;
+        document.getElementById('rsMaxKbVal').textContent = chip.dataset.kb + ' KB';
+        renderResize();
+      });
+    });
+
+    document.querySelectorAll('#rsHdPresets .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#rsPresets .chip, #rsHdPresets .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const longEdge = parseInt(chip.dataset.edge, 10);
+        let hw = longEdge;
+        let hh = Math.round(longEdge * 9 / 16);
+        if (rsState.img) {
+          const sw0 = rsState.img.naturalWidth || rsState.img.width;
+          const sh0 = rsState.img.naturalHeight || rsState.img.height;
+          const swap = rsState.rot % 180 !== 0;
+          const rw = swap ? sh0 : sw0;
+          const rh = swap ? sw0 : sh0;
+          if (rw >= rh) {
+            hw = longEdge;
+            hh = Math.max(16, Math.round(longEdge * (rh / rw)));
+          } else {
+            hh = longEdge;
+            hw = Math.max(16, Math.round(longEdge * (rw / rh)));
+          }
+        }
+        document.getElementById('rsWidth').value = hw;
+        document.getElementById('rsHeight').value = hh;
+        // Use Cover with exact matched aspect ratio so zero white borders ever appear
+        document.getElementById('rsFit').value = 'cover';
+        rsState.zoom = 1;
+        rsState.panX = 0;
+        rsState.panY = 0;
+        syncRsCropSliders();
+        // Switch to Manual High Quality so 4K/8K files actually stay sharp and high-size
+        rsState.sizeMode = 'manual';
+        document.getElementById('rsSizeModeManual').classList.add('active');
+        document.getElementById('rsSizeModeAuto').classList.remove('active');
+        document.getElementById('rsManualQualRow').classList.remove('hidden');
+        document.getElementById('rsAutoKbRow').classList.add('hidden');
+        document.getElementById('rsManualQual').value = 95;
+        document.getElementById('rsManualQualVal').textContent = '95%';
+        renderResize();
+        showToast(`${chip.textContent.trim()} → ${hw}×${hh} px (সাদা বর্ডার ছাড়া)`, 'success');
+      });
+    });
+
+    document.getElementById('rsSizeModeAuto').addEventListener('click', () => {
+      rsState.sizeMode = 'auto';
+      document.getElementById('rsSizeModeAuto').classList.add('active');
+      document.getElementById('rsSizeModeManual').classList.remove('active');
+      document.getElementById('rsAutoKbRow').classList.remove('hidden');
+      document.getElementById('rsManualQualRow').classList.add('hidden');
+      renderResize(true);
+    });
+    document.getElementById('rsSizeModeManual').addEventListener('click', () => {
+      rsState.sizeMode = 'manual';
+      document.getElementById('rsSizeModeManual').classList.add('active');
+      document.getElementById('rsSizeModeAuto').classList.remove('active');
+      document.getElementById('rsManualQualRow').classList.remove('hidden');
+      document.getElementById('rsAutoKbRow').classList.add('hidden');
+      renderResize(true);
+    });
+    document.getElementById('rsManualQual').addEventListener('input', e => {
+      document.getElementById('rsManualQualVal').textContent = e.target.value + '%';
+      renderResize(false);
+    });
+
+    ['rsWidth', 'rsHeight', 'rsFit', 'rsFormat'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderResize);
+      document.getElementById(id).addEventListener('change', renderResize);
+    });
+    document.getElementById('rsMaxKb').addEventListener('input', e => {
+      document.getElementById('rsMaxKbVal').textContent = e.target.value + ' KB';
+      renderResize();
+    });
+    document.getElementById('rsBright').addEventListener('input', e => {
+      document.getElementById('rsBrightVal').textContent = e.target.value + '%';
+      renderResize();
+    });
+    document.getElementById('rsContrast').addEventListener('input', e => {
+      document.getElementById('rsContrastVal').textContent = e.target.value + '%';
+      renderResize();
+    });
+    document.getElementById('rsRotLeftBtn').addEventListener('click', () => { rsState.rot = (rsState.rot + 270) % 360; renderResize(); });
+    document.getElementById('rsRotRightBtn').addEventListener('click', () => { rsState.rot = (rsState.rot + 90) % 360; renderResize(); });
+    document.getElementById('rsFlipBtn').addEventListener('click', () => { rsState.flip = !rsState.flip; renderResize(); });
+    document.getElementById('rsGridToggleBtn').addEventListener('click', () => {
+      rsState.showGrid = !rsState.showGrid;
+      document.getElementById('rsGridToggleBtn').classList.toggle('active', rsState.showGrid);
+      rsCropGuide.classList.toggle('visible', rsState.showGrid);
+    });
+    document.getElementById('rsResetCropBtn').addEventListener('click', () => {
+      resetRsCrop();
+      showToast('ক্রপ ও জুম রিসেট হয়েছে', 'info');
+    });
+    document.getElementById('rsZoom').addEventListener('input', e => {
+      rsState.zoom = parseInt(e.target.value, 10) / 100;
+      document.getElementById('rsZoomVal').textContent = e.target.value + '%';
+      renderResize(false);
+    });
+    document.getElementById('rsPanY').addEventListener('input', e => {
+      rsState.panY = parseInt(e.target.value, 10) / 100;
+      document.getElementById('rsPanYVal').textContent = e.target.value + '%';
+      syncRsCropSliders();
+      renderResize(false);
+    });
+    document.getElementById('rsPanX').addEventListener('input', e => {
+      rsState.panX = parseInt(e.target.value, 10) / 100;
+      document.getElementById('rsPanXVal').textContent = e.target.value + '%';
+      syncRsCropSliders();
+      renderResize(false);
+    });
+    document.querySelectorAll('#rsAlignChips .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const a = ch.dataset.align;
+        rsState.panY = a === 'top' ? -1 : a === 'bottom' ? 1 : 0;
+        syncRsCropSliders();
+        renderResize(true);
+      });
+    });
+
+    document.getElementById('rsDownloadBtn').addEventListener('click', () => {
+      if (!rsState.lastBlob) return;
+      const ext = document.getElementById('rsFormat').value.split('/')[1].replace('jpeg', 'jpg');
+      const w = document.getElementById('rsWidth').value;
+      const h = document.getElementById('rsHeight').value;
+      downloadBlob(rsState.lastBlob, `form-photo-${w}x${h}.${ext}`);
+      showToast('রিসাইজ করা ছবি ডাউনলোড হয়েছে', 'success');
+    });
+    document.getElementById('rsSendBgBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(rsCanvas.toDataURL('image/png'));
+      initBgWithImage(img);
+      switchTab('bg');
+    });
+    document.getElementById('rsSendPassportBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(rsCanvas.toDataURL('image/png'));
+      initPassportWithImage(img);
+      switchTab('passport');
+    });
+
+    // ===========================
+    // TOOL 3: PDF MERGE & COMPRESS
+    // ===========================
+    const pdfMergeFiles = []; // { id, name, type, bytes, arrayBuffer, pages }
+    let pdfCompFile = null;   // { name, size, arrayBuffer, pages }
+    let compScale = 1.2;
+
+    document.getElementById('pdfModeMergeBtn').addEventListener('click', () => {
+      document.getElementById('pdfModeMergeBtn').classList.add('active');
+      document.getElementById('pdfModeCompressBtn').classList.remove('active');
+      document.getElementById('pdfMergeView').classList.remove('hidden');
+      document.getElementById('pdfCompressView').classList.add('hidden');
+    });
+    document.getElementById('pdfModeCompressBtn').addEventListener('click', () => {
+      document.getElementById('pdfModeCompressBtn').classList.add('active');
+      document.getElementById('pdfModeMergeBtn').classList.remove('active');
+      document.getElementById('pdfCompressView').classList.remove('hidden');
+      document.getElementById('pdfMergeView').classList.add('hidden');
+    });
+
+    function renderMergeList() {
+      const list = document.getElementById('pdfMergeList');
+      const footer = document.getElementById('pdfMergeFooter');
+      if (!pdfMergeFiles.length) {
+        list.innerHTML = '';
+        footer.classList.add('hidden');
+        return;
+      }
+      let totalPages = 0, totalBytes = 0;
+      list.innerHTML = pdfMergeFiles.map((item, idx) => {
+        totalPages += item.pages;
+        totalBytes += item.bytes;
+        const isPdf = item.type === 'application/pdf';
+        return `
+          <div class="pdf-item">
+            <div class="pdf-badge ${isPdf ? 'is-pdf' : ''}">
+              <i data-lucide="${isPdf ? 'file-text' : 'image'}" style="width:20px;height:20px;"></i>
+            </div>
+            <div class="pdf-meta">
+              <div class="name">${item.name}</div>
+              <div class="sub">${item.pages} পৃষ্ঠা • ${fmtBytes(item.bytes)}</div>
+            </div>
+            <div class="pdf-item-actions">
+              <button class="mini-btn" data-mvup="${idx}" ${idx === 0 ? 'disabled' : ''} title="উপরে নিন"><i data-lucide="chevron-up" style="width:16px;height:16px;"></i></button>
+              <button class="mini-btn" data-mvdn="${idx}" ${idx === pdfMergeFiles.length - 1 ? 'disabled' : ''} title="নিচে নিন"><i data-lucide="chevron-down" style="width:16px;height:16px;"></i></button>
+              <button class="mini-btn del" data-del="${idx}" title="বাদ দিন"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('mergeFileCount').textContent = pdfMergeFiles.length;
+      document.getElementById('mergePageCount').textContent = totalPages;
+      document.getElementById('mergeTotalSize').textContent = fmtBytes(totalBytes);
+      footer.classList.remove('hidden');
+      refreshIcons();
+
+      list.querySelectorAll('[data-mvup]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.mvup;
+        if (i > 0) { [pdfMergeFiles[i - 1], pdfMergeFiles[i]] = [pdfMergeFiles[i], pdfMergeFiles[i - 1]]; renderMergeList(); }
+      }));
+      list.querySelectorAll('[data-mvdn]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.mvdn;
+        if (i < pdfMergeFiles.length - 1) { [pdfMergeFiles[i + 1], pdfMergeFiles[i]] = [pdfMergeFiles[i], pdfMergeFiles[i + 1]]; renderMergeList(); }
+      }));
+      list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        pdfMergeFiles.splice(+b.dataset.del, 1);
+        renderMergeList();
+      }));
+    }
+
+    async function addMergeFiles(fileList) {
+      if (!window.PDFLib) {
+        showToast('PDF লাইব্রেরি লোড হয়নি, ইন্টারনেট চেক করুন', 'error');
+        return;
+      }
+      for (const file of fileList) {
+        const buf = await file.arrayBuffer();
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          try {
+            const doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+            pdfMergeFiles.push({ name: file.name, type: 'application/pdf', bytes: file.size, arrayBuffer: buf, pages: doc.getPageCount() });
+          } catch (e) {
+            showToast(`${file.name} পড়া যায়নি`, 'error');
+          }
+        } else if (file.type.startsWith('image/')) {
+          pdfMergeFiles.push({ name: file.name, type: file.type, bytes: file.size, arrayBuffer: buf, pages: 1 });
+        }
+      }
+      renderMergeList();
+      if (fileList.length) showToast('ফাইলগুলো মার্জ তালিকায় যোগ হয়েছে', 'success');
+    }
+
+    bindDropzone(document.getElementById('pdfMergeDropzone'), document.getElementById('pdfMergeInput'), addMergeFiles);
+    document.getElementById('pdfMergeBrowseBtn').addEventListener('click', () => document.getElementById('pdfMergeInput').click());
+    document.getElementById('pdfMergeClearBtn').addEventListener('click', () => {
+      pdfMergeFiles.length = 0;
+      renderMergeList();
+    });
+
+    document.getElementById('pdfMergeRunBtn').addEventListener('click', async () => {
+      if (!pdfMergeFiles.length || !window.PDFLib) return;
+      const btn = document.getElementById('pdfMergeRunBtn');
+      btn.disabled = true;
+      try {
+        const merged = await PDFLib.PDFDocument.create();
+        for (const item of pdfMergeFiles) {
+          if (item.type === 'application/pdf') {
+            const src = await PDFLib.PDFDocument.load(item.arrayBuffer, { ignoreEncryption: true });
+            const copied = await merged.copyPages(src, src.getPageIndices());
+            copied.forEach(p => merged.addPage(p));
+          } else {
+            let embedded;
+            if (item.type === 'image/png') {
+              embedded = await merged.embedPng(item.arrayBuffer);
+            } else if (item.type === 'image/jpeg') {
+              embedded = await merged.embedJpg(item.arrayBuffer);
+            } else {
+              // Convert WebP or other formats via canvas
+              const blob = new Blob([item.arrayBuffer], { type: item.type });
+              const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+              const img = await loadImageFromDataUrl(dataUrl);
+              const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+              c.getContext('2d').drawImage(img, 0, 0);
+              const jpgBuf = await (await canvasToBlobAsync(c, 'image/jpeg', 0.92)).arrayBuffer();
+              embedded = await merged.embedJpg(jpgBuf);
+            }
+            const page = merged.addPage([embedded.width, embedded.height]);
+            page.drawImage(embedded, { x: 0, y: 0, width: embedded.width, height: embedded.height });
+          }
+        }
+        const pdfBytes = await merged.save();
+        downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), 'merged-form-documents.pdf');
+        showToast(`সফলভাবে মার্জ হয়েছে (${fmtBytes(pdfBytes.length)})`, 'success');
+      } catch (e) {
+        showToast('পিডিএফ মার্জ করতে সমস্যা হয়েছে', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Compress PDF
+    async function loadCompressPdf(file) {
+      if (!window.pdfjsLib || !window.PDFLib) {
+        showToast('PDF ইঞ্জিন লোড হয়নি, ইন্টারনেট চেক করুন', 'error');
+        return;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+        pdfCompFile = { name: file.name, size: file.size, arrayBuffer: buf, pages: doc.numPages };
+        document.getElementById('compPdfName').textContent = file.name;
+        document.getElementById('compPdfMeta').textContent = `${doc.numPages} পৃষ্ঠা • ${fmtBytes(file.size)}`;
+        document.getElementById('pdfCompressDropzone').classList.add('hidden');
+        document.getElementById('pdfCompressPanel').classList.remove('hidden');
+        document.getElementById('compResultStats').classList.add('hidden');
+        document.getElementById('compProgressWrap').classList.add('hidden');
+        showToast('PDF লোড হয়েছে, এখন কমপ্রেস করুন', 'success');
+      } catch (e) {
+        showToast('PDF ফাইলটি পড়া যায়নি', 'error');
+      }
+    }
+
+    bindDropzone(document.getElementById('pdfCompressDropzone'), document.getElementById('pdfCompressInput'), files => {
+      if (files[0]) loadCompressPdf(files[0]);
+    });
+    document.getElementById('pdfCompressBrowseBtn').addEventListener('click', () => document.getElementById('pdfCompressInput').click());
+    document.getElementById('compPdfRemoveBtn').addEventListener('click', () => {
+      pdfCompFile = null;
+      document.getElementById('pdfCompressPanel').classList.add('hidden');
+      document.getElementById('pdfCompressDropzone').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('#pdfCompPresets .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#pdfCompPresets .chip').forEach(c => c.classList.remove('active'));
+        ch.classList.add('active');
+        compScale = parseFloat(ch.dataset.scale);
+        const q = Math.round(parseFloat(ch.dataset.q) * 100);
+        document.getElementById('compQual').value = q;
+        document.getElementById('compQualVal').textContent = q + '%';
+      });
+    });
+    document.getElementById('compQual').addEventListener('input', e => {
+      document.getElementById('compQualVal').textContent = e.target.value + '%';
+    });
+
+    document.getElementById('pdfCompressRunBtn').addEventListener('click', async () => {
+      if (!pdfCompFile || !window.pdfjsLib || !window.PDFLib) return;
+      const btn = document.getElementById('pdfCompressRunBtn');
+      btn.disabled = true;
+      const pWrap = document.getElementById('compProgressWrap');
+      const pText = document.getElementById('compProgressText');
+      const pPct = document.getElementById('compProgressPct');
+      const pFill = document.getElementById('compProgressFill');
+      pWrap.classList.remove('hidden');
+
+      try {
+        const quality = parseInt(document.getElementById('compQual').value, 10) / 100;
+        const grayscale = document.getElementById('compGrayToggle').checked;
+        const pdfDoc = await pdfjsLib.getDocument({ data: pdfCompFile.arrayBuffer.slice(0) }).promise;
+        const outPdf = await PDFLib.PDFDocument.create();
+
+        for (let i = 1; i <= pdfDoc.numPages; i++) {
+          const pct = Math.round((i / pdfDoc.numPages) * 100);
+          pText.textContent = `পৃষ্ঠা ${i} / ${pdfDoc.numPages} কমপ্রেস হচ্ছে...`;
+          pPct.textContent = pct + '%';
+          pFill.style.width = pct + '%';
+
+          const page = await pdfDoc.getPage(i);
+          const vp = page.getViewport({ scale: compScale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+          if (grayscale) {
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let k = 0; k < d.length; k += 4) {
+              const g = Math.round(d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114);
+              d[k] = g; d[k + 1] = g; d[k + 2] = g;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          }
+
+          const jpgBlob = await canvasToBlobAsync(canvas, 'image/jpeg', quality);
+          const jpgBytes = await jpgBlob.arrayBuffer();
+          const jpgImg = await outPdf.embedJpg(jpgBytes);
+          const origVp = page.getViewport({ scale: 1 });
+          const outPage = outPdf.addPage([origVp.width, origVp.height]);
+          outPage.drawImage(jpgImg, { x: 0, y: 0, width: origVp.width, height: origVp.height });
+        }
+
+        const outBytes = await outPdf.save();
+        const savedPct = Math.max(0, Math.round((1 - outBytes.length / pdfCompFile.size) * 100));
+        document.getElementById('compOrigSize').textContent = fmtBytes(pdfCompFile.size);
+        document.getElementById('compNewSize').textContent = fmtBytes(outBytes.length);
+        document.getElementById('compSavedPct').textContent = `${savedPct}%`;
+        document.getElementById('compResultStats').classList.remove('hidden');
+
+        downloadBlob(new Blob([outBytes], { type: 'application/pdf' }), `compressed-${pdfCompFile.name}`);
+        showToast(`কম্প্রেশন সম্পন্ন! নতুন সাইজ ${fmtBytes(outBytes.length)}`, 'success');
+      } catch (e) {
+        showToast('PDF কমপ্রেস করতে সমস্যা হয়েছে', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ===========================
+    // TOOL 4: PASSPORT PHOTO SHEET (300 DPI)
+    // ===========================
+    const ppState = {
+      img: null,
+      bgColor: '#FFFFFF'
+    };
+    const ppCanvas = document.getElementById('passportCanvas');
+    const ppCtx = ppCanvas.getContext('2d');
+
+    const PAPERS_MM = {
+      a4: { label: 'A4', w: 210, h: 297 },
+      '4r': { label: '4R', w: 101.6, h: 152.4 },
+      '5r': { label: '5R', w: 127, h: 177.8 },
+      letter: { label: 'Letter', w: 215.9, h: 279.4 }
+    };
+    const MM_TO_PX = 300 / 25.4;
+
+    function initPassportWithImage(img) {
+      ppState.img = img;
+      document.getElementById('ppDropzone').classList.add('hidden');
+      document.getElementById('ppWorkspace').classList.remove('hidden');
+      document.getElementById('ppNewBtn').classList.remove('hidden');
+      ['ppDownloadJpgBtn', 'ppDownloadPngBtn', 'ppPrintBtn'].forEach(id => document.getElementById(id).disabled = false);
+      renderPassportSheet();
+    }
+
+    function renderPassportSheet() {
+      if (!ppState.img) return;
+      const paper = PAPERS_MM[document.getElementById('ppPaper').value];
+      const [pwMm, phMm] = document.getElementById('ppSizePreset').value.split('x').map(Number);
+      const count = parseInt(document.getElementById('ppCount').value, 10);
+      const gapMm = parseInt(document.getElementById('ppGap').value, 10);
+      const zoom = parseInt(document.getElementById('ppZoom').value, 10) / 100;
+      const posY = parseInt(document.getElementById('ppPosY').value, 10) / 100;
+      const showCut = document.getElementById('ppCutMarks').checked;
+      const showBorder = document.getElementById('ppBorder').checked;
+
+      const sheetW = Math.round(paper.w * MM_TO_PX);
+      const sheetH = Math.round(paper.h * MM_TO_PX);
+      const tileW = Math.round(pwMm * MM_TO_PX);
+      const tileH = Math.round(phMm * MM_TO_PX);
+      const gap = Math.round(gapMm * MM_TO_PX);
+      const margin = Math.round(8 * MM_TO_PX);
+
+      ppCanvas.width = sheetW;
+      ppCanvas.height = sheetH;
+      ppCtx.fillStyle = '#FFFFFF';
+      ppCtx.fillRect(0, 0, sheetW, sheetH);
+
+      const cols = Math.max(1, Math.floor((sheetW - margin * 2 + gap) / (tileW + gap)));
+      const rows = Math.max(1, Math.floor((sheetH - margin * 2 + gap) / (tileH + gap)));
+      const maxFit = cols * rows;
+      const drawCount = Math.min(count, maxFit);
+
+      const usedCols = Math.min(cols, drawCount);
+      const totalGridW = usedCols * tileW + (usedCols - 1) * gap;
+      const startX = Math.round((sheetW - totalGridW) / 2);
+      const startY = margin;
+
+      const src = ppState.img;
+      const sw0 = src.naturalWidth || src.width;
+      const sh0 = src.naturalHeight || src.height;
+
+      for (let i = 0; i < drawCount; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = startX + c * (tileW + gap);
+        const y = startY + r * (tileH + gap);
+
+        ppCtx.save();
+        ppCtx.beginPath();
+        ppCtx.rect(x, y, tileW, tileH);
+        ppCtx.clip();
+
+        ppCtx.fillStyle = ppState.bgColor;
+        ppCtx.fillRect(x, y, tileW, tileH);
+
+        const baseScale = Math.max(tileW / sw0, tileH / sh0) * zoom;
+        const dw = sw0 * baseScale;
+        const dh = sh0 * baseScale;
+        const dx = x + (tileW - dw) / 2;
+        const dy = y + (tileH - dh) / 2 + posY * tileH;
+        ppCtx.drawImage(src, dx, dy, dw, dh);
+        ppCtx.restore();
+
+        if (showBorder) {
+          ppCtx.strokeStyle = '#CBD5E1';
+          ppCtx.lineWidth = 2;
+          ppCtx.strokeRect(x, y, tileW, tileH);
+        }
+
+        if (showCut) {
+          ppCtx.strokeStyle = '#64748B';
+          ppCtx.lineWidth = 2;
+          const len = 18;
+          ppCtx.beginPath();
+          // top-left
+          ppCtx.moveTo(x - 10, y); ppCtx.lineTo(x - 10 - len, y);
+          ppCtx.moveTo(x, y - 10); ppCtx.lineTo(x, y - 10 - len);
+          // top-right
+          ppCtx.moveTo(x + tileW + 10, y); ppCtx.lineTo(x + tileW + 10 + len, y);
+          ppCtx.moveTo(x + tileW, y - 10); ppCtx.lineTo(x + tileW, y - 10 - len);
+          // bottom-left
+          ppCtx.moveTo(x - 10, y + tileH); ppCtx.lineTo(x - 10 - len, y + tileH);
+          ppCtx.moveTo(x, y + tileH + 10); ppCtx.lineTo(x, y + tileH + 10 + len);
+          // bottom-right
+          ppCtx.moveTo(x + tileW + 10, y + tileH); ppCtx.lineTo(x + tileW + 10 + len, y + tileH);
+          ppCtx.moveTo(x + tileW, y + tileH + 10); ppCtx.lineTo(x + tileW, y + tileH + 10 + len);
+          ppCtx.stroke();
+        }
+      }
+
+      document.getElementById('ppPaperStat').textContent = paper.label;
+      document.getElementById('ppCopyStat').textContent = `${drawCount} / ${maxFit} সর্বোচ্চ`;
+    }
+
+    bindDropzone(document.getElementById('ppDropzone'), document.getElementById('ppFileInput'), async files => {
+      try {
+        const { img } = await loadImageFromFile(files[0]);
+        initPassportWithImage(img);
+        showToast('পাসপোর্ট শিট তৈরি হয়েছে', 'success');
+      } catch (e) { showToast('ছবিটি পড়া যায়নি', 'error'); }
+    });
+    document.getElementById('ppBrowseBtn').addEventListener('click', () => document.getElementById('ppFileInput').click());
+    document.getElementById('ppNewBtn').addEventListener('click', () => document.getElementById('ppFileInput').click());
+    document.getElementById('ppDemoBtn').addEventListener('click', async () => {
+      const img = await loadImageFromDataUrl(generateDemoPortraitDataUrl());
+      initPassportWithImage(img);
+      showToast('নমুনা পাসপোর্ট শিট তৈরি হয়েছে', 'success');
+    });
+
+    ['ppPaper', 'ppSizePreset', 'ppCutMarks', 'ppBorder'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderPassportSheet);
+    });
+    document.getElementById('ppCount').addEventListener('input', e => {
+      document.getElementById('ppCountVal').textContent = e.target.value + ' কপি';
+      renderPassportSheet();
+    });
+    document.getElementById('ppGap').addEventListener('input', e => {
+      document.getElementById('ppGapVal').textContent = e.target.value + ' mm';
+      renderPassportSheet();
+    });
+    document.getElementById('ppZoom').addEventListener('input', e => {
+      document.getElementById('ppZoomVal').textContent = e.target.value + '%';
+      renderPassportSheet();
+    });
+    document.getElementById('ppPosY').addEventListener('input', e => {
+      document.getElementById('ppPosYVal').textContent = e.target.value + '%';
+      renderPassportSheet();
+    });
+    document.querySelectorAll('#ppBgSwatches .swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('#ppBgSwatches .swatch').forEach(s => s.classList.remove('active'));
+        sw.classList.add('active');
+        ppState.bgColor = sw.dataset.ppbg;
+        renderPassportSheet();
+      });
+    });
+
+    document.getElementById('ppDownloadJpgBtn').addEventListener('click', () => {
+      ppCanvas.toBlob(blob => {
+        if (blob) { downloadBlob(blob, 'passport-sheet-300dpi.jpg'); showToast('300 DPI শিট (JPG) ডাউনলোড হয়েছে', 'success'); }
+      }, 'image/jpeg', 0.96);
+    });
+    document.getElementById('ppDownloadPngBtn').addEventListener('click', () => {
+      ppCanvas.toBlob(blob => {
+        if (blob) { downloadBlob(blob, 'passport-sheet-300dpi.png'); showToast('300 DPI শিট (PNG) ডাউনলোড হয়েছে', 'success'); }
+      }, 'image/png');
+    });
+    document.getElementById('ppPrintBtn').addEventListener('click', () => window.print());
+
+    // Initial icon pass
+    refreshIcons();
+  </script>
+</body>
+</html>
