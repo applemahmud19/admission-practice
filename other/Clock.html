@@ -2539,6 +2539,7 @@
   .toast svg { width: 16px; height: 16px; stroke: var(--accent-2); fill: none; stroke-width: 2.2; }
 
   .hidden { display: none !important; }
+  .lbl-mobile { display: none; }
 
   /* =====================================
      RESPONSIVE MOBILE POLISH (<= 600px)
@@ -2594,19 +2595,40 @@
       padding: 16px 12px 14px;
       gap: 14px;
     }
+    .lbl-desktop { display: none; }
+    .lbl-mobile { display: inline; }
     .clock-toolbar {
-      justify-content: center;
-      gap: 8px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .clock-toolbar-right {
+      flex-wrap: nowrap !important;
+      gap: 5px !important;
+      flex-shrink: 0;
     }
     .seg-group { padding: 3px; }
     .seg-btn {
-      padding: 6px 11px;
-      font-size: 11.5px;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .clock-toolbar .seg-group { padding: 2px; gap: 1px; }
+    .clock-toolbar .seg-btn {
+      padding: 6px 8px;
+      font-size: 10.5px;
     }
     #clockFullscreenBtn {
-      padding: 6px 11px !important;
-      font-size: 11.5px !important;
+      width: 32px;
+      height: 32px;
+      padding: 0 !important;
+      border-radius: 50%;
+      flex-shrink: 0;
+      justify-content: center;
     }
+    #clockFullscreenBtn span { display: none; }
+    #clockFullscreenBtn svg { width: 15px; height: 15px; }
     .clock-stage {
       min-height: 210px;
       gap: 18px;
@@ -2695,8 +2717,18 @@
     .t-unit { min-width: 0; flex: 1; padding: 7px 6px; }
     .t-unit input { width: 100%; font-size: 20px; }
     .timer-inputs { width: 100%; max-width: 280px; gap: 8px; }
-    .preset-row { gap: 6px; }
-    .preset-pill { padding: 6px 11px; font-size: 11.5px; }
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .preset-pill {
+      padding: 7px 6px;
+      font-size: 11.5px;
+      text-align: center;
+    }
     .timer-controls { gap: 8px; width: 100%; }
     .timer-controls .btn-primary,
     .timer-controls .btn-secondary {
@@ -2704,10 +2736,63 @@
       font-size: 12.5px;
     }
 
+    /* Calendar View Mobile Polish */
+    .cal-nav-card { padding: 14px 10px; gap: 12px; }
+    .cal-header-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .cal-month-title strong { font-size: 20px; }
+    .cal-month-spans { font-size: 12px; line-height: 1.35; }
+    .cal-controls-right {
+      width: 100%;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .cal-controls-right .preset-pill {
+      padding: 6px 12px;
+      font-size: 11.5px;
+    }
+    .cal-weekdays, .cal-grid { gap: 4px; }
+    .cal-wd { font-size: 10px; padding: 4px 0; }
+    .cal-cell {
+      min-height: 48px;
+      border-radius: 12px;
+      padding: 5px 2px;
+    }
+    .cal-cell-main { font-size: 13.5px; }
+    .cal-cell-main.bn-font { font-size: 14px; }
+    .cal-cell-sub { font-size: 8.5px; gap: 3px; white-space: nowrap; }
+
     /* Weather Card */
-    .weather-card { padding: 14px 14px; }
-    .weather-temp { font-size: 30px; }
-    .weather-stats { min-width: 0; width: 100%; gap: 8px; }
+    .weather-card { padding: 14px 14px; gap: 12px; }
+    .weather-head { flex-wrap: nowrap; gap: 8px; }
+    .weather-loc-wrap { flex-wrap: nowrap; min-width: 0; }
+    .weather-main {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .weather-hero {
+      width: 100%;
+      gap: 12px;
+    }
+    .weather-temp { font-size: 32px; }
+    .weather-stats {
+      min-width: 0;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .w-stat {
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .w-stat span, .w-stat strong {
+      white-space: nowrap;
+    }
 
     /* Bottom Navigation (6 tabs cleanly fitted on 360px+) */
     .bottom-nav-wrap {
@@ -2838,12 +2923,12 @@
           <button class="seg-btn" data-clockmode="analog">Analog</button>
         </div>
 
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="clock-toolbar-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="seg-group" role="group" aria-label="Clock language">
-            <button class="seg-btn active" data-script="en">English</button>
+            <button class="seg-btn active" data-script="en"><span class="lbl-desktop">English</span><span class="lbl-mobile">EN</span></button>
             <button class="seg-btn bn" data-script="bn">বাংলা</button>
           </div>
-          <button class="btn-secondary" id="clockFullscreenBtn" style="padding:7px 13px;font-size:12.5px;">
+          <button class="btn-secondary" id="clockFullscreenBtn" aria-label="Fullscreen" title="Fullscreen" style="padding:7px 13px;font-size:12.5px;">
             <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
             <span>Fullscreen</span>
           </button>
@@ -4846,7 +4931,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
 
@@ -4861,7 +4945,6 @@
             <span class="flip-colon">:</span>
             <div class="t-flip-tile"><div class="t-flip-card ${big} accent" id="${prefix}-fs">00</div><span class="t-flip-lbl">Sec</span></div>
           </div>
-          ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
         </div>`;
 
     } else if (st === 'orb') {
@@ -4879,7 +4962,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
 
@@ -4897,7 +4979,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
 
@@ -4909,7 +4990,7 @@
           <div class="t-horizon-track"><div class="t-horizon-fill" id="${prefix}-hbar"></div></div>
           <div class="t-horizon-meta">
             <span id="${prefix}-pct">100% remaining</span>
-            ${isFs ? '<span>ChronoUI Focus</span>' : `<span class="timer-bn-sub" id="${prefix}-alt" style="min-height:auto">০০:০৫:০০</span>`}
+            <span>ChronoUI Focus</span>
           </div>
         </div>`;
 
@@ -4925,7 +5006,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
     } else if (st === 'dotring') {
@@ -4944,7 +5024,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
     } else if (st === 'twinarc') {
@@ -4959,7 +5038,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
     } else if (st === 'gauge') {
@@ -4978,7 +5056,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
     } else {
@@ -4999,7 +5076,6 @@
           <div class="timer-center">
             <span class="timer-status-lbl" id="${prefix}-status">Ready</span>
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
-            ${isFs ? '' : `<span class="timer-bn-sub" id="${prefix}-alt">০০:০৫:০০</span>`}
           </div>
         </div>`;
     }
