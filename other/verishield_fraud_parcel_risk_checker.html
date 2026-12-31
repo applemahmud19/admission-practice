@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriShield — Fraud &amp; Parcel Risk Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', 'sans-serif'] },
+          colors: {
+            oneui: {
+              blue: '#3182F6',
+              blueDark: '#1D6EF2',
+              darkBg: '#06080F',
+              darkCard: '#111623',
+              darkCardAlt: '#171E2E',
+              lightBg: '#F2F4F8',
+              lightCard: '#FFFFFF'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    html[lang="bn"], html[lang="bn"] body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
+      letter-spacing: 0 !important;
+      line-height: 1.55;
+    }
+    html[lang="bn"] h1, html[lang="bn"] h2, html[lang="bn"] h3 {
+      line-height: 1.35;
+      letter-spacing: 0 !important;
+    }
+    html[lang="bn"] .tracking-tight,
+    html[lang="bn"] .tracking-wider,
+    html[lang="bn"] .tracking-widest {
+      letter-spacing: 0 !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Prevent grid blowout from long URLs/emails */
+    .tab-panel > *, .one-card { min-width: 0; }
+
+    /* Responsive One UI card radius */
+    @media (max-width: 639px) {
+      .one-card { border-radius: 22px; }
+      .one-surface { border-radius: 16px; }
+    }
+
+    /* Desktop hover refinement */
+    @media (hover: hover) {
+      .one-card:hover {
+        border-color: rgba(49, 130, 246, 0.18);
+      }
+      .dark .one-card:hover {
+        border-color: rgba(49, 130, 246, 0.25);
+      }
+    }
+
+    /* Touch scrolling for tables */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      overflow-x: auto;
+    }
+
+    /* Futuristic One UI Surfaces */
+    .dark body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(49, 130, 246, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 90% 5%, rgba(16, 185, 129, 0.08), transparent 55%),
+        #06080F;
+      color: #F1F5F9;
+    }
+    body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(49, 130, 246, 0.10), transparent 60%),
+        #F2F4F8;
+      color: #0F172A;
+    }
+
+    .one-card {
+      border-radius: 28px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dark .one-card {
+      background: rgba(17, 22, 35, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+    }
+
+    .one-surface {
+      border-radius: 22px;
+      background: #F4F6FA;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .dark .one-surface {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .one-pill-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 16px 40px -14px rgba(15, 23, 42, 0.18);
+    }
+    .dark .one-pill-nav {
+      background: rgba(17, 22, 35, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Scanning laser sweep */
+    @keyframes scanSweep {
+      0% { transform: translateX(-100%); opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { transform: translateX(200%); opacity: 0.2; }
+    }
+    .scan-line {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(49, 130, 246, 0.35), transparent);
+      animation: scanSweep 0.9s ease-in-out infinite;
+    }
+
+    /* Gauge stroke animation */
+    .gauge-ring {
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    }
+
+    /* Subtle pulse dot */
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+    .pulse-dot { animation: statusPulse 2s ease-in-out infinite; }
+
+    /* Fade up entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    .nav-btn.active {
+      background: #3182F6;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(49, 130, 246, 0.65);
+    }
+
+    .type-chip.active {
+      background: #3182F6;
+      color: #FFFFFF;
+      border-color: #3182F6;
+    }
+
+    .pb-nav-safe { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 1024px) { .pb-nav-safe { padding-bottom: 48px; } }
+    .mobile-bottom-nav { bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-500/30">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-0 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none w-full sm:max-w-xs px-3.5 sm:px-0"></div>
+
+  <!-- Confirmation Modal (in-page, no alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="one-card max-w-sm w-full p-6 fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirmTitle" class="text-lg font-bold mb-1">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex items-center gap-3">
+        <button id="confirmCancelBtn" class="flex-1 py-3 px-4 rounded-full text-sm font-semibold one-surface hover:opacity-80 transition">Cancel</button>
+        <button id="confirmOkBtn" class="flex-1 py-3 px-4 rounded-full text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-nav-safe">
+
+    <!-- One UI Top Bar -->
+    <header class="flex items-center justify-between gap-2.5 sm:gap-4 mb-5 sm:mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-[16px] bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-extrabold tracking-tight leading-none">VeriShield</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/20">PRO</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+            <span data-i18n="engineStatus">Local Engine Active</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Desktop Inline Pill Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 p-1.5 rounded-full one-pill-nav whitespace-nowrap shrink-0" aria-label="Primary Navigation">
+        <button data-tab="scanner" class="nav-btn active flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition">
+          <i data-lucide="scan-search" class="w-4 h-4"></i>
+          <span data-i18n="navScanner">Scanner</span>
+        </button>
+        <button data-tab="bulk" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10 transition">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span data-i18n="navBulk">Bulk Check</span>
+        </button>
+        <button data-tab="database" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10 transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span data-i18n="navDatabase">Registry</span>
+        </button>
+        <button data-tab="analytics" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/10 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span data-i18n="navAnalytics">Analytics</span>
+        </button>
+      </nav>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="langToggle" class="px-3.5 py-2 rounded-full text-xs font-bold one-card flex items-center gap-1.5 hover:border-blue-500/40 transition" title="Switch Language">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-blue-500"></i>
+          <span id="langLabel">BN</span>
+        </button>
+        <button id="themeToggle" class="w-10 h-10 rounded-full one-card flex items-center justify-center hover:border-blue-500/40 transition" aria-label="Toggle Theme">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-400"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- One UI Large Title Hero -->
+    <section class="mb-6 px-1">
+      <h1 id="pageTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Fraud Check</h1>
+      <p id="pageSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-2xl">
+        Verify phone numbers, emails, social links, and parcel delivery reliability before confirming any online order.
+      </p>
+    </section>
+
+    <!-- ==================== TAB 1: SCANNER ==================== -->
+    <main id="tab-scanner" class="tab-panel space-y-5 fade-up">
+
+      <!-- Quick KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="one-card p-4 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiScans">Total Scans</div>
+            <div id="kpiTotalScans" class="text-xl font-extrabold leading-tight">0</div>
+          </div>
+        </div>
+        <div class="one-card p-4 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiSafe">Safe Verified</div>
+            <div id="kpiSafeCount" class="text-xl font-extrabold leading-tight text-emerald-500">0</div>
+          </div>
+        </div>
+        <div class="one-card p-4 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiFraud">Flagged Fraud</div>
+            <div id="kpiFraudCount" class="text-xl font-extrabold leading-tight text-rose-500">0</div>
+          </div>
+        </div>
+        <div class="one-card p-4 flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center shrink-0">
+            <i data-lucide="package-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate" data-i18n="kpiRegistry">Registry Records</div>
+            <div id="kpiRegistryCount" class="text-xl font-extrabold leading-tight">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Search & Type Selector Card -->
+      <div class="one-card p-5 sm:p-6 relative overflow-hidden">
+        <div id="scanSweepOverlay" class="hidden pointer-events-none">
+          <div class="scan-line"></div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2 mb-4 sm:mb-5 pb-1 sm:pb-0">
+          <button data-type="auto" class="type-chip shrink-0 whitespace-nowrap active px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-200 dark:border-white/10 flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span data-i18n="modeAuto">Auto Detect</span>
+          </button>
+          <button data-type="phone" class="type-chip shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+            <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+            <span data-i18n="modePhone">Phone / Parcel</span>
+          </button>
+          <button data-type="email" class="type-chip shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span data-i18n="modeEmail">Email</span>
+          </button>
+          <button data-type="url" class="type-chip shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span data-i18n="modeLink">Social / Link</span>
+          </button>
+        </div>
+
+        <!-- Input Row -->
+        <form id="scanForm" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i id="inputTypeIcon" data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="scanInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Enter 01XXXXXXXXX, email, or link..."
+              class="w-full pl-12 pr-11 py-4 rounded-[20px] text-sm sm:text-base font-medium bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900/70 outline-none transition"
+            />
+            <button id="clearInputBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full hover:bg-slate-200 dark:hover:bg-white/10 flex items-center justify-center text-slate-400 transition" aria-label="Clear input">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <button
+            id="scanSubmitBtn"
+            type="submit"
+            class="px-7 py-4 rounded-[20px] bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition shrink-0"
+          >
+            <i data-lucide="radar" class="w-4 h-4"></i>
+            <span data-i18n="btnCheck">Check Now</span>
+          </button>
+        </form>
+
+        <!-- Sample Quick-Test Pills -->
+        <div class="flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar items-center gap-2 mt-3.5 sm:mt-4 pb-1 sm:pb-0">
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mr-1 flex items-center gap-1">
+            <i data-lucide="zap" class="w-3 h-3"></i>
+            <span data-i18n="quickTest">Demo Samples:</span>
+          </span>
+          <button type="button" data-sample="01711223344" class="sample-pill shrink-0 whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition flex items-center gap-1">
+            <i data-lucide="check-circle-2" class="w-3 h-3"></i> 01711223344
+          </button>
+          <button type="button" data-sample="01999887766" class="sample-pill shrink-0 whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition flex items-center gap-1">
+            <i data-lucide="x-circle" class="w-3 h-3"></i> 01999887766
+          </button>
+          <button type="button" data-sample="01844556677" class="sample-pill shrink-0 whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3 h-3"></i> 01844556677
+          </button>
+          <button type="button" data-sample="fakebuyer@mailinator.com" class="sample-pill shrink-0 whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full one-surface text-slate-600 dark:text-slate-300 hover:border-blue-500/30 transition flex items-center gap-1">
+            <i data-lucide="mail-warning" class="w-3 h-3"></i> Temp Email
+          </button>
+          <button type="button" data-sample="http://bkash-free-bonus.xyz/login" class="sample-pill shrink-0 whitespace-nowrap text-[11px] font-semibold px-3 py-1.5 rounded-full one-surface text-slate-600 dark:text-slate-300 hover:border-blue-500/30 transition flex items-center gap-1">
+            <i data-lucide="link-2-off" class="w-3 h-3"></i> Phishing URL
+          </button>
+        </div>
+
+        <!-- Honest Demo Scope Note -->
+        <div class="mt-4 pt-3.5 border-t border-slate-200/70 dark:border-white/5 flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5"></i>
+          <span data-i18n="demoNotice">Runs real format, operator, disposable-domain, and URL threat checks locally. Courier delivery ratios use a built-in demo dataset plus your own saved Registry records (no live courier API keys connected).</span>
+        </div>
+      </div>
+
+      <!-- Result View (Populated Dynamically) -->
+      <div id="resultSection" class="hidden space-y-5">
+
+        <!-- Verdict + Radial Score Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- Trust Score Gauge Card -->
+          <div class="one-card p-6 lg:col-span-5 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div id="verdictGlow" class="absolute -top-16 -right-16 w-44 h-44 rounded-full blur-3xl opacity-25 pointer-events-none bg-emerald-500"></div>
+            <div class="relative w-44 h-44 mb-4">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="10" class="text-slate-200 dark:text-white/10" />
+                <circle id="gaugeCircle" cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="gauge-ring" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="scoreValue" class="text-4xl font-extrabold tracking-tight">0</span>
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Trust Score</span>
+              </div>
+            </div>
+
+            <div id="verdictBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">
+              <i id="verdictIcon" data-lucide="shield-check" class="w-4 h-4"></i>
+              <span id="verdictLabel">Safe</span>
+            </div>
+
+            <p id="verdictTarget" class="text-base font-bold break-all mt-1">—</p>
+            <p id="verdictSummary" class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">—</p>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 mt-5 w-full">
+              <button id="btnCopyReport" type="button" class="py-2.5 px-2 sm:px-3 rounded-full whitespace-nowrap text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span data-i18n="copyReport">Copy</span>
+              </button>
+              <button id="btnSaveFraud" type="button" class="py-2.5 px-2 sm:px-3 rounded-full whitespace-nowrap text-xs font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 border border-rose-500/25 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                <span data-i18n="reportFraud">Report Fraud</span>
+              </button>
+              <button id="btnMarkSafe" type="button" class="py-2.5 px-2 sm:px-3 rounded-full whitespace-nowrap text-xs font-semibold bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 border border-emerald-500/25 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span data-i18n="markSafe">Mark Safe</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Business Recommendation & Diagnostic Signals -->
+          <div class="one-card p-6 lg:col-span-7 flex flex-col justify-between gap-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <i data-lucide="cpu" class="w-4 h-4 text-blue-500"></i>
+                  <span data-i18n="diagnosticTitle">Risk Diagnostics</span>
+                </h2>
+                <span id="detectedTypeBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-500">PHONE</span>
+              </div>
+
+              <!-- Meta grid -->
+              <div id="resultMetaGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5"></div>
+
+              <!-- Signals list -->
+              <div class="space-y-2" id="signalsList"></div>
+            </div>
+
+            <!-- Order Action Advice -->
+            <div id="orderAdviceBox" class="p-4 rounded-[20px] flex items-start gap-3 border">
+              <div id="orderAdviceIconWrap" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                <i id="orderAdviceIcon" data-lucide="package-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider mb-0.5" data-i18n="orderAdviceTitle">Business Recommendation</div>
+                <p id="orderAdviceText" class="text-xs sm:text-sm font-medium leading-relaxed">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owner / Identity Profile Card -->
+        <div id="ownerProfileCard" class="one-card p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="ownerAvatar" class="w-14 h-14 rounded-[20px] bg-blue-500/15 text-blue-500 border border-blue-500/25 flex items-center justify-center text-lg font-extrabold shrink-0">
+                ?
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="ownerName" class="text-base sm:text-lg font-extrabold truncate">Unknown Owner</h2>
+                  <span id="ownerSourceBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-500/15 text-slate-400 border border-slate-500/20">UNREGISTERED</span>
+                </div>
+                <p id="ownerRole" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">No saved profile info found in local registry</p>
+              </div>
+            </div>
+            <button id="btnEditOwnerInfo" type="button" class="px-4 py-2 rounded-full text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="user-pen" class="w-3.5 h-3.5 text-blue-500"></i>
+              <span data-i18n="editOwnerBtn">Add / Edit Info</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="one-surface p-3.5 flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="ownerAreaLabel">Location / Area</div>
+                <div id="ownerArea" class="text-xs font-bold mt-0.5 truncate">Not Available</div>
+              </div>
+            </div>
+            <div class="one-surface p-3.5 flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
+                <i data-lucide="home" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="ownerAddressLabel">Address / Hub</div>
+                <div id="ownerAddress" class="text-xs font-bold mt-0.5 truncate">Not Available</div>
+              </div>
+            </div>
+            <div class="one-surface p-3.5 flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                <i data-lucide="at-sign" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="ownerAltLabel">Social / Alt Contact</div>
+                <div id="ownerAltContact" class="text-xs font-bold mt-0.5 truncate">Not Available</div>
+              </div>
+            </div>
+            <div class="one-surface p-3.5 flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="ownerLastLabel">Last Activity</div>
+                <div id="ownerLastSeen" class="text-xs font-bold mt-0.5 truncate">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-white/5 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
+            <span id="ownerDisclaimer" data-i18n="ownerNote">Identity details are pulled from your local Registry and built-in demo records (no live NID or Truecaller lookup connected).</span>
+          </div>
+        </div>
+
+        <!-- Authentic Zero-API Verification Hub -->
+        <div id="authenticVerifyCard" class="one-card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="globe-lock" class="w-4 h-4 text-blue-500"></i>
+                <span data-i18n="osintTitle">Authentic Zero-API Verification Hub</span>
+              </h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="osintSubtitle">Real public DNS checks + one-click direct lookups on WhatsApp, Truecaller, Facebook, and Google</p>
+            </div>
+            <span id="liveDnsBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/20 flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-3 h-3"></i>
+              <span>LOCAL LOGIC</span>
+            </span>
+          </div>
+
+          <!-- Real Technical Forensics Strip -->
+          <div id="forensicsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
+
+          <!-- Live DNS / MX Status Banner (Shown for Email / URL) -->
+          <div id="liveDnsResultBox" class="hidden one-surface p-3.5 mb-4 flex items-start gap-3">
+            <div id="liveDnsIconWrap" class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0">
+              <i id="liveDnsIcon" data-lucide="server" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="liveDnsTitle" class="text-xs font-bold">Checking public DNS...</div>
+              <div id="liveDnsDetail" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 break-all">Querying Cloudflare DNS-over-HTTPS</div>
+            </div>
+          </div>
+
+          <!-- One-Click External Lookup Buttons -->
+          <div id="osintLinksGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <!-- Courier Parcel Reliability Breakdown (Shown for Phone Checks) -->
+        <div id="courierSection" class="one-card p-5 sm:p-6 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="truck" class="w-5 h-5 text-blue-500"></i>
+                <span data-i18n="courierTitle">Courier Parcel Delivery History</span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="courierSubtitle">Delivery vs. cancellation breakdown across major Bangladesh couriers</p>
+            </div>
+            <div id="courierOverallPill" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              <span id="courierOverallRate">0%</span> Success
+            </div>
+          </div>
+
+          <!-- Overall Totals Bar -->
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="one-surface p-3.5 text-center">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium" data-i18n="totalParcels">Total Parcels</div>
+              <div id="totalParcelsVal" class="text-xl font-extrabold mt-0.5">0</div>
+            </div>
+            <div class="one-surface p-3.5 text-center">
+              <div class="text-[11px] text-emerald-500 font-medium" data-i18n="deliveredParcels">Delivered</div>
+              <div id="deliveredParcelsVal" class="text-xl font-extrabold text-emerald-500 mt-0.5">0</div>
+            </div>
+            <div class="one-surface p-3.5 text-center">
+              <div class="text-[11px] text-rose-500 font-medium" data-i18n="returnedParcels">Cancelled / Returned</div>
+              <div id="returnedParcelsVal" class="text-xl font-extrabold text-rose-500 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Progress Ratio Bar -->
+          <div class="h-3 w-full rounded-full bg-rose-500/20 overflow-hidden mb-5">
+            <div id="overallSuccessBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700" style="width: 0%"></div>
+          </div>
+
+          <!-- Per-courier Cards -->
+          <div id="courierCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Advanced Risk Intelligence Suite -->
+        <div id="advancedIntelSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- 5-Factor Risk Breakdown -->
+          <div class="one-card p-5 sm:p-6 lg:col-span-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="radar" class="w-4 h-4 text-blue-500"></i>
+                <span data-i18n="factorTitle">Multi-Factor Risk Breakdown</span>
+              </h2>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-500">5 SIGNALS</span>
+            </div>
+            <div id="factorBarsList" class="space-y-3.5"></div>
+          </div>
+
+          <!-- Pre-Ship COD Financial Risk Calculator -->
+          <div class="one-card p-5 sm:p-6 lg:col-span-6 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <i data-lucide="calculator" class="w-4 h-4 text-emerald-500"></i>
+                  <span data-i18n="codCalcTitle">Pre-Ship COD Risk Calculator</span>
+                </h2>
+                <span id="codDecisionBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">GO</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <div>
+                  <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1" for="codOrderValue">Order Value (BDT)</label>
+                  <input id="codOrderValue" type="number" min="0" value="1850" class="w-full px-3.5 py-2.5 rounded-[14px] text-sm font-bold bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1" for="codDeliveryFee">Delivery Fee (BDT)</label>
+                  <input id="codDeliveryFee" type="number" min="0" value="120" class="w-full px-3.5 py-2.5 rounded-[14px] text-sm font-bold bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="one-surface p-3.5">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Est. Return Loss</div>
+                  <div id="codReturnLossVal" class="text-lg font-extrabold text-rose-500 mt-0.5">0 BDT</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">2-way shipping + pack</div>
+                </div>
+                <div class="one-surface p-3.5">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Safe Advance Needed</div>
+                  <div id="codAdvanceVal" class="text-lg font-extrabold text-blue-500 mt-0.5">0 BDT</div>
+                  <div id="codAdvanceNote" class="text-[10px] text-slate-400 mt-0.5">Full COD safe</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="one-surface p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Fraud Loss Exposure</div>
+                <div id="codExposureText" class="text-xs font-bold mt-0.5">Low financial exposure</div>
+              </div>
+              <div id="codRiskPct" class="text-sm font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500">12%</div>
+            </div>
+          </div>
+
+          <!-- Interactive Call & Red-Flag Checklist -->
+          <div class="one-card p-5 sm:p-6 lg:col-span-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-4 h-4 text-indigo-500"></i>
+                  <span data-i18n="checklistTitle">Live Verification Checklist</span>
+                </h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Toggle signals during confirmation call to recalculate live risk</p>
+              </div>
+              <div id="liveAdjustedScoreBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-blue-500/15 text-blue-500 shrink-0">Live: —</div>
+            </div>
+
+            <div id="verificationChecklist" class="space-y-2.5">
+              <label class="one-surface p-3 flex items-center gap-3 cursor-pointer hover:border-blue-500/35 transition">
+                <input type="checkbox" data-bonus="6" class="verify-check w-4 h-4 accent-blue-600 rounded" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold">Answered Confirmation Call</div>
+                  <div class="text-[10px] text-slate-400">Spoke clearly and confirmed ordered items (+6)</div>
+                </div>
+              </label>
+              <label class="one-surface p-3 flex items-center gap-3 cursor-pointer hover:border-blue-500/35 transition">
+                <input type="checkbox" data-bonus="5" class="verify-check w-4 h-4 accent-blue-600 rounded" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold">Complete House / Road / Landmark</div>
+                  <div class="text-[10px] text-slate-400">Address is specific and easy for riders to locate (+5)</div>
+                </div>
+              </label>
+              <label class="one-surface p-3 flex items-center gap-3 cursor-pointer hover:border-blue-500/35 transition">
+                <input type="checkbox" data-bonus="4" class="verify-check w-4 h-4 accent-blue-600 rounded" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold">Matching Social / WhatsApp Profile</div>
+                  <div class="text-[10px] text-slate-400">Account name matches customer order details (+4)</div>
+                </div>
+              </label>
+              <label class="one-surface p-3 flex items-center gap-3 cursor-pointer hover:border-rose-500/35 transition">
+                <input type="checkbox" data-bonus="-15" class="verify-check w-4 h-4 accent-rose-600 rounded" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-rose-500">Refused Advance Fee / Rush Pressure</div>
+                  <div class="text-[10px] text-slate-400">Major fake-order red flag (-15)</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Incident & Delivery Timeline -->
+          <div class="one-card p-5 sm:p-6 lg:col-span-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-amber-500"></i>
+                <span data-i18n="timelineTitle">Incident &amp; Order Timeline</span>
+              </h2>
+              <span id="incidentCountBadge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-500/15 text-slate-400">0 EVENTS</span>
+            </div>
+            <div id="incidentTimelineList" class="space-y-3 relative"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Recent Scans (Compact) -->
+      <div class="one-card p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-blue-500"></i>
+            <span data-i18n="recentScans">Recent Checks</span>
+          </h2>
+          <button id="clearHistoryBtn" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-500 flex items-center gap-1 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span data-i18n="clear">Clear</span>
+          </button>
+        </div>
+        <div id="recentHistoryList" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: BULK CHECK ==================== -->
+    <section id="tab-bulk" class="tab-panel hidden space-y-5 fade-up">
+      <div class="one-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <i data-lucide="layers" class="w-5 h-5 text-blue-500"></i>
+              <span data-i18n="bulkTitle">Batch Order Verification</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="bulkSubtitle">Paste one phone number, email, or link per line to scan multiple orders instantly.</p>
+          </div>
+          <button id="bulkLoadSamplesBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center gap-1.5 transition">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500"></i>
+            <span data-i18n="loadSample">Load Sample Batch</span>
+          </button>
+        </div>
+
+        <textarea
+          id="bulkTextarea"
+          rows="6"
+          placeholder="01711223344&#10;01999887766&#10;01844556677&#10;fakebuyer@mailinator.com"
+          class="w-full p-4 rounded-[20px] text-sm font-mono bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900/70 outline-none transition resize-y"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center gap-3 mt-4">
+          <button id="bulkRunBtn" type="button" class="px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-blue-600/25 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span data-i18n="runBulk">Run Batch Scan</span>
+          </button>
+          <button id="bulkExportCsvBtn" type="button" class="hidden px-5 py-3 rounded-full one-surface text-sm font-semibold flex items-center gap-2 hover:border-blue-500/40 transition">
+            <i data-lucide="download" class="w-4 h-4 text-emerald-500"></i>
+            <span data-i18n="exportCsv">Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bulk Summary + Table -->
+      <div id="bulkResultsCard" class="one-card p-5 sm:p-6 hidden">
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="one-surface p-3.5 text-center">
+            <div class="text-[11px] text-emerald-500 font-semibold">Safe</div>
+            <div id="bulkSafeCount" class="text-2xl font-extrabold text-emerald-500">0</div>
+          </div>
+          <div class="one-surface p-3.5 text-center">
+            <div class="text-[11px] text-amber-500 font-semibold">Moderate</div>
+            <div id="bulkWarnCount" class="text-2xl font-extrabold text-amber-500">0</div>
+          </div>
+          <div class="one-surface p-3.5 text-center">
+            <div class="text-[11px] text-rose-500 font-semibold">Fraud Risk</div>
+            <div id="bulkFraudCount" class="text-2xl font-extrabold text-rose-500">0</div>
+          </div>
+        </div>
+        <div class="touch-scroll rounded-[16px]">
+          <table class="w-full min-w-[560px] text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-2 font-semibold">Contact</th>
+                <th class="py-3 px-2 font-semibold">Type</th>
+                <th class="py-3 px-2 font-semibold">Score</th>
+                <th class="py-3 px-2 font-semibold">Status</th>
+                <th class="py-3 px-2 font-semibold">Parcel Ratio</th>
+                <th class="py-3 px-2 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bulkTableBody" class="divide-y divide-slate-200/70 dark:divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REGISTRY (LOCAL DB) ==================== -->
+    <section id="tab-database" class="tab-panel hidden space-y-5 fade-up">
+
+      <!-- Add Record Form -->
+      <div class="one-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-500"></i>
+            <span data-i18n="addRecordTitle">Add Fraud or Trusted Record</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3.5 py-2 rounded-full text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center gap-1.5 transition whitespace-nowrap" title="Import Steadfast/Pathao/RedX order CSV">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-500"></i>
+              <span>Import CSV</span>
+              <input id="importCsvInput" type="file" accept=".csv" class="hidden" />
+            </label>
+            <label class="cursor-pointer px-3.5 py-2 rounded-full text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center gap-1.5 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-500"></i>
+              <span>Import JSON</span>
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="exportJsonBtn" type="button" class="px-3.5 py-2 rounded-full text-xs font-semibold one-surface hover:border-blue-500/40 flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-500"></i>
+              <span>Export JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <form id="registryForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input id="regTarget" type="text" required placeholder="Phone, email, or link" class="lg:col-span-2 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          <select id="regStatus" class="px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-blue-500 outline-none">
+            <option value="fraud">Fraud / Fake Order</option>
+            <option value="warning">Moderate Risk</option>
+            <option value="safe">Trusted Buyer</option>
+          </select>
+          <input id="regDelivered" type="number" min="0" value="0" placeholder="Delivered" class="px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" title="Delivered Parcels" />
+          <input id="regReturned" type="number" min="0" value="0" placeholder="Returned" class="px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" title="Cancelled / Returned Parcels" />
+          <button type="submit" class="px-5 py-3 rounded-[16px] bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span data-i18n="saveRecord">Save</span>
+          </button>
+          <input id="regOwnerName" type="text" placeholder="Owner / Customer Name (optional)" class="lg:col-span-2 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          <input id="regArea" type="text" placeholder="Area / City (e.g., Dhanmondi, Dhaka)" class="lg:col-span-2 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          <input id="regAltContact" type="text" placeholder="Alt Contact / Social (optional)" class="lg:col-span-2 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          <input id="regAddress" type="text" placeholder="Short Address / Delivery Hub (optional)" class="sm:col-span-2 lg:col-span-3 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          <input id="regNote" type="text" placeholder="Note / Reason (e.g., Refused parcel at doorstep, switched off phone)" class="sm:col-span-2 lg:col-span-3 px-4 py-3 rounded-[16px] text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+        </form>
+      </div>
+
+      <!-- Filter + List -->
+      <div class="one-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="relative flex-1 max-w-sm">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="regSearch" type="text" placeholder="Search saved records..." class="w-full pl-10 pr-4 py-2.5 rounded-full text-xs sm:text-sm bg-slate-100 dark:bg-white/5 border border-transparent focus:border-blue-500 outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+            <button data-regfilter="all" class="reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white transition">All</button>
+            <button data-regfilter="fraud" class="reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold one-surface text-slate-500 dark:text-slate-300 transition">Fraud</button>
+            <button data-regfilter="warning" class="reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold one-surface text-slate-500 dark:text-slate-300 transition">Moderate</button>
+            <button data-regfilter="safe" class="reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold one-surface text-slate-500 dark:text-slate-300 transition">Safe</button>
+          </div>
+        </div>
+
+        <div id="registryList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ANALYTICS ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-5 fade-up">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="one-card p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-blue-500"></i>
+            <span data-i18n="chartRiskDist">Risk Distribution</span>
+          </h3>
+          <div class="relative h-72">
+            <canvas id="riskChart"></canvas>
+          </div>
+        </div>
+
+        <div class="one-card p-5 sm:p-6">
+          <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-500"></i>
+            <span data-i18n="chartCourierPerf">Courier Reliability Overview</span>
+          </h3>
+          <div class="relative h-72">
+            <canvas id="courierChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety Guidelines Card -->
+      <div class="one-card p-5 sm:p-6">
+        <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
+          <i data-lucide="shield" class="w-4 h-4 text-blue-500"></i>
+          <span data-i18n="tipsTitle">Online Business Protection Rules</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="one-surface p-4">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-3">
+              <i data-lucide="check-check" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-bold mb-1">80%+ Delivery Ratio</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Safe for Cash on Delivery (COD). Process and dispatch parcel directly.</p>
+          </div>
+          <div class="one-surface p-4">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center mb-3">
+              <i data-lucide="phone-call" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-bold mb-1">50% - 79% Ratio</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Confirm by phone call and collect partial delivery charge in advance.</p>
+          </div>
+          <div class="one-surface p-4">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center mb-3">
+              <i data-lucide="ban" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-bold mb-1">Below 50% / Flagged</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">High fake-order risk. Require full advance payment or reject COD order.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- One UI Floating Bottom Navigation Pill (Mobile / Tablet) -->
+  <nav class="lg:hidden fixed mobile-bottom-nav left-1/2 -translate-x-1/2 z-40 one-pill-nav rounded-full p-1.5 flex items-center gap-1 w-[calc(100%-20px)] max-w-md justify-between whitespace-nowrap" aria-label="Mobile Navigation">
+    <button data-tab="scanner" class="nav-btn active flex-1 py-2.5 px-2 rounded-full text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+      <i data-lucide="scan-search" class="w-4 h-4"></i>
+      <span>Scan</span>
+    </button>
+    <button data-tab="bulk" class="nav-btn flex-1 py-2.5 px-2 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-300 flex flex-col items-center justify-center gap-0.5 transition">
+      <i data-lucide="layers" class="w-4 h-4"></i>
+      <span>Bulk</span>
+    </button>
+    <button data-tab="database" class="nav-btn flex-1 py-2.5 px-2 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-300 flex flex-col items-center justify-center gap-0.5 transition">
+      <i data-lucide="database" class="w-4 h-4"></i>
+      <span>Registry</span>
+    </button>
+    <button data-tab="analytics" class="nav-btn flex-1 py-2.5 px-2 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-300 flex flex-col items-center justify-center gap-0.5 transition">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+      <span>Stats</span>
+    </button>
+  </nav>
+
+  <script>
+    /* ============================================================
+       VeriShield — Client-Side Fraud & Parcel Risk Engine
+       Zero emojis | Crisp Lucide Icons | One UI Responsive Design
+       ============================================================ */
+
+    const STORAGE_KEY_RECORDS = 'shieldui_records_v1';
+    const STORAGE_KEY_HISTORY = 'shieldui_history_v1';
+    const STORAGE_KEY_THEME = 'shieldui_theme_v1';
+    const STORAGE_KEY_LANG = 'shieldui_lang_v1';
+
+    // Known disposable / temporary email domains
+    const DISPOSABLE_DOMAINS = new Set([
+      'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com',
+      'temp-mail.org', 'yopmail.com', 'throwawaymail.com', 'trashmail.com',
+      'fakeinbox.com', 'sharklasers.com', 'dispostable.com', 'getnada.com',
+      'maildrop.cc', 'mintemail.com', 'mohmal.com', 'emailondeck.com',
+      'burnermail.io', 'tempail.com', 'mailnesia.com', 'spamgourmet.com'
+    ]);
+
+    const SUSPICIOUS_TLDS = new Set([
+      'xyz', 'top', 'click', 'gq', 'tk', 'ml', 'cf', 'ga', 'zip', 'mov',
+      'rest', 'buzz', 'icu', 'work', 'support', 'cam', 'lol'
+    ]);
+
+    const PHISHING_KEYWORDS = [
+      'free-bonus', 'bkash-free', 'nagad-offer', 'prize', 'winner', 'claim-now',
+      'verify-account', 'login-secure', 'reset-pass', 'urgent-update', 'gift-card',
+      'lottery', 'double-money', 'otp-verify'
+    ];
+
+    const BD_OPERATORS = {
+      '013': { name: 'Grameenphone', code: 'GP' },
+      '017': { name: 'Grameenphone', code: 'GP' },
+      '014': { name: 'Banglalink', code: 'BL' },
+      '019': { name: 'Banglalink', code: 'BL' },
+      '015': { name: 'Teletalk', code: 'TT' },
+      '016': { name: 'Airtel (Robi)', code: 'AT' },
+      '018': { name: 'Robi', code: 'RB' }
+    };
+
+    const COURIERS = ['Steadfast', 'Pathao', 'RedX', 'Paperfly'];
+
+    // Default realistic demo dataset (marked clearly as local registry / demo)
+    const DEFAULT_RECORDS = [
+      {
+        id: 'rec-1',
+        target: '01711223344',
+        type: 'phone',
+        status: 'safe',
+        delivered: 24,
+        returned: 1,
+        note: 'Verified repeat buyer in Dhanmondi. Always receives parcels on time.',
+        owner: {
+          name: 'Tanvir Ahmed (Demo)',
+          role: 'Verified Repeat E-Commerce Buyer',
+          area: 'Dhanmondi, Dhaka',
+          address: 'Road 7A, House 14 (Demo)',
+          altContact: 'WhatsApp Active',
+          lastSeen: '2026-12-29',
+          tag: 'DEMO PROFILE'
+        },
+        incidents: [
+          { date: '2026-12-29', type: 'safe', title: 'Delivered via Steadfast', detail: 'Paid COD 2,400 BDT without delay.' },
+          { date: '2026-12-18', type: 'safe', title: 'Delivered via Pathao', detail: 'Customer picked up parcel on first call.' },
+          { date: '2026-11-30', type: 'warn', title: 'Rescheduled Once', detail: 'Requested next-day delivery due to travel; received on time.' }
+        ],
+        courierBreakdown: [
+          { name: 'Steadfast', delivered: 10, returned: 0 },
+          { name: 'Pathao', delivered: 8, returned: 1 },
+          { name: 'RedX', delivered: 4, returned: 0 },
+          { name: 'Paperfly', delivered: 2, returned: 0 }
+        ],
+        addedAt: '2026-12-20'
+      },
+      {
+        id: 'rec-2',
+        target: '01999887766',
+        type: 'phone',
+        status: 'fraud',
+        delivered: 1,
+        returned: 9,
+        note: 'Repeated fake COD orders. Switches phone off when delivery rider calls.',
+        owner: {
+          name: 'Unknown / Fake Alias (Demo)',
+          role: 'Reported Fake COD Orderer',
+          area: 'Jatrabari, Dhaka',
+          address: 'Incomplete / Unverified Address',
+          altContact: 'Multiple Blocked Accounts',
+          lastSeen: '2026-12-24',
+          tag: 'DEMO FLAGGED'
+        },
+        incidents: [
+          { date: '2026-12-24', type: 'fraud', title: 'Refused at Doorstep (Steadfast)', detail: 'Denied placing the order when rider arrived.' },
+          { date: '2026-12-19', type: 'fraud', title: 'Phone Switched Off (Pathao)', detail: 'Rider attempted 3 calls across 2 days; unreachable.' },
+          { date: '2026-12-10', type: 'fraud', title: 'Fake Address Report (RedX)', detail: 'House number did not exist in provided block.' }
+        ],
+        courierBreakdown: [
+          { name: 'Steadfast', delivered: 0, returned: 4 },
+          { name: 'Pathao', delivered: 1, returned: 3 },
+          { name: 'RedX', delivered: 0, returned: 2 },
+          { name: 'Paperfly', delivered: 0, returned: 0 }
+        ],
+        addedAt: '2026-12-24'
+      },
+      {
+        id: 'rec-3',
+        target: '01844556677',
+        type: 'phone',
+        status: 'warning',
+        delivered: 5,
+        returned: 4,
+        note: 'Frequent cancellations due to delivery timing. Collect advance delivery fee.',
+        owner: {
+          name: 'Mahmudul Hasan (Demo)',
+          role: 'Regular Customer (Late Pickups)',
+          area: 'Uttara Sector 10, Dhaka',
+          address: 'Road 12, Flat 4B (Demo)',
+          altContact: 'FB: m.hasan.demo',
+          lastSeen: '2026-12-26',
+          tag: 'DEMO PROFILE'
+        },
+        incidents: [
+          { date: '2026-12-26', type: 'warn', title: 'Cancelled After Dispatch (Pathao)', detail: 'Customer asked to cancel due to delayed arrival.' },
+          { date: '2026-12-15', type: 'safe', title: 'Delivered via Steadfast', detail: 'Completed COD payment 1,650 BDT.' }
+        ],
+        courierBreakdown: [
+          { name: 'Steadfast', delivered: 2, returned: 2 },
+          { name: 'Pathao', delivered: 2, returned: 1 },
+          { name: 'RedX', delivered: 1, returned: 1 },
+          { name: 'Paperfly', delivered: 0, returned: 0 }
+        ],
+        addedAt: '2026-12-26'
+      },
+      {
+        id: 'rec-4',
+        target: '01677001122',
+        type: 'phone',
+        status: 'fraud',
+        delivered: 0,
+        returned: 6,
+        note: 'Provided fake Mirpur address across multiple online shops.',
+        owner: {
+          name: 'Rafiul Islam (Demo Alias)',
+          role: 'Flagged Parcel Refusal Profile',
+          area: 'Mirpur 10, Dhaka',
+          address: 'Block C, Unreachable Road',
+          altContact: 'Phone Switched Off Often',
+          lastSeen: '2026-12-28',
+          tag: 'DEMO FLAGGED'
+        },
+        incidents: [
+          { date: '2026-12-28', type: 'fraud', title: 'Multiple Shop Blacklist Flag', detail: 'Same unreachable Mirpur address reported by 2 sellers.' },
+          { date: '2026-12-12', type: 'fraud', title: 'Parcel Returned (Steadfast)', detail: 'Blocked rider number after dispatch.' }
+        ],
+        courierBreakdown: [
+          { name: 'Steadfast', delivered: 0, returned: 3 },
+          { name: 'Pathao', delivered: 0, returned: 2 },
+          { name: 'RedX', delivered: 0, returned: 1 },
+          { name: 'Paperfly', delivered: 0, returned: 0 }
+        ],
+        addedAt: '2026-12-28'
+      },
+      {
+        id: 'rec-5',
+        target: '01533445566',
+        type: 'phone',
+        status: 'safe',
+        delivered: 14,
+        returned: 0,
+        note: 'Zero return history. Reliable prepaid & COD customer.',
+        owner: {
+          name: 'Sadia Rahman (Demo)',
+          role: 'Trusted Prepaid & COD Buyer',
+          area: 'Banani, Dhaka',
+          address: 'Road 11, Apt 3A (Demo)',
+          altContact: 'Email Verified',
+          lastSeen: '2026-12-29',
+          tag: 'DEMO PROFILE'
+        },
+        incidents: [
+          { date: '2026-12-29', type: 'safe', title: 'Prepaid Order Delivered', detail: 'Zero return history across all couriers.' },
+          { date: '2026-12-08', type: 'safe', title: 'Delivered via RedX', detail: 'Confirmed instantly on SMS/call.' }
+        ],
+        courierBreakdown: [
+          { name: 'Steadfast', delivered: 6, returned: 0 },
+          { name: 'Pathao', delivered: 5, returned: 0 },
+          { name: 'RedX', delivered: 3, returned: 0 },
+          { name: 'Paperfly', delivered: 0, returned: 0 }
+        ],
+        addedAt: '2026-12-29'
+      },
+      {
+        id: 'rec-6',
+        target: 'fakebuyer@mailinator.com',
+        type: 'email',
+        status: 'fraud',
+        delivered: 0,
+        returned: 3,
+        note: 'Disposable temporary inbox used for fraudulent chargeback claims.',
+        owner: {
+          name: 'Temporary Burner Inbox (Demo)',
+          role: 'Disposable Email Service',
+          area: 'Anonymous / Proxy',
+          address: 'mailinator.com public inbox',
+          altContact: 'No Linked Phone',
+          lastSeen: '2026-12-25',
+          tag: 'DEMO FLAGGED'
+        },
+        addedAt: '2026-12-25'
+      }
+    ];
+
+    const I18N = {
+      en: {
+        engineStatus: 'Local Engine Active',
+        navScanner: 'Scanner',
+        navBulk: 'Bulk Check',
+        navDatabase: 'Registry',
+        navAnalytics: 'Analytics',
+        pageTitles: {
+          scanner: ['Fraud Check', 'Verify phone numbers, emails, social links, and parcel delivery reliability before confirming any online order.'],
+          bulk: ['Bulk Check', 'Scan multiple customer phone numbers, emails, or links in one batch and export a CSV report.'],
+          database: ['Local Registry', 'Manage your own blacklist and trusted buyer records with full import and export support.'],
+          analytics: ['Analytics', 'Visual summary of scan risk distribution and courier delivery reliability.']
+        },
+        kpiScans: 'Total Scans',
+        kpiSafe: 'Safe Verified',
+        kpiFraud: 'Flagged Fraud',
+        kpiRegistry: 'Registry Records',
+        modeAuto: 'Auto Detect',
+        modePhone: 'Phone / Parcel',
+        modeEmail: 'Email',
+        modeLink: 'Social / Link',
+        btnCheck: 'Check Now',
+        quickTest: 'Demo Samples:',
+        demoNotice: 'Runs real format, operator, disposable-domain, and URL threat checks locally. Courier delivery ratios use a built-in demo dataset plus your own saved Registry records (no live courier API keys connected).',
+        copyReport: 'Copy',
+        reportFraud: 'Report Fraud',
+        markSafe: 'Mark Safe',
+        diagnosticTitle: 'Risk Diagnostics',
+        orderAdviceTitle: 'Business Recommendation',
+        courierTitle: 'Courier Parcel Delivery History',
+        courierSubtitle: 'Delivery vs. cancellation breakdown across major Bangladesh couriers',
+        totalParcels: 'Total Parcels',
+        deliveredParcels: 'Delivered',
+        returnedParcels: 'Cancelled / Returned',
+        recentScans: 'Recent Checks',
+        clear: 'Clear',
+        bulkTitle: 'Batch Order Verification',
+        bulkSubtitle: 'Paste one phone number, email, or link per line to scan multiple orders instantly.',
+        loadSample: 'Load Sample Batch',
+        runBulk: 'Run Batch Scan',
+        exportCsv: 'Export CSV',
+        addRecordTitle: 'Add Fraud or Trusted Record',
+        saveRecord: 'Save',
+        chartRiskDist: 'Risk Distribution',
+        chartCourierPerf: 'Courier Reliability Overview',
+        tipsTitle: 'Online Business Protection Rules',
+        editOwnerBtn: 'Add / Edit Info',
+        ownerAreaLabel: 'Location / Area',
+        ownerAddressLabel: 'Address / Hub',
+        ownerAltLabel: 'Social / Alt Contact',
+        ownerLastLabel: 'Last Activity',
+        ownerNote: 'Identity details are pulled from your local Registry and built-in demo records (no live NID or Truecaller lookup connected).',
+        factorTitle: 'Multi-Factor Risk Breakdown',
+        codCalcTitle: 'Pre-Ship COD Risk Calculator',
+        checklistTitle: 'Live Verification Checklist',
+        timelineTitle: 'Incident & Order Timeline',
+        osintTitle: 'Authentic Zero-API Verification Hub',
+        osintSubtitle: 'Real public DNS checks + one-click direct lookups on WhatsApp, Truecaller, Facebook, and Google'
+      },
+      bn: {
+        engineStatus: 'লোকাল ইঞ্জিন সক্রিয়',
+        navScanner: 'স্ক্যানার',
+        navBulk: 'বাল্ক চেক',
+        navDatabase: 'রেজিস্ট্রি',
+        navAnalytics: 'অ্যানালিটিক্স',
+        pageTitles: {
+          scanner: ['ফ্রড চেক', 'অনলাইন অর্ডার কনফার্ম করার আগে ফোন নম্বর, ইমেইল, লিংক এবং পার্সেল রিসিভ করার নির্ভরযোগ্যতা যাচাই করুন।'],
+          bulk: ['বাল্ক চেক', 'একসাথে একাধিক নম্বর, ইমেইল বা লিংক স্ক্যান করে CSV রিপোর্ট ডাউনলোড করুন।'],
+          database: ['লোকাল রেজিস্ট্রি', 'আপনার নিজের ফ্রড লিস্ট ও বিশ্বস্ত কাস্টমার তালিকা সংরক্ষণ, ইম্পোর্ট ও এক্সপোর্ট করুন।'],
+          analytics: ['অ্যানালিটিক্স', 'স্ক্যানের ঝুঁকির হার ও কুরিয়ার ডেলিভারি পারফরম্যান্সের গ্রাফ।']
+        },
+        kpiScans: 'মোট স্ক্যান',
+        kpiSafe: 'সেফ ভেরিফায়েড',
+        kpiFraud: 'ফ্রড চিহ্নিত',
+        kpiRegistry: 'রেজিস্ট্রি রেকর্ড',
+        modeAuto: 'অটো ডিটেক্ট',
+        modePhone: 'ফোন / পার্সেল',
+        modeEmail: 'ইমেইল',
+        modeLink: 'সোশ্যাল / লিংক',
+        btnCheck: 'চেক করুন',
+        quickTest: 'ডেমো স্যাম্পল:',
+        demoNotice: 'ফরম্যাট, অপারেটর, টেম্প ইমেইল ও লিংক বিশ্লেষণ সম্পূর্ণ লোকাল। কুরিয়ার ডেলিভারি অনুপাত বিল্ট-ইন ডেমো ডেটা ও আপনার সংরক্ষিত রেজিস্ট্রি থেকে দেখানো হয়।',
+        copyReport: 'কপি',
+        reportFraud: 'ফ্রড রিপোর্ট',
+        markSafe: 'সেফ করুন',
+        diagnosticTitle: 'ঝুঁকি বিশ্লেষণ',
+        orderAdviceTitle: 'ব্যবসায়িক পরামর্শ',
+        courierTitle: 'কুরিয়ার পার্সেল ডেলিভারি হিস্ট্রি',
+        courierSubtitle: 'প্রধান কুরিয়ারগুলোতে ডেলিভারি বনাম ক্যান্সেল অনুপাত',
+        totalParcels: 'মোট পার্সেল',
+        deliveredParcels: 'ডেলিভারড',
+        returnedParcels: 'ক্যান্সেল / রিটার্ন',
+        recentScans: 'সাম্প্রতিক চেক',
+        clear: 'মুছুন',
+        bulkTitle: 'একসাথে একাধিক অর্ডার যাচাই',
+        bulkSubtitle: 'প্রতি লাইনে একটি করে নম্বর, ইমেইল বা লিংক পেস্ট করুন।',
+        loadSample: 'স্যাম্পল লোড করুন',
+        runBulk: 'বাল্ক স্ক্যান করুন',
+        exportCsv: 'CSV এক্সপোর্ট',
+        addRecordTitle: 'নতুন ফ্রড বা বিশ্বস্ত রেকর্ড যোগ করুন',
+        saveRecord: 'সংরক্ষণ করুন',
+        chartRiskDist: 'ঝুঁকির বণ্টন',
+        chartCourierPerf: 'কুরিয়ার নির্ভরযোগ্যতা',
+        tipsTitle: 'অনলাইন বিজনেস সুরক্ষা নীতি',
+        editOwnerBtn: 'তথ্য যোগ / এডিট',
+        ownerAreaLabel: 'এলাকা / লোকেশন',
+        ownerAddressLabel: 'ঠিকানা / হাব',
+        ownerAltLabel: 'সোশ্যাল / বিকল্প যোগাযোগ',
+        ownerLastLabel: 'সর্বশেষ অ্যাক্টিভিটি',
+        ownerNote: 'এই তথ্যগুলো আপনার লোকাল রেজিস্ট্রি ও বিল্ট-ইন ডেমো রেকর্ড থেকে দেখানো হচ্ছে (লাইভ NID বা Truecaller API যুক্ত নয়)।',
+        factorTitle: '৫-ফ্যাক্টর ঝুঁকি বিশ্লেষণ',
+        codCalcTitle: 'COD আর্থিক ঝুঁকি ক্যালকুলেটর',
+        checklistTitle: 'লাইভ কল ভেরিফিকেশন চেকলিস্ট',
+        timelineTitle: 'ঘটনা ও অর্ডার টাইমলাইন',
+        osintTitle: 'অথেনটিক জিরো-এপিআই ভেরিফিকেশন হাব',
+        osintSubtitle: 'রিয়েল পাবলিক DNS চেক এবং WhatsApp, Truecaller, Facebook ও Google-এ সরাসরি এক-ক্লিক যাচাই'
+      }
+    };
+
+    // App State
+    let state = {
+      activeTab: 'scanner',
+      selectedMode: 'auto',
+      lang: 'en',
+      theme: 'dark',
+      regFilter: 'all',
+      records: [],
+      history: [],
+      lastResult: null,
+      lastBulkResults: []
+    };
+
+    let riskChartInstance = null;
+    let courierChartInstance = null;
+
+    /* -------------------- Safe Storage Helpers -------------------- */
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    /* -------------------- Toast & Confirm Modal -------------------- */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-500',
+        error: 'border-rose-500/30 bg-rose-500/15 text-rose-500',
+        info: 'border-blue-500/30 bg-blue-500/15 text-blue-500'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-octagon',
+        info: 'info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto one-card px-4 py-3 flex items-center gap-2.5 text-xs font-semibold border ${colors[type] || colors.info} fade-up`;
+      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="text-slate-800 dark:text-slate-100">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+    }
+
+    /* -------------------- Utilities -------------------- */
+    function replaceIcon(id, iconName, className) {
+      const el = document.getElementById(id);
+      if (!el || !el.parentNode) return;
+      const cls = className !== undefined ? className : (el.getAttribute('class') || '');
+      const i = document.createElement('i');
+      i.id = id;
+      i.setAttribute('data-lucide', iconName);
+      if (cls) i.setAttribute('class', cls);
+      el.parentNode.replaceChild(i, el);
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons({ nodes: [i.parentNode] });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizePhone(input) {
+      let digits = input.replace(/[^\d+]/g, '');
+      if (digits.startsWith('+880')) digits = '0' + digits.slice(4);
+      else if (digits.startsWith('880') && digits.length === 13) digits = '0' + digits.slice(3);
+      return digits;
+    }
+
+    function detectType(raw) {
+      const val = raw.trim();
+      if (state.selectedMode !== 'auto') return state.selectedMode;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return 'email';
+      if (/^(https?:\/\/|www\.)/i.test(val) || /[a-z0-9-]+\.[a-z]{2,}(\/|$)/i.test(val)) {
+        if (!/^[\d+\s\-()]+$/.test(val)) return 'url';
+      }
+      if (/^[\d+\s\-()]{7,18}$/.test(val)) return 'phone';
+      return 'url';
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Report copied to clipboard', 'success')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Report copied to clipboard', 'success'); }
+      catch (e) { showToast('Could not copy automatically', 'error'); }
+      ta.remove();
+    }
+
+    /* -------------------- Core Fraud Analysis Engine -------------------- */
+    function analyzeTarget(rawInput, forcedType = null) {
+      const clean = rawInput.trim();
+      const type = forcedType || detectType(clean);
+      let score = 84;
+      const signals = [];
+      const meta = [];
+      let courierData = null;
+
+      // Normalize key for registry lookup
+      const normKey = type === 'phone' ? normalizePhone(clean) : clean.toLowerCase();
+      const matchedRecord = state.records.find(r => {
+        const rk = r.type === 'phone' ? normalizePhone(r.target) : r.target.toLowerCase();
+        return rk === normKey;
+      });
+
+      if (type === 'phone') {
+        const digits = normalizePhone(clean);
+        const isBD = /^01[3-9]\d{8}$/.test(digits);
+        const prefix = digits.slice(0, 3);
+        const operator = BD_OPERATORS[prefix];
+
+        meta.push({ label: 'Normalized', value: digits || clean });
+        meta.push({ label: 'Region', value: isBD ? 'Bangladesh (+880)' : (digits.length >= 8 ? 'International / Other' : 'Invalid Length') });
+        meta.push({ label: 'Operator', value: operator ? `${operator.name} (${operator.code})` : 'Unknown' });
+
+        if (!isBD) {
+          score -= 22;
+          signals.push({ level: 'warn', title: 'Non-standard BD mobile format', detail: 'Expected 11 digits starting with 013-019.' });
+        } else {
+          signals.push({ level: 'safe', title: 'Valid BD Mobile Number', detail: `Registered prefix belongs to ${operator ? operator.name : 'local carrier'}.` });
+        }
+
+        // Check numeric anomalies
+        if (/(\d)\1{4,}/.test(digits)) {
+          score -= 28;
+          signals.push({ level: 'fraud', title: 'Repeated digit pattern', detail: 'Contains 5+ identical consecutive digits often seen in fake orders.' });
+        }
+        if (/123456|234567|345678|456789|987654/.test(digits)) {
+          score -= 24;
+          signals.push({ level: 'fraud', title: 'Sequential digit pattern', detail: 'Number contains artificial sequential digits.' });
+        }
+
+        if (matchedRecord) {
+          const del = Number(matchedRecord.delivered || 0);
+          const ret = Number(matchedRecord.returned || 0);
+          const total = del + ret;
+          const ratio = total > 0 ? Math.round((del / total) * 100) : 0;
+
+          if (matchedRecord.courierBreakdown && matchedRecord.courierBreakdown.length) {
+            courierData = { total, delivered: del, returned: ret, ratio, breakdown: matchedRecord.courierBreakdown };
+          } else {
+            // Distribute custom registry counts cleanly
+            courierData = {
+              total, delivered: del, returned: ret, ratio,
+              breakdown: [
+                { name: 'Steadfast', delivered: del, returned: ret },
+                { name: 'Pathao', delivered: 0, returned: 0 },
+                { name: 'RedX', delivered: 0, returned: 0 },
+                { name: 'Paperfly', delivered: 0, returned: 0 }
+              ]
+            };
+          }
+
+          if (matchedRecord.status === 'fraud') {
+            score = Math.min(score, total > 0 ? Math.max(8, Math.round(ratio * 0.6)) : 18);
+            signals.unshift({ level: 'fraud', title: 'Flagged in Fraud Registry', detail: matchedRecord.note || 'Reported for fake or refused parcels.' });
+          } else if (matchedRecord.status === 'warning') {
+            score = Math.min(72, Math.max(46, total > 0 ? ratio : 58));
+            signals.unshift({ level: 'warn', title: 'Moderate Risk Record', detail: matchedRecord.note || 'Mixed delivery history found.' });
+          } else {
+            score = Math.max(88, total > 0 ? Math.min(99, Math.max(85, ratio)) : 92);
+            signals.unshift({ level: 'safe', title: 'Trusted Buyer Record', detail: matchedRecord.note || 'Positive verified delivery history.' });
+          }
+        } else {
+          // No saved history — honest neutral state
+          signals.push({ level: 'warn', title: 'No Courier History Found', detail: 'Not yet listed in your local Registry. Confirm via phone call for new COD orders.' });
+          score = isBD ? Math.min(score, 74) : Math.min(score, 48);
+          courierData = {
+            total: 0, delivered: 0, returned: 0, ratio: 0,
+            breakdown: COURIERS.map(name => ({ name, delivered: 0, returned: 0 }))
+          };
+        }
+      } else if (type === 'email') {
+        const parts = clean.toLowerCase().split('@');
+        const user = parts[0] || '';
+        const domain = parts[1] || '';
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean);
+
+        meta.push({ label: 'Domain', value: domain || 'Invalid' });
+        meta.push({ label: 'Local Part', value: user || '—' });
+        meta.push({ label: 'Provider Type', value: DISPOSABLE_DOMAINS.has(domain) ? 'Disposable' : (['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com'].includes(domain) ? 'Major Provider' : 'Custom Domain') });
+
+        if (!isValid) {
+          score = 15;
+          signals.push({ level: 'fraud', title: 'Invalid Email Syntax', detail: 'Address does not match standard email structure.' });
+        } else if (DISPOSABLE_DOMAINS.has(domain)) {
+          score = 14;
+          signals.push({ level: 'fraud', title: 'Disposable Temporary Email', detail: `${domain} is a known burner email service frequently used for fraud.` });
+        } else if (['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'hotmail.com'].includes(domain)) {
+          score = 88;
+          signals.push({ level: 'safe', title: 'Trusted Email Provider', detail: 'Hosted on a verified mainstream email provider.' });
+        } else {
+          score = 72;
+          signals.push({ level: 'warn', title: 'Custom / Less Common Domain', detail: 'Verify business legitimacy if high-value transaction.' });
+        }
+
+        if (/\d{5,}/.test(user) || /(fake|scam|test123|burner)/i.test(user)) {
+          score -= 22;
+          signals.push({ level: 'warn', title: 'Suspicious Username Pattern', detail: 'Contains automated numeric string or risky keywords.' });
+        }
+
+        if (matchedRecord) {
+          if (matchedRecord.status === 'fraud') {
+            score = Math.min(score, 12);
+            signals.unshift({ level: 'fraud', title: 'Blacklisted in Registry', detail: matchedRecord.note || 'Flagged manually.' });
+          } else if (matchedRecord.status === 'safe') {
+            score = Math.max(score, 93);
+            signals.unshift({ level: 'safe', title: 'Whitelisted in Registry', detail: matchedRecord.note || 'Marked trusted manually.' });
+          }
+        }
+      } else {
+        // Social / Website / URL
+        let parsed = null;
+        try {
+          parsed = new URL(/^https?:\/\//i.test(clean) ? clean : 'https://' + clean);
+        } catch (e) {
+          parsed = null;
+        }
+        const host = parsed ? parsed.hostname.toLowerCase() : clean.toLowerCase();
+        const tld = host.split('.').pop() || '';
+        const hasHttpOnly = /^http:\/\//i.test(clean);
+        const isIpHost = /^(\d{1,3}\.){3}\d{1,3}$/.test(host);
+
+        meta.push({ label: 'Host', value: host });
+        meta.push({ label: 'Protocol', value: hasHttpOnly ? 'HTTP (Insecure)' : 'HTTPS' });
+        meta.push({ label: 'TLD', value: '.' + tld });
+
+        if (!parsed) {
+          score = 20;
+          signals.push({ level: 'fraud', title: 'Malformed URL / Contact', detail: 'Could not parse as a valid web address or social link.' });
+        } else {
+          if (hasHttpOnly) {
+            score -= 24;
+            signals.push({ level: 'fraud', title: 'Unencrypted HTTP Link', detail: 'Does not use HTTPS encryption. Avoid entering credentials or OTP.' });
+          } else {
+            signals.push({ level: 'safe', title: 'HTTPS Protocol Detected', detail: 'Transport layer uses secure protocol prefix.' });
+          }
+
+          if (isIpHost) {
+            score -= 40;
+            signals.push({ level: 'fraud', title: 'Direct IP Address Host', detail: 'Phishing links often mask identity using raw IP addresses.' });
+          }
+
+          if (SUSPICIOUS_TLDS.has(tld)) {
+            score -= 28;
+            signals.push({ level: 'fraud', title: `High-Risk TLD (.${tld})`, detail: 'Domain extension frequently abused for scam landing pages.' });
+          }
+
+          const lowerFull = clean.toLowerCase();
+          const hitKeyword = PHISHING_KEYWORDS.find(k => lowerFull.includes(k));
+          if (hitKeyword) {
+            score -= 36;
+            signals.push({ level: 'fraud', title: 'Phishing Keyword Detected', detail: `Contains suspicious lure token "${hitKeyword}".` });
+          }
+
+          if (/^(www\.)?(facebook\.com|fb\.com|instagram\.com|linkedin\.com|wa\.me|t\.me)$/.test(host)) {
+            score = Math.max(score, 85);
+            signals.push({ level: 'safe', title: 'Recognized Social Platform', detail: 'Official social domain verified; still inspect profile age and reviews.' });
+          }
+        }
+
+        if (matchedRecord) {
+          if (matchedRecord.status === 'fraud') {
+            score = Math.min(score, 10);
+            signals.unshift({ level: 'fraud', title: 'Flagged Scam Link', detail: matchedRecord.note || 'Reported in local Registry.' });
+          } else if (matchedRecord.status === 'safe') {
+            score = Math.max(score, 94);
+            signals.unshift({ level: 'safe', title: 'Verified Safe Link', detail: matchedRecord.note || 'Trusted in local Registry.' });
+          }
+        }
+      }
+
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      let status = 'safe';
+      let label = state.lang === 'bn' ? 'সেফ ও নির্ভরযোগ্য' : 'Safe & Trusted';
+      let advice = state.lang === 'bn'
+        ? 'অর্ডারটি নিরাপদ দেখাচ্ছে। আপনি স্বাভাবিকভাবে ক্যাশ অন ডেলিভারি (COD) কনফার্ম করতে পারেন।'
+        : 'Low risk detected. Safe to proceed with standard Cash on Delivery (COD) confirmation.';
+
+      if (score < 45) {
+        status = 'fraud';
+        label = state.lang === 'bn' ? 'উচ্চ ফ্রড ঝুঁকি' : 'High Fraud Risk';
+        advice = state.lang === 'bn'
+          ? 'সতর্কতা: ক্যাশ অন ডেলিভারিতে পার্সেল পাঠাবেন না। সম্পূর্ণ অগ্রিম পেমেন্ট নিশ্চিত করুন অথবা অর্ডার বাতিল করুন।'
+          : 'Do NOT dispatch Cash on Delivery. Require full advance payment or decline this order.';
+      } else if (score < 80) {
+        status = 'warning';
+        label = state.lang === 'bn' ? 'মাঝারি ঝুঁকি / যাচাই করুন' : 'Moderate Risk';
+        advice = state.lang === 'bn'
+          ? 'কাস্টমারকে ফোন করে অর্ডার কনফার্ম করুন এবং পার্সেল পাঠানোর আগে ডেলিভারি চার্জ অগ্রিম নিন।'
+          : 'Call the customer to confirm intent and collect the delivery charge in advance before shipping.';
+      }
+
+      const ownerProfile = (matchedRecord && matchedRecord.owner) ? {
+        name: matchedRecord.owner.name || 'Saved Contact',
+        role: matchedRecord.owner.role || (matchedRecord.status === 'fraud' ? 'Flagged Fraud Entry' : (matchedRecord.status === 'warning' ? 'Moderate Risk Entry' : 'Trusted Buyer')),
+        area: matchedRecord.owner.area || 'Not Specified',
+        address: matchedRecord.owner.address || 'Not Specified',
+        altContact: matchedRecord.owner.altContact || 'Not Available',
+        lastSeen: matchedRecord.owner.lastSeen || matchedRecord.addedAt || '—',
+        tag: matchedRecord.owner.tag || 'LOCAL REGISTRY',
+        registered: true
+      } : (matchedRecord ? {
+        name: matchedRecord.ownerName || 'Saved Registry Entry',
+        role: matchedRecord.note || 'Manually saved in your local Registry',
+        area: matchedRecord.area || 'Not Specified',
+        address: matchedRecord.address || 'Not Specified',
+        altContact: matchedRecord.altContact || 'Not Available',
+        lastSeen: matchedRecord.addedAt || '—',
+        tag: 'LOCAL REGISTRY',
+        registered: true
+      } : {
+        name: type === 'phone' ? 'Unregistered Number' : (type === 'email' ? 'Unknown Email Owner' : 'Unverified Link Owner'),
+        role: type === 'phone'
+          ? `Carrier detected: ${(BD_OPERATORS[normalizePhone(clean).slice(0, 3)] || { name: 'Unknown Operator' }).name}. No owner name saved yet.`
+          : 'No matching profile found in your local Registry.',
+        area: type === 'phone' && /^01[3-9]\d{8}$/.test(normalizePhone(clean)) ? 'Bangladesh (Exact area unknown)' : 'Unknown',
+        address: 'Not Available',
+        altContact: 'Not Available',
+        lastSeen: '—',
+        tag: 'UNREGISTERED',
+        registered: false
+      });
+
+      const courierFactor = (type === 'phone' && courierData && courierData.total > 0)
+        ? courierData.ratio
+        : (matchedRecord ? (matchedRecord.status === 'safe' ? 90 : (matchedRecord.status === 'warning' ? 60 : 18)) : 65);
+      const identityFactor = ownerProfile.registered
+        ? (status === 'safe' ? 92 : (status === 'warning' ? 64 : 24))
+        : 45;
+      const formatFactor = (() => {
+        if (type === 'phone') {
+          const d = normalizePhone(clean);
+          let f = /^01[3-9]\d{8}$/.test(d) ? 92 : 42;
+          if (/(\d)\1{4,}/.test(d)) f -= 40;
+          if (/123456|234567|345678|456789|987654/.test(d)) f -= 35;
+          return Math.max(8, Math.min(100, f));
+        }
+        if (type === 'email') return signals.some(s => s.level === 'fraud') ? 20 : 88;
+        return signals.some(s => s.level === 'fraud') ? 22 : 84;
+      })();
+      const behaviorFactor = matchedRecord
+        ? (matchedRecord.status === 'safe' ? 94 : (matchedRecord.status === 'warning' ? 58 : 16))
+        : 60;
+      const patternFactor = signals.some(s => s.level === 'fraud')
+        ? 18
+        : (signals.some(s => s.level === 'warn') ? 62 : 95);
+
+      const factors = [
+        { label: 'Courier Reliability', value: courierFactor, icon: 'truck' },
+        { label: 'Identity Consistency', value: identityFactor, icon: 'user-check' },
+        { label: 'Format & Carrier', value: formatFactor, icon: 'fingerprint' },
+        { label: 'Behavior & Address', value: behaviorFactor, icon: 'map-pinned' },
+        { label: 'Fraud Pattern Match', value: patternFactor, icon: 'shield-check' }
+      ];
+
+      const incidents = (matchedRecord && Array.isArray(matchedRecord.incidents) && matchedRecord.incidents.length)
+        ? matchedRecord.incidents
+        : (matchedRecord ? [
+            {
+              date: matchedRecord.addedAt || new Date().toISOString().slice(0, 10),
+              type: matchedRecord.status === 'fraud' ? 'fraud' : (matchedRecord.status === 'warning' ? 'warn' : 'safe'),
+              title: matchedRecord.status === 'fraud' ? 'Flagged in Local Registry' : (matchedRecord.status === 'warning' ? 'Marked Moderate Risk' : 'Verified Trusted Entry'),
+              detail: matchedRecord.note || 'Recorded manually by your store.'
+            }
+          ] : []);
+
+      return {
+        target: clean,
+        type,
+        score,
+        status,
+        label,
+        advice,
+        signals,
+        meta,
+        courierData,
+        ownerProfile,
+        factors,
+        incidents,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+    }
+
+    /* -------------------- Render Result View -------------------- */
+    function renderResult(res) {
+      state.lastResult = res;
+      const section = document.getElementById('resultSection');
+      section.classList.remove('hidden');
+
+      const palette = {
+        safe: { color: '#10B981', glow: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25', icon: 'shield-check', adviceBox: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-300', adviceIconWrap: 'bg-emerald-500/20 text-emerald-500' },
+        warning: { color: '#F59E0B', glow: 'bg-amber-500', badge: 'bg-amber-500/15 text-amber-500 border-amber-500/25', icon: 'shield-alert', adviceBox: 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-300', adviceIconWrap: 'bg-amber-500/20 text-amber-500' },
+        fraud: { color: '#EF4444', glow: 'bg-rose-500', badge: 'bg-rose-500/15 text-rose-500 border-rose-500/25', icon: 'shield-x', adviceBox: 'bg-rose-500/10 border-rose-500/25 text-rose-600 dark:text-rose-300', adviceIconWrap: 'bg-rose-500/20 text-rose-500' }
+      }[res.status];
+
+      // Gauge animation
+      const circle = document.getElementById('gaugeCircle');
+      const circumference = 314.16;
+      circle.style.stroke = palette.color;
+      circle.style.strokeDashoffset = circumference - (circumference * res.score) / 100;
+      document.getElementById('scoreValue').textContent = res.score;
+      document.getElementById('verdictGlow').className = `absolute -top-16 -right-16 w-44 h-44 rounded-full blur-3xl opacity-25 pointer-events-none ${palette.glow}`;
+
+      const badge = document.getElementById('verdictBadge');
+      badge.className = `inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-2 border ${palette.badge}`;
+      replaceIcon('verdictIcon', palette.icon, 'w-4 h-4');
+      document.getElementById('verdictLabel').textContent = res.label;
+      document.getElementById('verdictTarget').textContent = res.target;
+      document.getElementById('verdictSummary').textContent = res.signals[0] ? res.signals[0].title : '';
+      document.getElementById('detectedTypeBadge').textContent = res.type.toUpperCase();
+
+      // Meta grid
+      document.getElementById('resultMetaGrid').innerHTML = res.meta.map(m => `
+        <div class="one-surface p-3">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(m.label)}</div>
+          <div class="text-xs font-bold mt-0.5 truncate" title="${escapeHtml(m.value)}">${escapeHtml(m.value)}</div>
+        </div>
+      `).join('');
+
+      // Signals
+      document.getElementById('signalsList').innerHTML = res.signals.map(s => {
+        const sColor = s.level === 'safe' ? 'text-emerald-500 bg-emerald-500/15' : (s.level === 'fraud' ? 'text-rose-500 bg-rose-500/15' : 'text-amber-500 bg-amber-500/15');
+        const sIcon = s.level === 'safe' ? 'check' : (s.level === 'fraud' ? 'x' : 'alert-triangle');
+        return `
+          <div class="one-surface p-3 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-xl ${sColor} flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="${sIcon}" class="w-3.5 h-3.5"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">${escapeHtml(s.title)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(s.detail)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Advice box
+      const adviceBox = document.getElementById('orderAdviceBox');
+      adviceBox.className = `p-4 rounded-[20px] flex items-start gap-3 border ${palette.adviceBox}`;
+      document.getElementById('orderAdviceIconWrap').className = `w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${palette.adviceIconWrap}`;
+      replaceIcon('orderAdviceIcon', res.status === 'safe' ? 'package-check' : (res.status === 'warning' ? 'phone-call' : 'ban'), 'w-5 h-5');
+      document.getElementById('orderAdviceText').textContent = res.advice;
+
+      // Owner Identity Profile Card
+      if (res.ownerProfile) {
+        const op = res.ownerProfile;
+        const initials = op.registered
+          ? op.name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?'
+          : '?';
+        const avStyle = !op.registered
+          ? 'bg-slate-500/15 text-slate-400 border-slate-500/20'
+          : (res.status === 'safe'
+            ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25'
+            : (res.status === 'fraud'
+              ? 'bg-rose-500/15 text-rose-500 border-rose-500/25'
+              : 'bg-amber-500/15 text-amber-500 border-amber-500/25'));
+        const tagStyle = !op.registered
+          ? 'bg-slate-500/15 text-slate-400 border-slate-500/20'
+          : (res.status === 'fraud'
+            ? 'bg-rose-500/15 text-rose-500 border-rose-500/25'
+            : (res.status === 'safe'
+              ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25'
+              : 'bg-amber-500/15 text-amber-500 border-amber-500/25'));
+
+        document.getElementById('ownerAvatar').className = `w-14 h-14 rounded-[20px] border flex items-center justify-center text-lg font-extrabold shrink-0 ${avStyle}`;
+        document.getElementById('ownerAvatar').textContent = initials;
+        document.getElementById('ownerName').textContent = op.name;
+        const tagEl = document.getElementById('ownerSourceBadge');
+        tagEl.className = `text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tagStyle}`;
+        tagEl.textContent = op.tag;
+        document.getElementById('ownerRole').textContent = op.role;
+        document.getElementById('ownerArea').textContent = op.area;
+        document.getElementById('ownerAddress').textContent = op.address;
+        document.getElementById('ownerAltContact').textContent = op.altContact;
+        document.getElementById('ownerLastSeen').textContent = op.lastSeen;
+      }
+
+      // Courier section (phone only)
+      const courierSec = document.getElementById('courierSection');
+      if (res.type === 'phone' && res.courierData) {
+        courierSec.classList.remove('hidden');
+        const cd = res.courierData;
+        document.getElementById('totalParcelsVal').textContent = cd.total;
+        document.getElementById('deliveredParcelsVal').textContent = cd.delivered;
+        document.getElementById('returnedParcelsVal').textContent = cd.returned;
+        document.getElementById('courierOverallRate').textContent = cd.total > 0 ? `${cd.ratio}%` : 'N/A';
+        document.getElementById('overallSuccessBar').style.width = cd.total > 0 ? `${cd.ratio}%` : '0%';
+
+        const pill = document.getElementById('courierOverallPill');
+        if (cd.total === 0) {
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-500/15 text-slate-400 flex items-center gap-1.5';
+        } else if (cd.ratio >= 80) {
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500 flex items-center gap-1.5';
+        } else if (cd.ratio >= 50) {
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-500 flex items-center gap-1.5';
+        } else {
+          pill.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-500/15 text-rose-500 flex items-center gap-1.5';
+        }
+
+        document.getElementById('courierCardsGrid').innerHTML = cd.breakdown.map(c => {
+          const t = c.delivered + c.returned;
+          const r = t > 0 ? Math.round((c.delivered / t) * 100) : 0;
+          const barColor = r >= 80 ? 'bg-emerald-500' : (r >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+          return `
+            <div class="one-surface p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold">${escapeHtml(c.name)}</span>
+                <span class="text-[11px] font-bold ${t === 0 ? 'text-slate-400' : (r >= 80 ? 'text-emerald-500' : (r >= 50 ? 'text-amber-500' : 'text-rose-500'))}">${t > 0 ? r + '%' : '—'}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden mb-2.5">
+                <div class="h-full rounded-full ${t > 0 ? barColor : 'bg-slate-400'}" style="width: ${t > 0 ? r : 0}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Delivered: <strong class="text-emerald-500">${c.delivered}</strong></span>
+                <span>Returned: <strong class="text-rose-500">${c.returned}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        courierSec.classList.add('hidden');
+      }
+
+      // 5-Factor Risk Breakdown
+      if (Array.isArray(res.factors)) {
+        document.getElementById('factorBarsList').innerHTML = res.factors.map(f => {
+          const barCol = f.value >= 80 ? 'bg-emerald-500' : (f.value >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+          const txtCol = f.value >= 80 ? 'text-emerald-500' : (f.value >= 50 ? 'text-amber-500' : 'text-rose-500');
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold flex items-center gap-2 text-slate-700 dark:text-slate-200">
+                  <i data-lucide="${escapeHtml(f.icon)}" class="w-3.5 h-3.5 text-slate-400"></i>
+                  ${escapeHtml(f.label)}
+                </span>
+                <span class="font-extrabold ${txtCol}">${f.value}%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full ${barCol} transition-all duration-700" style="width: ${f.value}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Incident Timeline
+      const tList = document.getElementById('incidentTimelineList');
+      const inc = res.incidents || [];
+      document.getElementById('incidentCountBadge').textContent = `${inc.length} EVENT${inc.length === 1 ? '' : 'S'}`;
+      if (!inc.length) {
+        tList.innerHTML = `<div class="one-surface p-5 text-center text-xs text-slate-400">No recorded incidents or delivery events yet for this contact.</div>`;
+      } else {
+        tList.innerHTML = inc.map(ev => {
+          const dotCls = ev.type === 'safe' ? 'bg-emerald-500 text-white' : (ev.type === 'fraud' ? 'bg-rose-500 text-white' : 'bg-amber-500 text-white');
+          const iconName = ev.type === 'safe' ? 'check' : (ev.type === 'fraud' ? 'x' : 'alert-triangle');
+          return `
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-full ${dotCls} flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="one-surface p-3 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-xs font-bold">${escapeHtml(ev.title)}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">${escapeHtml(ev.date)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(ev.detail)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Reset call checklist & sync COD calculator
+      document.querySelectorAll('.verify-check').forEach(cb => { cb.checked = false; });
+      updateLiveChecklist();
+      updateCodCalculator();
+
+      // Authentic Forensics & One-Click OSINT Links
+      const forensics = computeForensics(res);
+      document.getElementById('forensicsStrip').innerHTML = forensics.map(f => `
+        <div class="one-surface p-3 flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+            <i data-lucide="${escapeHtml(f.icon)}" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(f.label)}</div>
+            <div class="text-xs font-bold mt-0.5 truncate" title="${escapeHtml(f.value)}">${escapeHtml(f.value)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const osintLinks = buildOsintLinks(res);
+      document.getElementById('osintLinksGrid').innerHTML = osintLinks.map(l => `
+        <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="one-surface p-3 hover:border-blue-500/45 transition flex flex-col gap-1.5 group">
+          <div class="w-8 h-8 rounded-xl ${l.color} flex items-center justify-center">
+            <i data-lucide="${escapeHtml(l.icon)}" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs font-bold flex items-center gap-1 group-hover:text-blue-500 transition">
+            <span>${escapeHtml(l.label)}</span>
+            <i data-lucide="external-link" class="w-3 h-3 opacity-60"></i>
+          </div>
+          <div class="text-[10px] text-slate-400 truncate">${escapeHtml(l.sub)}</div>
+        </a>
+      `).join('');
+
+      runPublicDnsLookup(res);
+
+      lucide.createIcons();
+    }
+
+    function updateCodCalculator() {
+      if (!state.lastResult) return;
+      const r = state.lastResult;
+      const orderVal = Math.max(0, Number(document.getElementById('codOrderValue').value || 0));
+      const delFee = Math.max(0, Number(document.getElementById('codDeliveryFee').value || 0));
+      const packCost = 40;
+      const returnLoss = (delFee * 2) + packCost;
+      const riskPct = Math.max(5, Math.min(98, 100 - r.score));
+
+      let advance = 0;
+      let advanceNote = 'Full COD safe';
+      let decision = 'GO';
+      let badgeCls = 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25';
+      let exposure = 'Low financial exposure — ship directly';
+
+      if (r.score < 45) {
+        advance = orderVal > 0 ? orderVal : returnLoss;
+        advanceNote = 'Require 100% advance';
+        decision = 'STOP';
+        badgeCls = 'bg-rose-500/15 text-rose-500 border-rose-500/25';
+        exposure = 'High return loss risk — do not ship COD';
+      } else if (r.score < 80) {
+        advance = returnLoss;
+        advanceNote = '2-way shipping advance';
+        decision = 'CAUTION';
+        badgeCls = 'bg-amber-500/15 text-amber-500 border-amber-500/25';
+        exposure = 'Moderate risk — protect shipping cost first';
+      }
+
+      document.getElementById('codReturnLossVal').textContent = returnLoss.toLocaleString() + ' BDT';
+      document.getElementById('codAdvanceVal').textContent = advance.toLocaleString() + ' BDT';
+      document.getElementById('codAdvanceNote').textContent = advanceNote;
+      document.getElementById('codExposureText').textContent = exposure;
+      document.getElementById('codRiskPct').textContent = riskPct + '%';
+      document.getElementById('codRiskPct').className = `text-sm font-extrabold px-3 py-1 rounded-full ${badgeCls.replace(/border-[^ ]+/g, '')}`;
+      const badge = document.getElementById('codDecisionBadge');
+      badge.textContent = decision;
+      badge.className = `text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border ${badgeCls}`;
+    }
+
+    function updateLiveChecklist() {
+      if (!state.lastResult) return;
+      let delta = 0;
+      document.querySelectorAll('.verify-check:checked').forEach(cb => {
+        delta += Number(cb.dataset.bonus || 0);
+      });
+      const adj = Math.max(0, Math.min(100, state.lastResult.score + delta));
+      const badge = document.getElementById('liveAdjustedScoreBadge');
+      const cls = adj >= 80
+        ? 'bg-emerald-500/15 text-emerald-500'
+        : (adj >= 45 ? 'bg-amber-500/15 text-amber-500' : 'bg-rose-500/15 text-rose-500');
+      badge.className = `text-xs font-extrabold px-3 py-1 rounded-full shrink-0 ${cls}`;
+      badge.textContent = `Live: ${adj}/100`;
+    }
+
+    function computeForensics(res) {
+      const val = res.target.trim();
+      if (res.type === 'phone') {
+        const digits = normalizePhone(val);
+        const onlyDigits = digits.replace(/\D/g, '');
+        const uniqueDigits = new Set(onlyDigits.split('')).size;
+        const diversity = onlyDigits.length ? Math.round((uniqueDigits / onlyDigits.length) * 100) : 0;
+        const isBD = /^01[3-9]\d{8}$/.test(digits);
+        const e164 = isBD ? ('+88' + digits) : digits;
+        const hasRepeat = /(\d)\1{4,}/.test(onlyDigits);
+        const hasSeq = /123456|234567|345678|456789|987654/.test(onlyDigits);
+        return [
+          { label: 'E.164 Format', value: e164, icon: 'phone-call' },
+          { label: 'Digit Diversity', value: diversity + '% (' + uniqueDigits + ' uniq)', icon: 'hash' },
+          { label: 'Fake Pattern', value: (hasRepeat || hasSeq) ? 'Detected' : 'Clean', icon: 'shield-check' },
+          { label: 'Length Check', value: isBD ? '11 Digits (Valid BD)' : (onlyDigits.length + ' Digits'), icon: 'ruler' }
+        ];
+      }
+      if (res.type === 'email') {
+        const parts = val.toLowerCase().split('@');
+        const user = parts[0] || '';
+        const domain = parts[1] || '';
+        const digitRatio = user.length ? Math.round(((user.match(/\d/g) || []).length / user.length) * 100) : 0;
+        return [
+          { label: 'Domain', value: domain || 'Invalid', icon: 'globe' },
+          { label: 'Disposable', value: DISPOSABLE_DOMAINS.has(domain) ? 'Yes (High Risk)' : 'No', icon: 'mail-warning' },
+          { label: 'Digit Ratio', value: digitRatio + '% in name', icon: 'percent' },
+          { label: 'Syntax', value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) ? 'RFC Valid' : 'Invalid', icon: 'check-circle-2' }
+        ];
+      }
+      let host = val;
+      try { host = new URL(/^https?:\/\//i.test(val) ? val : 'https://' + val).hostname; } catch (e) {}
+      const parts = host.split('.');
+      const tld = parts[parts.length - 1] || '';
+      return [
+        { label: 'Hostname', value: host, icon: 'globe' },
+        { label: 'HTTPS TLS', value: /^http:\/\//i.test(val) ? 'Missing (HTTP)' : 'Enabled', icon: 'lock' },
+        { label: 'TLD Risk', value: SUSPICIOUS_TLDS.has(tld) ? 'High (.' + tld + ')' : 'Normal (.' + tld + ')', icon: 'alert-triangle' },
+        { label: 'Subdomains', value: Math.max(0, parts.length - 2) + ' level(s)', icon: 'layers' }
+      ];
+    }
+
+    function buildOsintLinks(res) {
+      const val = res.target.trim();
+      if (res.type === 'phone') {
+        const digits = normalizePhone(val);
+        const intl = /^01[3-9]\d{8}$/.test(digits) ? ('88' + digits) : digits.replace(/\D/g, '');
+        const q = encodeURIComponent(`"${digits}"`);
+        const qFraud = encodeURIComponent(`"${digits}" (fraud OR scam OR fake OR প্রতারণা OR ফ্রড)`);
+        const qCourier = encodeURIComponent(`"${digits}" (steadfast OR pathao OR redx OR courier)`);
+        return [
+          { label: 'WhatsApp', sub: 'Check DP/Active', icon: 'message-circle', color: 'text-emerald-500 bg-emerald-500/10', url: `https://wa.me/${intl}` },
+          { label: 'Truecaller', sub: 'Caller ID Web', icon: 'phone-forwarded', color: 'text-blue-500 bg-blue-500/10', url: `https://www.truecaller.com/search/bd/${encodeURIComponent(digits)}` },
+          { label: 'Facebook', sub: 'Profile/Posts', icon: 'users', color: 'text-indigo-500 bg-indigo-500/10', url: `https://www.facebook.com/search/top?q=${encodeURIComponent(digits)}` },
+          { label: 'Google Scam', sub: 'Fraud Reports', icon: 'shield-alert', color: 'text-rose-500 bg-rose-500/10', url: `https://www.google.com/search?q=${qFraud}` },
+          { label: 'Courier Web', sub: 'Public Mentions', icon: 'truck', color: 'text-amber-500 bg-amber-500/10', url: `https://www.google.com/search?q=${qCourier}` },
+          { label: 'Google Exact', sub: 'Any Listing', icon: 'search', color: 'text-slate-600 dark:text-slate-300 bg-slate-500/10', url: `https://www.google.com/search?q=${q}` }
+        ];
+      }
+      if (res.type === 'email') {
+        const domain = (val.split('@')[1] || '').toLowerCase();
+        return [
+          { label: 'Google Email', sub: 'Public Leaks', icon: 'search', color: 'text-blue-500 bg-blue-500/10', url: `https://www.google.com/search?q=${encodeURIComponent('"' + val + '"')}` },
+          { label: 'Scam Check', sub: 'Fraud Reports', icon: 'shield-alert', color: 'text-rose-500 bg-rose-500/10', url: `https://www.google.com/search?q=${encodeURIComponent('"' + val + '" scam OR fraud')}` },
+          { label: 'Domain WHOIS', sub: 'Age & Owner', icon: 'globe', color: 'text-indigo-500 bg-indigo-500/10', url: `https://who.is/whois/${encodeURIComponent(domain)}` },
+          { label: 'MXToolbox', sub: 'Mail Server', icon: 'server', color: 'text-emerald-500 bg-emerald-500/10', url: `https://mxtoolbox.com/SuperTool.aspx?action=mx%3a${encodeURIComponent(domain)}` }
+        ];
+      }
+      let host = val;
+      try { host = new URL(/^https?:\/\//i.test(val) ? val : 'https://' + val).hostname; } catch (e) {}
+      return [
+        { label: 'Safe Browsing', sub: 'Google Report', icon: 'shield-check', color: 'text-emerald-500 bg-emerald-500/10', url: `https://transparencyreport.google.com/safe-browsing/search?url=${encodeURIComponent(val)}` },
+        { label: 'WHOIS Lookup', sub: 'Domain Age', icon: 'globe', color: 'text-blue-500 bg-blue-500/10', url: `https://who.is/whois/${encodeURIComponent(host)}` },
+        { label: 'VirusTotal', sub: 'Malware Scan', icon: 'scan', color: 'text-indigo-500 bg-indigo-500/10', url: `https://www.virustotal.com/gui/domain/${encodeURIComponent(host)}` },
+        { label: 'Google Scam', sub: 'Review Check', icon: 'shield-alert', color: 'text-rose-500 bg-rose-500/10', url: `https://www.google.com/search?q=${encodeURIComponent('"' + host + '" scam OR fake')}` }
+      ];
+    }
+
+    async function runPublicDnsLookup(res) {
+      const box = document.getElementById('liveDnsResultBox');
+      const badge = document.getElementById('liveDnsBadge');
+      const title = document.getElementById('liveDnsTitle');
+      const detail = document.getElementById('liveDnsDetail');
+      const iconWrap = document.getElementById('liveDnsIconWrap');
+      const icon = document.getElementById('liveDnsIcon');
+
+      if (res.type === 'phone') {
+        box.classList.add('hidden');
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/20 flex items-center gap-1.5';
+        badge.innerHTML = '<i data-lucide="cpu" class="w-3 h-3"></i><span>LOCAL + OSINT</span>';
+        lucide.createIcons({ nodes: [badge] });
+        return;
+      }
+
+      let domain = '';
+      let recordType = 'MX';
+      if (res.type === 'email') {
+        domain = (res.target.split('@')[1] || '').trim().toLowerCase();
+        recordType = 'MX';
+      } else {
+        try { domain = new URL(/^https?:\/\//i.test(res.target) ? res.target : 'https://' + res.target).hostname; }
+        catch (e) { domain = res.target; }
+        recordType = 'A';
+      }
+      if (!domain || !domain.includes('.')) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      title.textContent = `Checking live ${recordType} record for ${domain}...`;
+      detail.textContent = 'Public Cloudflare DNS-over-HTTPS (no API key required)';
+      iconWrap.className = 'w-8 h-8 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0';
+      replaceIcon('liveDnsIcon', 'loader', 'w-4 h-4 animate-spin');
+      badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-500 border border-blue-500/20 flex items-center gap-1.5';
+      badge.innerHTML = '<i data-lucide="radio" class="w-3 h-3"></i><span>LIVE DNS</span>';
+      lucide.createIcons({ nodes: [box, badge] });
+
+      try {
+        const resp = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${recordType}`, {
+          headers: { 'Accept': 'application/dns-json' }
+        });
+        if (!resp.ok) throw new Error('DNS query failed');
+        const data = await resp.json();
+        const answers = Array.isArray(data.Answer) ? data.Answer : [];
+        if (answers.length > 0) {
+          iconWrap.className = 'w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0';
+          replaceIcon('liveDnsIcon', 'check-circle-2', 'w-4 h-4');
+          title.textContent = recordType === 'MX' ? `Valid Mail Server Found (${answers.length} MX)` : `Domain Actively Resolves (${answers.length} A)`;
+          detail.textContent = answers.slice(0, 2).map(a => a.data).join(' | ');
+          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 flex items-center gap-1.5';
+          badge.innerHTML = '<i data-lucide="wifi" class="w-3 h-3"></i><span>VERIFIED LIVE</span>';
+        } else {
+          iconWrap.className = 'w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0';
+          replaceIcon('liveDnsIcon', 'x-circle', 'w-4 h-4');
+          title.textContent = recordType === 'MX' ? 'No Mail Server (MX) Found — High Fake Risk' : 'Domain Does Not Resolve (Dead / Invalid)';
+          detail.textContent = `DNS status ${data.Status} for ${domain}.`;
+          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-500 border border-rose-500/20 flex items-center gap-1.5';
+          badge.innerHTML = '<i data-lucide="alert-triangle" class="w-3 h-3"></i><span>DNS FAILED</span>';
+        }
+      } catch (e) {
+        iconWrap.className = 'w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0';
+        replaceIcon('liveDnsIcon', 'wifi-off', 'w-4 h-4');
+        title.textContent = 'Live DNS Check Unavailable Offline';
+        detail.textContent = 'Use the MXToolbox or WHOIS lookup button below to inspect directly.';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/20 flex items-center gap-1.5';
+        badge.innerHTML = '<i data-lucide="wifi-off" class="w-3 h-3"></i><span>OFFLINE</span>';
+      }
+      lucide.createIcons({ nodes: [box, badge] });
+    }
+
+    function runScan(raw) {
+      const value = (raw || document.getElementById('scanInput').value).trim();
+      if (!value) {
+        showToast('Enter a phone number, email, or link first', 'error');
+        return;
+      }
+      document.getElementById('scanInput').value = value;
+      document.getElementById('clearInputBtn').classList.remove('hidden');
+
+      const overlay = document.getElementById('scanSweepOverlay');
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        const res = analyzeTarget(value);
+        renderResult(res);
+
+        // Push to history (max 30)
+        state.history.unshift({
+          target: res.target,
+          type: res.type,
+          score: res.score,
+          status: res.status,
+          timestamp: res.timestamp
+        });
+        if (state.history.length > 30) state.history = state.history.slice(0, 30);
+        safeSave(STORAGE_KEY_HISTORY, state.history);
+        updateKpis();
+        renderHistory();
+        if (state.activeTab === 'analytics') renderCharts();
+      }, 360);
+    }
+
+    /* -------------------- Render KPIs, History & Registry -------------------- */
+    function updateKpis() {
+      document.getElementById('kpiTotalScans').textContent = state.history.length;
+      document.getElementById('kpiSafeCount').textContent = state.history.filter(h => h.status === 'safe').length;
+      document.getElementById('kpiFraudCount').textContent = state.history.filter(h => h.status === 'fraud').length;
+      document.getElementById('kpiRegistryCount').textContent = state.records.length;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('recentHistoryList');
+      if (!state.history.length) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">No checks yet. Run a scan or click a Demo Sample above.</div>`;
+        return;
+      }
+      list.innerHTML = state.history.slice(0, 8).map(h => {
+        const badgeClass = h.status === 'safe' ? 'bg-emerald-500/15 text-emerald-500' : (h.status === 'fraud' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500');
+        const iconName = h.type === 'phone' ? 'phone' : (h.type === 'email' ? 'mail' : 'globe');
+        return `
+          <button type="button" data-rescan="${escapeHtml(h.target)}" class="w-full one-surface px-4 py-3 flex items-center justify-between gap-3 hover:border-blue-500/35 transition text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                <i data-lucide="${iconName}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(h.target)}</div>
+                <div class="text-[11px] text-slate-400 uppercase">${escapeHtml(h.type)} &bull; ${escapeHtml(h.timestamp)}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${badgeClass}">${h.score}/100</span>
+          </button>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-rescan]').forEach(btn => {
+        btn.addEventListener('click', () => runScan(btn.dataset.rescan));
+      });
+      lucide.createIcons({ nodes: [list] });
+    }
+
+    function renderRegistry() {
+      const q = (document.getElementById('regSearch').value || '').trim().toLowerCase();
+      const filtered = state.records.filter(r => {
+        const matchFilter = state.regFilter === 'all' || r.status === state.regFilter;
+        const matchQ = !q || r.target.toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q);
+        return matchFilter && matchQ;
+      });
+      const list = document.getElementById('registryList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No matching records found.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(r => {
+        const color = r.status === 'safe' ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/20' : (r.status === 'fraud' ? 'bg-rose-500/15 text-rose-500 border-rose-500/20' : 'bg-amber-500/15 text-amber-500 border-amber-500/20');
+        const total = (Number(r.delivered || 0) + Number(r.returned || 0));
+        const ratio = total > 0 ? Math.round((Number(r.delivered || 0) / total) * 100) + '%' : 'N/A';
+        return `
+          <div class="one-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold break-all">${escapeHtml(r.target)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${color}">${escapeHtml(r.status)}</span>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase">${escapeHtml(r.type)}</span>
+              </div>
+              ${(r.owner && r.owner.name) ? `<div class="text-xs font-semibold text-blue-500 dark:text-blue-400 mt-1 flex flex-wrap items-center gap-2"><span>${escapeHtml(r.owner.name)}</span>${r.owner.area ? `<span class="text-slate-400 font-normal">&bull; ${escapeHtml(r.owner.area)}</span>` : ''}</div>` : ''}
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(r.note || 'No notes added.')}</p>
+              <div class="text-[11px] text-slate-400 mt-1.5 flex flex-wrap gap-3">
+                <span>Delivered: <strong class="text-emerald-500">${Number(r.delivered || 0)}</strong></span>
+                <span>Returned: <strong class="text-rose-500">${Number(r.returned || 0)}</strong></span>
+                <span>Success: <strong>${ratio}</strong></span>
+                <span>Added: ${escapeHtml(r.addedAt || '—')}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-check-rec="${escapeHtml(r.target)}" class="px-3 py-2 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 flex items-center gap-1 transition">
+                <i data-lucide="scan-search" class="w-3.5 h-3.5"></i> Check
+              </button>
+              <button type="button" data-del-rec="${escapeHtml(r.id)}" class="w-9 h-9 rounded-full bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 flex items-center justify-center transition" aria-label="Delete record">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-check-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab('scanner');
+          runScan(btn.dataset.checkRec);
+        });
+      });
+      list.querySelectorAll('[data-del-rec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          askConfirm('Delete Record', 'Remove this entry from your local Registry?', () => {
+            state.records = state.records.filter(r => r.id !== btn.dataset.delRec);
+            safeSave(STORAGE_KEY_RECORDS, state.records);
+            updateKpis();
+            renderRegistry();
+            showToast('Record removed', 'info');
+          });
+        });
+      });
+      lucide.createIcons({ nodes: [list] });
+    }
+
+    function upsertQuickRecord(target, type, status, note) {
+      const norm = type === 'phone' ? normalizePhone(target) : target.toLowerCase();
+      const existing = state.records.find(r => (r.type === 'phone' ? normalizePhone(r.target) : r.target.toLowerCase()) === norm);
+      if (existing) {
+        existing.status = status;
+        existing.note = note || existing.note;
+        if (status === 'fraud') existing.returned = Number(existing.returned || 0) + 1;
+        if (status === 'safe') existing.delivered = Number(existing.delivered || 0) + 1;
+      } else {
+        state.records.unshift({
+          id: 'rec-' + Date.now(),
+          target: type === 'phone' ? norm : target,
+          type,
+          status,
+          delivered: status === 'safe' ? 1 : 0,
+          returned: status === 'fraud' ? 1 : 0,
+          note: note || (status === 'fraud' ? 'Flagged directly from Scanner.' : 'Marked safe from Scanner.'),
+          addedAt: new Date().toISOString().slice(0, 10)
+        });
+      }
+      safeSave(STORAGE_KEY_RECORDS, state.records);
+      updateKpis();
+      renderRegistry();
+      runScan(target);
+      showToast(status === 'fraud' ? 'Added to Fraud Registry' : 'Marked as Trusted Safe', status === 'fraud' ? 'error' : 'success');
+    }
+
+    /* -------------------- Charts (Analytics Tab) -------------------- */
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#CBD5E1' : '#334155';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.07)';
+
+      const safeTotal = state.records.filter(r => r.status === 'safe').length;
+      const warnTotal = state.records.filter(r => r.status === 'warning').length;
+      const fraudTotal = state.records.filter(r => r.status === 'fraud').length;
+
+      if (riskChartInstance) riskChartInstance.destroy();
+      const ctx1 = document.getElementById('riskChart').getContext('2d');
+      riskChartInstance = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Safe', 'Moderate', 'Fraud Risk'],
+          datasets: [{
+            data: [safeTotal, warnTotal, fraudTotal],
+            backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+            borderWidth: 0,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 12, weight: '600' }, padding: 18 } }
+          }
+        }
+      });
+
+      // Aggregate courier totals from registry
+      const courierTotals = {};
+      COURIERS.forEach(c => { courierTotals[c] = { del: 0, ret: 0 }; });
+      state.records.forEach(r => {
+        if (Array.isArray(r.courierBreakdown)) {
+          r.courierBreakdown.forEach(b => {
+            if (!courierTotals[b.name]) courierTotals[b.name] = { del: 0, ret: 0 };
+            courierTotals[b.name].del += Number(b.delivered || 0);
+            courierTotals[b.name].ret += Number(b.returned || 0);
+          });
+        }
+      });
+
+      if (courierChartInstance) courierChartInstance.destroy();
+      const ctx2 = document.getElementById('courierChart').getContext('2d');
+      courierChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: COURIERS,
+          datasets: [
+            { label: 'Delivered', data: COURIERS.map(c => courierTotals[c].del), backgroundColor: '#10B981', borderRadius: 8 },
+            { label: 'Returned', data: COURIERS.map(c => courierTotals[c].ret), backgroundColor: '#EF4444', borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Inter', size: 12, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    /* -------------------- Navigation, Theme & Language -------------------- */
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      const titles = I18N[state.lang].pageTitles[tabId];
+      document.getElementById('pageTitle').textContent = titles[0];
+      document.getElementById('pageSubtitle').textContent = titles[1];
+
+      if (tabId === 'analytics') renderCharts();
+      if (tabId === 'database') renderRegistry();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        replaceIcon('themeIcon', 'sun', 'w-4 h-4 text-amber-400');
+      } else {
+        html.classList.remove('dark');
+        replaceIcon('themeIcon', 'moon', 'w-4 h-4 text-slate-600');
+      }
+      safeSave(STORAGE_KEY_THEME, theme);
+      lucide.createIcons();
+      if (state.activeTab === 'analytics') renderCharts();
+    }
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      safeSave(STORAGE_KEY_LANG, lang);
+      document.getElementById('langLabel').textContent = lang === 'en' ? 'BN' : 'EN';
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const titles = dict.pageTitles[state.activeTab];
+      document.getElementById('pageTitle').textContent = titles[0];
+      document.getElementById('pageSubtitle').textContent = titles[1];
+      if (state.lastResult) {
+        const refreshed = analyzeTarget(state.lastResult.target, state.lastResult.type);
+        renderResult(refreshed);
+      }
+    }
+
+    /* -------------------- Event Bindings -------------------- */
+    function init() {
+      state.records = safeLoad(STORAGE_KEY_RECORDS, DEFAULT_RECORDS);
+      // Merge demo owner metadata into existing default records if missing
+      DEFAULT_RECORDS.forEach(def => {
+        const match = state.records.find(r => r.id === def.id);
+        if (match && !match.owner && def.owner) match.owner = def.owner;
+        if (match && !match.incidents && def.incidents) match.incidents = def.incidents;
+        if (match && !match.courierBreakdown && def.courierBreakdown) match.courierBreakdown = def.courierBreakdown;
+      });
+      safeSave(STORAGE_KEY_RECORDS, state.records);
+      state.history = safeLoad(STORAGE_KEY_HISTORY, []);
+      state.theme = safeLoad(STORAGE_KEY_THEME, 'dark');
+      state.lang = safeLoad(STORAGE_KEY_LANG, 'en');
+
+      applyTheme(state.theme);
+      applyLanguage(state.lang);
+      updateKpis();
+      renderHistory();
+      renderRegistry();
+
+      // Nav tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Theme & Language
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+      document.getElementById('langToggle').addEventListener('click', () => {
+        applyLanguage(state.lang === 'en' ? 'bn' : 'en');
+      });
+
+      // Mode chips
+      document.querySelectorAll('.type-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.selectedMode = chip.dataset.type;
+          const icons = { auto: 'search', phone: 'phone', email: 'mail', url: 'globe' };
+          const placeholders = {
+            auto: 'Enter 01XXXXXXXXX, email, or link...',
+            phone: 'Enter BD mobile number (e.g. 01711223344)',
+            email: 'Enter email address (e.g. user@domain.com)',
+            url: 'Enter website or social link (https://...)'
+          };
+          replaceIcon('inputTypeIcon', icons[state.selectedMode], 'w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none');
+          document.getElementById('scanInput').placeholder = placeholders[state.selectedMode];
+          lucide.createIcons();
+        });
+      });
+
+      // Scan form
+      const scanInput = document.getElementById('scanInput');
+      const clearBtn = document.getElementById('clearInputBtn');
+      scanInput.addEventListener('input', () => {
+        clearBtn.classList.toggle('hidden', !scanInput.value.trim());
+      });
+      clearBtn.addEventListener('click', () => {
+        scanInput.value = '';
+        clearBtn.classList.add('hidden');
+        scanInput.focus();
+      });
+      document.getElementById('scanForm').addEventListener('submit', e => {
+        e.preventDefault();
+        runScan(scanInput.value);
+      });
+
+      // Sample pills
+      document.querySelectorAll('.sample-pill').forEach(pill => {
+        pill.addEventListener('click', () => runScan(pill.dataset.sample));
+      });
+
+      // Result action buttons
+      document.getElementById('btnEditOwnerInfo').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        const r = state.lastResult;
+        const norm = r.type === 'phone' ? normalizePhone(r.target) : r.target.toLowerCase();
+        const existing = state.records.find(rec => (rec.type === 'phone' ? normalizePhone(rec.target) : rec.target.toLowerCase()) === norm);
+        switchTab('database');
+        document.getElementById('regTarget').value = r.target;
+        document.getElementById('regStatus').value = existing ? existing.status : (r.status === 'safe' ? 'safe' : (r.status === 'warning' ? 'warning' : 'fraud'));
+        document.getElementById('regDelivered').value = existing ? (existing.delivered || 0) : 0;
+        document.getElementById('regReturned').value = existing ? (existing.returned || 0) : 0;
+        document.getElementById('regNote').value = existing ? (existing.note || '') : '';
+        document.getElementById('regOwnerName').value = (existing && existing.owner && existing.owner.name) ? existing.owner.name : '';
+        document.getElementById('regArea').value = (existing && existing.owner && existing.owner.area) ? existing.owner.area : '';
+        document.getElementById('regAddress').value = (existing && existing.owner && existing.owner.address) ? existing.owner.address : '';
+        document.getElementById('regAltContact').value = (existing && existing.owner && existing.owner.altContact) ? existing.owner.altContact : '';
+        document.getElementById('regOwnerName').focus();
+      });
+
+      document.getElementById('codOrderValue').addEventListener('input', updateCodCalculator);
+      document.getElementById('codDeliveryFee').addEventListener('input', updateCodCalculator);
+      document.querySelectorAll('.verify-check').forEach(cb => cb.addEventListener('change', updateLiveChecklist));
+
+      document.getElementById('btnCopyReport').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        const r = state.lastResult;
+        const ownerLine = r.ownerProfile ? `\nOwner: ${r.ownerProfile.name} (${r.ownerProfile.area})` : '';
+        const ratioLine = (r.courierData && r.courierData.total > 0) ? `\nDelivery Ratio: ${r.courierData.ratio}% (${r.courierData.delivered}/${r.courierData.total})` : '';
+        const text = `VeriShield Fraud Report\nTarget: ${r.target}\nType: ${r.type.toUpperCase()}${ownerLine}${ratioLine}\nTrust Score: ${r.score}/100 (${r.label})\nAdvice: ${r.advice}`;
+        copyText(text);
+      });
+      document.getElementById('btnSaveFraud').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        upsertQuickRecord(state.lastResult.target, state.lastResult.type, 'fraud', 'Flagged from Scanner quick action.');
+      });
+      document.getElementById('btnMarkSafe').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        upsertQuickRecord(state.lastResult.target, state.lastResult.type, 'safe', 'Verified trusted buyer from Scanner.');
+      });
+
+      // Clear history
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        if (!state.history.length) return;
+        askConfirm('Clear History', 'Delete all recent scan logs?', () => {
+          state.history = [];
+          safeSave(STORAGE_KEY_HISTORY, state.history);
+          updateKpis();
+          renderHistory();
+          showToast('Scan history cleared', 'info');
+        });
+      });
+
+      // Bulk Check
+      document.getElementById('bulkLoadSamplesBtn').addEventListener('click', () => {
+        document.getElementById('bulkTextarea').value = [
+          '01711223344',
+          '01999887766',
+          '01844556677',
+          '01533445566',
+          'fakebuyer@mailinator.com',
+          'http://bkash-free-bonus.xyz/login'
+        ].join('\n');
+      });
+
+      document.getElementById('bulkRunBtn').addEventListener('click', () => {
+        const lines = document.getElementById('bulkTextarea').value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+          showToast('Paste at least one contact to scan', 'error');
+          return;
+        }
+        state.lastBulkResults = lines.map(line => analyzeTarget(line));
+        const safeC = state.lastBulkResults.filter(r => r.status === 'safe').length;
+        const warnC = state.lastBulkResults.filter(r => r.status === 'warning').length;
+        const fraudC = state.lastBulkResults.filter(r => r.status === 'fraud').length;
+
+        document.getElementById('bulkSafeCount').textContent = safeC;
+        document.getElementById('bulkWarnCount').textContent = warnC;
+        document.getElementById('bulkFraudCount').textContent = fraudC;
+        document.getElementById('bulkResultsCard').classList.remove('hidden');
+        document.getElementById('bulkExportCsvBtn').classList.remove('hidden');
+
+        const tbody = document.getElementById('bulkTableBody');
+        tbody.innerHTML = state.lastBulkResults.map(r => {
+          const pill = r.status === 'safe' ? 'bg-emerald-500/15 text-emerald-500' : (r.status === 'fraud' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500');
+          const ratioText = (r.courierData && r.courierData.total > 0) ? `${r.courierData.ratio}% (${r.courierData.delivered}/${r.courierData.total})` : '—';
+          return `
+            <tr>
+              <td class="py-3 px-2 font-semibold break-all">${escapeHtml(r.target)}</td>
+              <td class="py-3 px-2 uppercase text-[11px] text-slate-400">${escapeHtml(r.type)}</td>
+              <td class="py-3 px-2 font-bold">${r.score}</td>
+              <td class="py-3 px-2"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pill}">${escapeHtml(r.status.toUpperCase())}</span></td>
+              <td class="py-3 px-2 text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ratioText)}</td>
+              <td class="py-3 px-2 text-right">
+                <button type="button" data-bulk-open="${escapeHtml(r.target)}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-500 hover:bg-blue-500/25 transition">Details</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        tbody.querySelectorAll('[data-bulk-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            switchTab('scanner');
+            runScan(btn.dataset.bulkOpen);
+          });
+        });
+        showToast(`Scanned ${state.lastBulkResults.length} contacts`, 'success');
+      });
+
+      document.getElementById('bulkExportCsvBtn').addEventListener('click', () => {
+        if (!state.lastBulkResults.length) return;
+        const header = 'Target,Type,Score,Status,Delivered,Returned\n';
+        const rows = state.lastBulkResults.map(r => {
+          const del = r.courierData ? r.courierData.delivered : 0;
+          const ret = r.courierData ? r.courierData.returned : 0;
+          return `"${r.target.replace(/"/g, '""')}",${r.type},${r.score},${r.status},${del},${ret}`;
+        }).join('\n');
+        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'verishield_bulk_report.csv';
+        a.click();
+        showToast('CSV exported', 'success');
+      });
+
+      // Registry Form
+      document.getElementById('registryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const target = document.getElementById('regTarget').value.trim();
+        if (!target) return;
+        const type = detectType(target);
+        const status = document.getElementById('regStatus').value;
+        const delivered = Math.max(0, Number(document.getElementById('regDelivered').value || 0));
+        const returned = Math.max(0, Number(document.getElementById('regReturned').value || 0));
+        const note = document.getElementById('regNote').value.trim();
+        const ownerName = document.getElementById('regOwnerName').value.trim();
+        const area = document.getElementById('regArea').value.trim();
+        const address = document.getElementById('regAddress').value.trim();
+        const altContact = document.getElementById('regAltContact').value.trim();
+        const normTarget = type === 'phone' ? normalizePhone(target) : target;
+        const existingIdx = state.records.findIndex(r => (r.type === 'phone' ? normalizePhone(r.target) : r.target.toLowerCase()) === normTarget.toLowerCase());
+        const recordPayload = {
+          id: existingIdx >= 0 ? state.records[existingIdx].id : ('rec-' + Date.now()),
+          target: normTarget,
+          type,
+          status,
+          delivered,
+          returned,
+          note,
+          addedAt: new Date().toISOString().slice(0, 10),
+          owner: (ownerName || area || address || altContact) ? {
+            name: ownerName || 'Saved Contact',
+            role: status === 'fraud' ? 'Flagged Fraud Entry' : (status === 'warning' ? 'Moderate Risk Entry' : 'Trusted Buyer'),
+            area: area || 'Not Specified',
+            address: address || 'Not Specified',
+            altContact: altContact || 'Not Available',
+            lastSeen: new Date().toISOString().slice(0, 10),
+            tag: 'LOCAL REGISTRY'
+          } : (existingIdx >= 0 ? state.records[existingIdx].owner : undefined)
+        };
+        if (existingIdx >= 0) {
+          recordPayload.courierBreakdown = state.records[existingIdx].courierBreakdown;
+          state.records[existingIdx] = recordPayload;
+        } else {
+          state.records.unshift(recordPayload);
+        }
+        safeSave(STORAGE_KEY_RECORDS, state.records);
+        e.target.reset();
+        updateKpis();
+        renderRegistry();
+        showToast('Record saved to local Registry', 'success');
+      });
+
+      // Registry search & filter
+      document.getElementById('regSearch').addEventListener('input', renderRegistry);
+      document.querySelectorAll('.reg-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.reg-filter-btn').forEach(b => {
+            b.className = 'reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold one-surface text-slate-500 dark:text-slate-300 transition';
+          });
+          btn.className = 'reg-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white transition';
+          state.regFilter = btn.dataset.regfilter;
+          renderRegistry();
+        });
+      });
+
+      // Export / Import JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'verishield_registry.json';
+        a.click();
+        showToast('Registry JSON exported', 'success');
+      });
+      document.getElementById('importCsvInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const lines = String(ev.target.result || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error('Empty CSV');
+            const headers = lines[0].toLowerCase().split(',').map(h => h.replace(/"/g, '').trim());
+            const phoneIdx = headers.findIndex(h => /phone|mobile|number|contact/.test(h));
+            const statusIdx = headers.findIndex(h => /status|state|result|verdict/.test(h));
+            const nameIdx = headers.findIndex(h => /name|customer|buyer/.test(h));
+            const areaIdx = headers.findIndex(h => /area|city|address|district/.test(h));
+            const noteIdx = headers.findIndex(h => /note|reason|comment/.test(h));
+            if (phoneIdx === -1) throw new Error('No phone column found');
+
+            let imported = 0;
+            lines.slice(1).forEach(line => {
+              const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+              const rawPhone = cols[phoneIdx] || '';
+              if (!rawPhone) return;
+              const norm = normalizePhone(rawPhone);
+              const rawStatus = (statusIdx >= 0 ? cols[statusIdx] : '').toLowerCase();
+              const isReturned = /return|cancel|fail|fake|fraud|reject/.test(rawStatus);
+              const isDelivered = /deliver|success|paid|complete|safe/.test(rawStatus);
+              const existing = state.records.find(r => r.type === 'phone' && normalizePhone(r.target) === norm);
+              if (existing) {
+                if (isReturned) existing.returned = Number(existing.returned || 0) + 1;
+                if (isDelivered) existing.delivered = Number(existing.delivered || 0) + 1;
+                const tot = Number(existing.delivered || 0) + Number(existing.returned || 0);
+                const ratio = tot > 0 ? Math.round((Number(existing.delivered || 0) / tot) * 100) : 50;
+                existing.status = ratio >= 80 ? 'safe' : (ratio >= 50 ? 'warning' : 'fraud');
+              } else {
+                state.records.unshift({
+                  id: 'csv-' + Date.now() + '-' + imported,
+                  target: norm,
+                  type: 'phone',
+                  status: isReturned ? 'fraud' : (isDelivered ? 'safe' : 'warning'),
+                  delivered: isDelivered ? 1 : 0,
+                  returned: isReturned ? 1 : 0,
+                  note: noteIdx >= 0 && cols[noteIdx] ? cols[noteIdx] : 'Imported from courier CSV report.',
+                  addedAt: new Date().toISOString().slice(0, 10),
+                  owner: (nameIdx >= 0 && cols[nameIdx]) || (areaIdx >= 0 && cols[areaIdx]) ? {
+                    name: (nameIdx >= 0 && cols[nameIdx]) ? cols[nameIdx] : 'CSV Customer',
+                    role: 'Imported Courier Order',
+                    area: (areaIdx >= 0 && cols[areaIdx]) ? cols[areaIdx] : 'Not Specified',
+                    address: 'From CSV Export',
+                    altContact: 'Not Available',
+                    lastSeen: new Date().toISOString().slice(0, 10),
+                    tag: 'REAL CSV DATA'
+                  } : undefined
+                });
+              }
+              imported++;
+            });
+            safeSave(STORAGE_KEY_RECORDS, state.records);
+            updateKpis();
+            renderRegistry();
+            showToast(`Imported ${imported} real order rows from CSV`, 'success');
+          } catch (err) {
+            showToast('CSV needs a "phone" column header', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            state.records = parsed.concat(state.records);
+            safeSave(STORAGE_KEY_RECORDS, state.records);
+            updateKpis();
+            renderRegistry();
+            showToast(`Imported ${parsed.length} records`, 'success');
+          } catch (err) {
+            showToast('Invalid JSON file format', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      lucide.createIcons();
+
+      // Open with an immediate rich demo scan so the app never looks blank
+      runScan('01711223344');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
