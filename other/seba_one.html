@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>সেবা ওয়ান (Seba One) — এলাকাভিত্তিক জরুরি সার্ভিস ডিরেক্টরি</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            oneui: {
+              bgDark: '#050814',
+              surfaceDark: '#0D1326',
+              cardDark: 'rgba(19, 27, 50, 0.72)',
+              borderDark: 'rgba(255, 255, 255, 0.09)',
+              bgLight: '#F0F3F9',
+              surfaceLight: '#FFFFFF',
+              accent: '#3B82F6',
+              cyan: '#06B6D4',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#EF4444',
+              violet: '#8B5CF6'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark light;
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body, button, input, select, textarea {
+      font-family: "Hind Siliguri", "Noto Sans Bengali", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .font-mono {
+      font-family: "Inter", "Hind Siliguri", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Futuristic One UI Ambient Aurora */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      opacity: 0.28;
+      transition: opacity 0.5s ease, background 0.5s ease;
+    }
+    html:not(.dark) .aurora-orb {
+      opacity: 0.16;
+    }
+    .orb-1 {
+      width: 44vw;
+      height: 44vw;
+      max-width: 560px;
+      max-height: 560px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, #3B82F6 0%, #1D4ED8 45%, transparent 72%);
+    }
+    .orb-2 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 500px;
+      max-height: 500px;
+      top: 18%;
+      right: -120px;
+      background: radial-gradient(circle, #06B6D4 0%, #0E7490 48%, transparent 74%);
+    }
+    .orb-3 {
+      width: 36vw;
+      height: 36vw;
+      max-width: 460px;
+      max-height: 460px;
+      bottom: -100px;
+      left: 30%;
+      background: radial-gradient(circle, #8B5CF6 0%, #4C1D95 50%, transparent 76%);
+    }
+
+    /* Glassmorphic One UI Squircle Cards */
+    .oneui-glass {
+      background: rgba(16, 23, 44, 0.74);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 12px 36px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    html:not(.dark) .oneui-glass {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .oneui-dock {
+      background: rgba(10, 15, 30, 0.84);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html:not(.dark) .oneui-dock {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .squircle-card {
+      border-radius: 26px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .squircle-card:hover {
+      transform: translateY(-2px);
+    }
+    html.dark .squircle-card:hover {
+      border-color: rgba(56, 189, 248, 0.32);
+      box-shadow: 0 18px 42px -16px rgba(6, 182, 212, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html:not(.dark) .squircle-card:hover {
+      border-color: rgba(59, 130, 246, 0.3);
+      box-shadow: 0 16px 34px -14px rgba(59, 130, 246, 0.18);
+    }
+
+    .sos-pulse {
+      animation: sosRing 2.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+    @keyframes sosRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.52); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Hide scrollbars on horizontal chip rail */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* One UI Sheet Animation */
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-animate {
+      animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-animate {
+      animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .oneui-grid-lines {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    html:not(.dark) .oneui-grid-lines {
+      background-image: linear-gradient(to right, rgba(15,23,42,0.03) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(15,23,42,0.03) 1px, transparent 1px);
+    }
+
+    /* Smooth Toggle Switch */
+    .oneui-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 9999px;
+      transition: background-color 0.22s ease;
+    }
+    .oneui-switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .oneui-switch[aria-checked="true"] .oneui-switch-knob {
+      transform: translateX(20px);
+    }
+  </style>
+</head>
+<body class="bg-oneui-bgLight text-slate-900 dark:bg-oneui-bgDark dark:text-slate-100 min-h-screen transition-colors duration-300 oneui-grid-lines">
+
+  <!-- Ambient Futuristic Aurora -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-36 sm:pb-32">
+
+    <!-- Top Utility Bar -->
+    <div class="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+      <button id="areaHeaderBtn" type="button" class="min-w-0 inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-full oneui-glass text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/40 transition-all">
+        <i data-lucide="map-pin" class="w-4 h-4 text-cyan-500 dark:text-cyan-400 shrink-0"></i>
+        <span id="areaDisplay" class="truncate max-w-[180px] sm:max-w-[260px]">শ্যামপুর, ঢাকা</span>
+        <i data-lucide="pencil" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full oneui-glass text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-500 dark:text-blue-400"></i>
+          <span id="liveClock">--:--</span>
+        </div>
+
+        <button id="langToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full oneui-glass text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-200 hover:border-blue-500/40 transition-all" aria-label="Switch Language">
+          <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-500 dark:text-cyan-400"></i>
+          <span id="langBadge">EN</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full oneui-glass inline-flex items-center justify-center text-slate-700 dark:text-amber-300 hover:border-blue-500/40 transition-all" aria-label="Toggle Theme">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- One UI Viewing Area Hero Header -->
+    <header class="mb-6 sm:mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/25 text-blue-600 dark:text-cyan-300 text-[11px] font-semibold uppercase tracking-wider">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span data-i18n="heroBadge">সেবা ওয়ান • স্মার্ট ইমার্জেন্সি হাব</span>
+          </div>
+          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12] bg-gradient-to-r from-slate-900 via-blue-800 to-cyan-700 dark:from-white dark:via-slate-100 dark:to-cyan-300 bg-clip-text text-transparent">
+            সেবা ওয়ান
+          </h1>
+          <p id="heroSubtitle" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl">
+            নিজ এলাকার নির্ভরযোগ্য অ্যাম্বুলেন্স, হাসপাতাল, ইলেকট্রিশিয়ান, প্লাম্বার ও ফার্মেসির নম্বর এক জায়গায়।
+          </p>
+        </div>
+
+        <!-- Quick SOS Trigger Pill -->
+        <div class="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+          <button id="heroSosBtn" type="button" class="sos-pulse inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-[20px] sm:rounded-[22px] bg-gradient-to-r from-red-600 to-rose-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-red-600/30 hover:brightness-110 active:scale-[0.98] transition-all">
+            <i data-lucide="phone-call" class="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0"></i>
+            <span data-i18n="sosBtnLabel">SOS 999</span>
+          </button>
+          <button id="heroAddBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-[20px] sm:rounded-[22px] bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 hover:brightness-110 active:scale-[0.98] transition-all">
+            <i data-lucide="plus" class="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0"></i>
+            <span data-i18n="addBtnLabel">নতুন নম্বর</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Telemetry / KPI Strip (One UI Rounded Cards) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+        <div class="oneui-glass rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="statTotal" class="text-xl sm:text-2xl font-bold tabular-nums leading-tight">0</div>
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="statTotal">মোট সার্ভিস</div>
+          </div>
+        </div>
+        <div class="oneui-glass rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="statVerified" class="text-xl sm:text-2xl font-bold tabular-nums leading-tight">0</div>
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="statVerified">যাচাইকৃত</div>
+          </div>
+        </div>
+        <div class="oneui-glass rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+            <i data-lucide="radio" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="stat24" class="text-xl sm:text-2xl font-bold tabular-nums leading-tight">0</div>
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="stat24">২৪/৭ খোলা</div>
+          </div>
+        </div>
+        <div class="oneui-glass rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="star" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="statPinned" class="text-xl sm:text-2xl font-bold tabular-nums leading-tight">0</div>
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="statPinned">পিন করা</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DIRECTORY -->
+    <main id="viewDirectory" class="space-y-5">
+      <!-- Search & Filters Panel -->
+      <section class="oneui-glass rounded-[26px] p-3.5 sm:p-4 space-y-3.5">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4.5 h-4.5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="searchInput"
+              type="search"
+              autocomplete="off"
+              class="w-full pl-11 pr-10 py-3 rounded-[20px] bg-slate-100/90 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-sm sm:text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
+              placeholder="নাম, ফোন নম্বর, ক্যাটাগরি বা এলাকা খুঁজুন..."
+            />
+            <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white inline-flex items-center justify-center" aria-label="Clear search">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+            <div class="relative min-w-[140px] flex-1 sm:flex-initial">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <select id="sortSelect" class="w-full sm:w-auto pl-9 pr-8 py-3 rounded-[20px] bg-slate-100/90 dark:bg-slate-900/70 border border-slate-200 dark:border-white/10 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 appearance-none cursor-pointer">
+                <option value="pinned">পিন করা আগে</option>
+                <option value="name">নাম অনুযায়ী</option>
+                <option value="category">ক্যাটাগরি অনুযায়ী</option>
+                <option value="recent">সর্বশেষ যোগ করা</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+
+            <button id="filter24Btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-slate-900/60 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">
+              <i data-lucide="clock-3" class="w-3.5 h-3.5"></i>
+              <span>24/7</span>
+            </button>
+
+            <button id="filterVerifiedBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-slate-900/60 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap">
+              <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+              <span data-i18n="filterVerified">যাচাইকৃত</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- Results Count & Contextual Hint -->
+      <div class="flex items-center justify-between px-1">
+        <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+          <span id="resultsCount">0</span> <span data-i18n="resultsSuffix">টি সার্ভিস পাওয়া গেছে</span>
+        </div>
+        <button id="resetFiltersBtn" type="button" class="hidden text-xs font-semibold text-blue-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span data-i18n="resetFilters">ফিল্টার রিসেট</span>
+        </button>
+      </div>
+
+      <!-- Cards Grid -->
+      <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden oneui-glass rounded-[28px] p-8 sm:p-12 text-center">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-[22px] bg-blue-500/12 border border-blue-500/20 flex items-center justify-center text-blue-500 dark:text-cyan-400">
+          <i data-lucide="folder-search" class="w-8 h-8"></i>
+        </div>
+        <h3 id="emptyTitle" class="text-lg sm:text-xl font-bold mb-1.5">কোনো সার্ভিস পাওয়া যায়নি</h3>
+        <p id="emptyDesc" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+          এই ক্যাটাগরিতে এখন কোনো নম্বর সংরক্ষিত নেই। আপনার এলাকার বিশ্বস্ত সার্ভিস নম্বর এখনই যোগ করুন।
+        </p>
+        <button id="emptyAddBtn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-[20px] bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 hover:brightness-110 transition-all">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span data-i18n="emptyAddBtn">এই ক্যাটাগরিতে নম্বর যোগ করুন</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- VIEW 2: FAVORITES / PINNED -->
+    <section id="viewFavorites" class="hidden space-y-5">
+      <div class="oneui-glass rounded-[26px] p-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-[18px] bg-amber-500/15 text-amber-500 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <i data-lucide="star" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" data-i18n="favTitle">পিন করা জরুরি নম্বর</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="favDesc">দ্রুত কল করার জন্য আপনার বিশ্বস্ত ও পছন্দের সার্ভিসগুলো এখানে থাকবে।</p>
+          </div>
+        </div>
+      </div>
+      <div id="favoritesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
+      <div id="favoritesEmpty" class="hidden oneui-glass rounded-[28px] p-10 text-center">
+        <div class="w-14 h-14 mx-auto mb-3.5 rounded-[20px] bg-amber-500/12 text-amber-500 flex items-center justify-center">
+          <i data-lucide="bookmark-plus" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold mb-1" data-i18n="favEmptyTitle">এখনও কোনো নম্বর পিন করা হয়নি</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400" data-i18n="favEmptyDesc">ডিরেক্টরি থেকে যেকোনো কার্ডের স্টার আইকনে ট্যাপ করে এখানে পিন করুন।</p>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SOS SPEED DIAL -->
+    <section id="viewSos" class="hidden space-y-5">
+      <div class="oneui-glass rounded-[28px] p-5 sm:p-6 border-red-500/25 relative overflow-hidden">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="sos-pulse w-14 h-14 rounded-[20px] bg-gradient-to-br from-red-600 to-rose-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="siren" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight" data-i18n="sosViewTitle">জরুরি স্পিড ডায়াল</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="sosViewDesc">তাৎক্ষণিক সাহায্যের জন্য নিচের যেকোনো সরকারি হটলাইন বা জরুরি টাইল ট্যাপ করুন।</p>
+            </div>
+          </div>
+          <a href="tel:999" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[20px] bg-red-600 hover:bg-red-500 text-white font-bold text-base shadow-lg shadow-red-600/30 transition-all shrink-0">
+            <i data-lucide="phone-outgoing" class="w-5 h-5"></i>
+            <span>999</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="sosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VIEW 4: SETTINGS & BACKUP -->
+    <section id="viewSettings" class="hidden space-y-4">
+      <div class="oneui-glass rounded-[28px] p-5 sm:p-6 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-blue-500/15 text-blue-500 dark:text-cyan-400 flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" data-i18n="settingsTitle">সেটিংস ও ডেটা ম্যানেজমেন্ট</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="settingsDesc">আপনার এলাকার নাম, থিম এবং সংরক্ষিত নম্বরের ব্যাকআপ নিয়ন্ত্রণ করুন।</p>
+          </div>
+        </div>
+
+        <!-- Area Editor -->
+        <div class="p-4 rounded-[22px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-2.5">
+          <label for="areaNameInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-500"></i>
+            <span data-i18n="areaSettingLabel">আপনার এলাকার নাম</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="areaNameInput" type="text" class="flex-1 px-4 py-2.5 rounded-[16px] bg-white dark:bg-slate-950/70 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="যেমন: শ্যামপুর, ঢাকা" />
+            <button id="saveAreaBtn" type="button" class="px-5 py-2.5 rounded-[16px] bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span data-i18n="saveBtn">সংরক্ষণ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme & Language Switches -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-[22px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <i data-lucide="moon-star" class="w-5 h-5 text-violet-500 dark:text-cyan-400"></i>
+              <div>
+                <div class="text-sm font-semibold" data-i18n="darkModeLabel">ডার্ক ফিউচারিস্টিক মোড</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="darkModeSub">One UI নাইট থিম</div>
+              </div>
+            </div>
+            <button id="settingsThemeSwitch" type="button" role="switch" aria-checked="true" class="oneui-switch bg-blue-600">
+              <span class="oneui-switch-knob"></span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-[22px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <i data-lucide="languages" class="w-5 h-5 text-blue-500 dark:text-blue-400"></i>
+              <div>
+                <div class="text-sm font-semibold" data-i18n="langSettingLabel">ভাষা পরিবর্তন</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400" id="langSettingValue">বাংলা</div>
+              </div>
+            </div>
+            <button id="settingsLangBtn" type="button" class="px-3.5 py-2 rounded-[14px] bg-blue-500/15 text-blue-600 dark:text-cyan-300 text-xs font-bold hover:bg-blue-500/25 transition-all">
+              BN / EN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Restore -->
+      <div class="oneui-glass rounded-[28px] p-5 sm:p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 flex items-center justify-center">
+            <i data-lucide="hard-drive-download" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold" data-i18n="backupTitle">ব্যাকআপ ও রিস্টোর</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="backupDesc">সব নম্বর আপনার ব্রাউজারে নিরাপদে সংরক্ষিত থাকে। চাইলে JSON ফাইল হিসেবে এক্সপোর্ট বা ইমপোর্ট করুন।</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="exportJsonBtn" type="button" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-[18px] bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold transition-all">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="exportBtn">ব্যাকআপ ডাউনলোড</span>
+          </button>
+
+          <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3.5 rounded-[18px] bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-sm font-semibold transition-all">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span data-i18n="importBtn">ব্যাকআপ ইমপোর্ট</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <button id="resetDefaultBtn" type="button" class="flex items-center justify-center gap-2 px-4 py-3.5 rounded-[18px] bg-red-600/12 hover:bg-red-600/22 border border-red-500/25 text-red-700 dark:text-red-300 text-sm font-semibold transition-all">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span data-i18n="resetBtn">ডিফল্ট রিসেট</span>
+          </button>
+        </div>
+
+        <div class="flex items-start gap-2.5 p-3.5 rounded-[18px] bg-blue-500/8 border border-blue-500/15 text-xs text-slate-600 dark:text-slate-300">
+          <i data-lucide="info" class="w-4 h-4 text-blue-500 dark:text-cyan-400 shrink-0 mt-0.5"></i>
+          <span data-i18n="dataNotice">প্রি-লোডেড সরকারি ও জরুরি নম্বরসমূহ বাংলাদেশ সরকারের ও প্রকাশিত সূত্র থেকে যাচাইকৃত। স্থানীয় ইলেকট্রিশিয়ান, প্লাম্বার ও ফার্মেসির নম্বর আপনি নিজে যোগ করতে পারবেন।</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- One UI Floating Bottom Glass Dock -->
+  <nav class="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-20px)] max-w-md" aria-label="Bottom Navigation">
+    <div class="oneui-dock rounded-full p-1.5 flex items-center justify-between gap-1">
+      <button type="button" data-nav="directory" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
+        <i data-lucide="layout-grid" class="w-4.5 h-4.5"></i>
+        <span data-i18n="navDirectory">ডিরেক্টরি</span>
+      </button>
+      <button type="button" data-nav="favorites" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
+        <i data-lucide="star" class="w-4.5 h-4.5"></i>
+        <span data-i18n="navFavorites">পিন</span>
+      </button>
+      <button type="button" data-nav="sos" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
+        <i data-lucide="siren" class="w-4.5 h-4.5"></i>
+        <span>SOS</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
+        <i data-lucide="settings-2" class="w-4.5 h-4.5"></i>
+        <span data-i18n="navSettings">সেটিংস</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ADD / EDIT SERVICE MODAL (One UI Bottom Sheet) -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm">
+    <div class="sheet-animate oneui-glass w-full sm:max-w-lg rounded-t-[30px] sm:rounded-[30px] p-5 sm:p-6 max-h-[92vh] overflow-y-auto border-t sm:border border-white/15">
+      <div class="w-10 h-1 rounded-full bg-slate-400/40 mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-500 dark:text-cyan-400 flex items-center justify-center">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          </div>
+          <h2 id="modalTitle" class="text-xl font-bold">নতুন সার্ভিস যোগ করুন</h2>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-9 h-9 rounded-full bg-slate-200/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center hover:text-red-500 transition-colors" aria-label="Close modal">
+          <i data-lucide="x" class="w-4.5 h-4.5"></i>
+        </button>
+      </div>
+
+      <form id="contactForm" class="space-y-4" novalidate>
+        <input id="formId" type="hidden" />
+
+        <div>
+          <label for="formName" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formNameLabel">প্রতিষ্ঠান বা ব্যক্তির নাম *</label>
+          <input id="formName" type="text" required class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="যেমন: রহিম ইলেকট্রিশিয়ান / শ্যামপুর ফার্মেসি" />
+          <p id="errName" class="hidden mt-1 text-xs text-red-500 inline-flex items-center gap-1"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="formCategory" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formCatLabel">ক্যাটাগরি *</label>
+            <select id="formCategory" class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50">
+              <option value="ambulance">অ্যাম্বুলেন্স</option>
+              <option value="hospital">হাসপাতাল</option>
+              <option value="electrician">ইলেকট্রিশিয়ান</option>
+              <option value="plumber">প্লাম্বার</option>
+              <option value="pharmacy">ফার্মেসি</option>
+              <option value="police_fire">ফায়ার ও পুলিশ</option>
+              <option value="utility">গ্যাস ও ইউটিলিটি</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="formPhone" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formPhoneLabel">প্রধান ফোন নম্বর *</label>
+            <input id="formPhone" type="tel" required class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="01XXXXXXXXX" />
+            <p id="errPhone" class="hidden mt-1 text-xs text-red-500"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="formAltPhone" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formAltPhoneLabel">বিকল্প নম্বর (ঐচ্ছিক)</label>
+            <input id="formAltPhone" type="tel" class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="02-XXXXXXX" />
+          </div>
+
+          <div>
+            <label for="formArea" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formAreaLabel">এলাকা / ঠিকানা</label>
+            <input id="formArea" type="text" class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="যেমন: শ্যামপুর রোড, ঢাকা" />
+          </div>
+        </div>
+
+        <div>
+          <label for="formNotes" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formNotesLabel">সংক্ষিপ্ত নোট (ঐচ্ছিক)</label>
+          <input id="formNotes" type="text" class="w-full px-4 py-3 rounded-[18px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="যেমন: দ্রুত রেসপন্স, আইসিইউ সুবিধা, বা সময়সূচি" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <label class="flex items-center gap-2.5 p-3 rounded-[16px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 cursor-pointer text-xs font-semibold">
+            <input id="formHours24" type="checkbox" checked class="w-4 h-4 accent-cyan-500 rounded" />
+            <span data-i18n="form24Label">২৪/৭ খোলা</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded-[16px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 cursor-pointer text-xs font-semibold">
+            <input id="formVerified" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+            <span data-i18n="formVerifiedLabel">বিশ্বস্ত/যাচাইকৃত</span>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded-[16px] bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 cursor-pointer text-xs font-semibold">
+            <input id="formPinned" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+            <span data-i18n="formPinnedLabel">পিন করে রাখুন</span>
+          </label>
+        </div>
+
+        <div id="hoursTextWrap" class="hidden">
+          <label for="formHoursText" class="block text-xs font-semibold text-slate-500 dark:text-slate-300 mb-1.5" data-i18n="formHoursTextLabel">কাজের সময়</label>
+          <input id="formHoursText" type="text" class="w-full px-4 py-2.5 rounded-[16px] bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" placeholder="যেমন: সকাল ৮টা - রাত ১০টা" />
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-2">
+          <button id="cancelModalBtn" type="button" class="flex-1 py-3 rounded-[18px] bg-slate-200/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:brightness-95 transition-all" data-i18n="cancelBtn">বাতিল</button>
+          <button type="submit" class="flex-[1.5] py-3 rounded-[18px] bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 hover:brightness-110 transition-all inline-flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span id="submitBtnText">সংরক্ষণ করুন</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IN-PAGE CONFIRMATION MODAL (No confirm/alert) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="sheet-animate oneui-glass w-full max-w-sm rounded-[28px] p-6 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="confirmTitle" class="text-lg font-bold mb-1">নিশ্চিত করুন</h3>
+        <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400">আপনি কি এই কাজটি করতে চান?</p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-[16px] bg-slate-200 dark:bg-slate-800 text-sm font-semibold" data-i18n="cancelBtn">বাতিল</button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-[16px] bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 toast-animate">
+    <div class="oneui-dock rounded-full px-4 py-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white whitespace-nowrap shadow-xl">
+      <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastText">কপি করা হয়েছে</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'oneui_emergency_dir_v2';
+      const LEGACY_STORAGE_KEY = 'oneui_emergency_dir_v1';
+
+      // Verified real-world emergency & utility contacts (from official/published sources)
+      const DEFAULT_CONTACTS = [
+        // --- Core National Emergency ---
+        {
+          id: 'sys-999',
+          name: 'জাতীয় জরুরি সেবা (৯৯৯)',
+          nameEn: 'National Emergency Service (999)',
+          category: 'police_fire',
+          phone: '999',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: true,
+          notes: 'টোল ফ্রি পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স সেবা',
+          notesEn: 'Toll-free Police, Fire Service & Ambulance dispatch',
+          createdAt: 1735600030000
+        },
+        {
+          id: 'sys-102',
+          name: 'ফায়ার সার্ভিস ও সিভিল ডিফেন্স (১০২)',
+          nameEn: 'Fire Service & Civil Defence (102)',
+          category: 'police_fire',
+          phone: '102',
+          altPhone: '02-223355555',
+          area: 'ঢাকা ও সারা দেশ',
+          areaEn: 'Dhaka & Nationwide',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: true,
+          notes: 'অফিশিয়াল হটলাইন (সদর দপ্তর মোবাইল: 01730-336699)',
+          notesEn: 'Official hotline (HQ mobile: 01730-336699)',
+          createdAt: 1735600029000
+        },
+        {
+          id: 'sys-16263',
+          name: 'স্বাস্থ্য বাতায়ন (১৬২৬৩)',
+          nameEn: 'Shasthya Batayan (Health Helpline)',
+          category: 'ambulance',
+          phone: '16263',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: true,
+          notes: 'চিকিৎসা পরামর্শ ও সরকারি অ্যাম্বুলেন্স তথ্য সেবা',
+          notesEn: '24/7 medical advice & ambulance dispatch support',
+          createdAt: 1735600028000
+        },
+        {
+          id: 'sys-333',
+          name: 'সরকারি তথ্য ও সেবা (৩৩৩)',
+          nameEn: 'Govt. Information & Service (333)',
+          category: 'utility',
+          phone: '333',
+          altPhone: '09666789333',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: true,
+          notes: 'সরকারি সেবা তথ্য ও প্রবাসীদের জন্য বিকল্প নম্বর',
+          notesEn: 'National public info & helpline (expat line alt)',
+          createdAt: 1735600027000
+        },
+        {
+          id: 'sys-109',
+          name: 'নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন (১০৯)',
+          nameEn: 'Women & Child Helpline (109)',
+          category: 'police_fire',
+          phone: '109',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'টোল ফ্রি ২৪/৭ সহায়তা ও সুরক্ষা সেবা',
+          notesEn: 'Toll-free 24/7 protection & support',
+          createdAt: 1735600026000
+        },
+        {
+          id: 'sys-1098',
+          name: 'চাইল্ড হেল্পলাইন (১০৯৮)',
+          nameEn: 'Child Helpline (1098)',
+          category: 'police_fire',
+          phone: '1098',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'সমাজসেবা অধিদপ্তর — শিশুদের জরুরি সুরক্ষা ও সহায়তা (টোল ফ্রি)',
+          notesEn: 'DSS toll-free 24/7 child protection & support',
+          createdAt: 1735600025000
+        },
+        {
+          id: 'sys-1090',
+          name: 'দুর্যোগের আগাম বার্তা (১০৯০)',
+          nameEn: 'Disaster Early Warning (1090)',
+          category: 'police_fire',
+          phone: '1090',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'টোল ফ্রি আবহাওয়া, ঘূর্ণিঝড় ও দুর্যোগ সতর্কতা',
+          notesEn: 'Toll-free weather & disaster early warning IVR',
+          createdAt: 1735600024000
+        },
+        {
+          id: 'sys-106',
+          name: 'দুর্নীতি দমন কমিশন — দুদক (১০৬)',
+          nameEn: 'Anti-Corruption Commission (106)',
+          category: 'police_fire',
+          phone: '106',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'সকাল ৯টা - বিকাল ৫টা',
+          verified: true,
+          pinned: false,
+          notes: 'বিনা খরচে দুর্নীতি ও অনিয়মের অভিযোগ জানানোর হটলাইন',
+          notesEn: 'Toll-free hotline for reporting corruption (9 AM - 5 PM)',
+          createdAt: 1735600023000
+        },
+        {
+          id: 'sys-103',
+          name: 'বাংলাদেশ সুপ্রীম কোর্ট হেল্পলাইন (১০৩)',
+          nameEn: 'Supreme Court Helpline (103)',
+          category: 'utility',
+          phone: '103',
+          altPhone: '01316-154216',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'আইনি সেবা, পরামর্শ ও আদালত সংক্রান্ত তথ্য',
+          notesEn: 'Legal guidance & court information helpline',
+          createdAt: 1735600022000
+        },
+        {
+          id: 'sys-105',
+          name: 'জাতীয় পরিচয়পত্র — NID হেল্পলাইন (১০৫)',
+          nameEn: 'National ID (NID) Helpline (105)',
+          category: 'utility',
+          phone: '105',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'এনআইডি সংশোধন, স্ট্যাটাস ও ভোটার তথ্য সেবা',
+          notesEn: 'NID verification, correction & voter info',
+          createdAt: 1735600021000
+        },
+        {
+          id: 'sys-16430',
+          name: 'সরকারি আইনগত সহায়তা হেল্পলাইন (১৬৪৩০)',
+          nameEn: 'National Legal Aid Helpline (16430)',
+          category: 'utility',
+          phone: '16430',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'বিনা খরচে সরকারি আইনি পরামর্শ ও সহায়তা',
+          notesEn: 'Free government legal aid & advice hotline',
+          createdAt: 1735600020000
+        },
+        {
+          id: 'sys-16108',
+          name: 'জাতীয় মানবাধিকার কমিশন (১৬১০৮)',
+          nameEn: 'National Human Rights Commission (16108)',
+          category: 'utility',
+          phone: '16108',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'মানবাধিকার লঙ্ঘন সংক্রান্ত অভিযোগ ও সহায়তা',
+          notesEn: 'Human rights complaint & assistance helpline',
+          createdAt: 1735600019000
+        },
+        {
+          id: 'sys-16122',
+          name: 'নাগরিক ভূমিসেবা হটলাইন (১৬১২২)',
+          nameEn: 'Citizen Land Service Hotline (16122)',
+          category: 'utility',
+          phone: '16122',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'ই-নামজারি, ভূমি উন্নয়ন কর ও জমি সংক্রান্ত পরামর্শ',
+          notesEn: 'E-mutation, land tax & property service hotline',
+          createdAt: 1735600018000
+        },
+        {
+          id: 'sys-16123',
+          name: 'কৃষি কল সেন্টার (১৬১২৩)',
+          nameEn: 'Agriculture Call Centre (16123)',
+          category: 'utility',
+          phone: '16123',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'কৃষি, মৎস্য ও প্রাণিসম্পদ সংক্রান্ত সরকারি পরামর্শ',
+          notesEn: 'Official agriculture, fisheries & livestock advisory',
+          createdAt: 1735600017000
+        },
+        {
+          id: 'sys-16135',
+          name: 'প্রবাসী কল্যাণ হেল্পলাইন (১৬১৩৫)',
+          nameEn: 'Probashi (Expatriate) Helpline (16135)',
+          category: 'utility',
+          phone: '16135',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ ও বিদেশ',
+          areaEn: 'Bangladesh & Abroad',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'প্রবাসী কল্যাণ ও বৈদেশিক কর্মসংস্থান মন্ত্রণালয়',
+          notesEn: 'Ministry of Expatriates Welfare support line',
+          createdAt: 1735600016000
+        },
+        {
+          id: 'sys-16767',
+          name: 'সুখী পরিবার কল সেন্টার (১৬৭৬৭)',
+          nameEn: 'Shukhi Paribar Call Centre (16767)',
+          category: 'hospital',
+          phone: '16767',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'পরিবার পরিকল্পনা ও মাতৃস্বাস্থ্য পরামর্শ সেবা',
+          notesEn: 'Family planning & maternal health helpline',
+          createdAt: 1735600015000
+        },
+        {
+          id: 'sys-10922',
+          name: 'তথ্য আপা কল সেন্টার (১০৯২২)',
+          nameEn: 'Tathya Apa Helpline (10922)',
+          category: 'utility',
+          phone: '10922',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'জাতীয় মহিলা সংস্থা — নারী বিষয়ক তথ্য ও সেবা',
+          notesEn: 'National Women Organization info & support',
+          createdAt: 1735600014000
+        },
+        {
+          id: 'sys-16236',
+          name: 'বাংলাদেশ ব্যাংক গ্রাহক অভিযোগ (১৬২৩৬)',
+          nameEn: 'Bangladesh Bank Complaint Hotline (16236)',
+          category: 'utility',
+          phone: '16236',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'অফিস সময়',
+          verified: true,
+          pinned: false,
+          notes: 'ব্যাংকিং ও আর্থিক সেবা সংক্রান্ত অভিযোগ হটলাইন',
+          notesEn: 'Banking & financial grievance hotline',
+          createdAt: 1735600013000
+        },
+        {
+          id: 'sys-16402',
+          name: 'বিটিসিএল কল সেন্টার (১৬৪০২)',
+          nameEn: 'BTCL Call Centre (16402)',
+          category: 'utility',
+          phone: '16402',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'ল্যান্ডফোন ও ব্রডব্যান্ড ইন্টারনেট সহায়তা',
+          notesEn: 'Landline & BTCL broadband support',
+          createdAt: 1735600012000
+        },
+        {
+          id: 'sys-16109',
+          name: 'কর্মচারী কল্যাণ বোর্ড হটলাইন (১৬১০৯)',
+          nameEn: 'Employees Welfare Board Hotline (16109)',
+          category: 'utility',
+          phone: '16109',
+          altPhone: '09639-666333',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: false,
+          hoursText: 'সকাল ৯টা - বিকাল ৪টা',
+          verified: true,
+          pinned: false,
+          notes: 'বাংলাদেশ কর্মচারী কল্যাণ বোর্ড সেবা তথ্য',
+          notesEn: 'Bangladesh Employees Welfare Board support',
+          createdAt: 1735600011000
+        },
+
+        // --- Water / Plumbing & Gas Utilities ---
+        {
+          id: 'sys-16162',
+          name: 'ঢাকা ওয়াসা কল সেন্টার (১৬১৬২)',
+          nameEn: 'Dhaka WASA Call Centre (16162)',
+          category: 'plumber',
+          phone: '16162',
+          altPhone: '',
+          area: 'ঢাকা মহানগরী',
+          areaEn: 'Dhaka Metro',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'পানি সরবরাহ, পাম্প সমস্যা ও স্যুয়ারেজ জরুরি অভিযোগ',
+          notesEn: 'Water supply, pump issue & sewerage emergency',
+          createdAt: 1735600010500
+        },
+        {
+          id: 'sys-titas',
+          name: 'তিতাস গ্যাস জরুরি হটলাইন (১৬৪৯৬)',
+          nameEn: 'Titas Gas Emergency Hotline (16496)',
+          category: 'utility',
+          phone: '16496',
+          altPhone: '',
+          area: 'ঢাকা ও আশপাশ',
+          areaEn: 'Dhaka & Surroundings',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'গ্যাস লিক বা জরুরি পাইপলাইন সমস্যা',
+          notesEn: 'Gas leak & pipeline emergency support',
+          createdAt: 1735600010000
+        },
+
+        // --- Electricity Distributors (National) ---
+        {
+          id: 'sys-dpdc',
+          name: 'ডিপিডিসি বিদ্যুৎ হটলাইন (DPDC)',
+          nameEn: 'DPDC Electricity Hotline (16116)',
+          category: 'electrician',
+          phone: '16116',
+          altPhone: '',
+          area: 'দক্ষিণ ও মধ্য ঢাকা',
+          areaEn: 'Central & South Dhaka',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'বিদ্যুৎ বিভ্রাট ও জরুরি অভিযোগ হটলাইন',
+          notesEn: 'Power outage & emergency complaint hotline',
+          createdAt: 1735600009500
+        },
+        {
+          id: 'sys-power',
+          name: 'সমন্বিত বিদ্যুৎ অভিযোগ হটলাইন (১৬৯৯৯)',
+          nameEn: 'Unified Power Complaint Hotline (16999)',
+          category: 'electrician',
+          phone: '16999',
+          altPhone: '',
+          area: 'সারা বাংলাদেশ',
+          areaEn: 'All Bangladesh',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'বিদ্যুৎ বিভাগের কেন্দ্রীয় লাইন (DPDC এর জন্য ৪ চাপুন)',
+          notesEn: 'Power Division central line (press 4 for DPDC)',
+          createdAt: 1735600009000
+        },
+        {
+          id: 'sys-desco',
+          name: 'ডেসকো বিদ্যুৎ হটলাইন (DESCO)',
+          nameEn: 'DESCO Electricity Hotline (16120)',
+          category: 'electrician',
+          phone: '16120',
+          altPhone: '',
+          area: 'উত্তর ঢাকা ও টঙ্গী',
+          areaEn: 'Northern Dhaka & Tongi',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'মিরপুর, উত্তরা, গুলশান ও বনানী বিদ্যুৎ সেবা',
+          notesEn: 'Mirpur, Uttara, Gulshan & Banani power line',
+          createdAt: 1735600008500
+        },
+        {
+          id: 'sys-breb',
+          name: 'পল্লী বিদ্যুৎ হটলাইন (BREB)',
+          nameEn: 'Palli Bidyut / BREB Hotline (16899)',
+          category: 'electrician',
+          phone: '16899',
+          altPhone: '',
+          area: 'সারা দেশের গ্রামীণ এলাকা',
+          areaEn: 'Rural Bangladesh Nationwide',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'বাংলাদেশ পল্লী বিদ্যুতায়ন বোর্ডের জরুরি অভিযোগ কেন্দ্র',
+          notesEn: 'Bangladesh Rural Electrification Board hotline',
+          createdAt: 1735600008000
+        },
+        {
+          id: 'sys-bpdb',
+          name: 'বিদ্যুৎ উন্নয়ন বোর্ড (BPDB)',
+          nameEn: 'BPDB Power Hotline (16200)',
+          category: 'electrician',
+          phone: '16200',
+          altPhone: '',
+          area: 'চট্টগ্রাম, সিলেট, ময়মনসিংহ ও অন্যান্য',
+          areaEn: 'Chattogram, Sylhet, Mymensingh & Urban',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'বাংলাদেশ বিদ্যুৎ উন্নয়ন বোর্ড কল সেন্টার',
+          notesEn: 'Bangladesh Power Development Board call centre',
+          createdAt: 1735600007500
+        },
+        {
+          id: 'sys-nesco',
+          name: 'নেসকো বিদ্যুৎ হটলাইন (NESCO)',
+          nameEn: 'NESCO Power Hotline (16603)',
+          category: 'electrician',
+          phone: '16603',
+          altPhone: '',
+          area: 'রাজশাহী ও রংপুর বিভাগ',
+          areaEn: 'Rajshahi & Rangpur Divisions',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'নর্দান ইলেকট্রিসিটি সাপ্লাই কোম্পানি হটলাইন',
+          notesEn: 'Northern Electricity Supply Company hotline',
+          createdAt: 1735600007200
+        },
+        {
+          id: 'sys-wzpdcl',
+          name: 'ওজোপাডিকো বিদ্যুৎ হটলাইন (WZPDCL)',
+          nameEn: 'WZPDCL Power Hotline (16117)',
+          category: 'electrician',
+          phone: '16117',
+          altPhone: '',
+          area: 'খুলনা, বরিশাল ও বৃহত্তর ফরিদপুর',
+          areaEn: 'Khulna, Barishal & Greater Faridpur',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'ওয়েস্ট জোন পাওয়ার ডিস্ট্রিবিউশন কোম্পানি হটলাইন',
+          notesEn: 'West Zone Power Distribution Company hotline',
+          createdAt: 1735600007100
+        },
+
+        // --- Local Verified Hospitals & Ambulances ---
+        {
+          id: 'sys-dmch',
+          name: 'ঢাকা মেডিকেল কলেজ হাসপাতাল (DMCH)',
+          nameEn: 'Dhaka Medical College Hospital',
+          category: 'hospital',
+          phone: '02-55165001',
+          altPhone: '01701-248097',
+          area: 'শাহবাগ, ঢাকা',
+          areaEn: 'Shahbagh, Dhaka',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: true,
+          notes: 'জরুরি বিভাগ ২৪/৭ খোলা (এক্সচেঞ্জ: 02-55165130)',
+          notesEn: 'Emergency dept open 24/7 (Exchange: 02-55165130)',
+          createdAt: 1735600007000
+        },
+        {
+          id: 'sys-shyampur-amb',
+          name: 'শ্যামপুর অ্যাম্বুলেন্স সার্ভিস',
+          nameEn: 'Shyampur Ambulance Service',
+          category: 'ambulance',
+          phone: '01627-669222',
+          altPhone: '',
+          area: 'শ্যামপুর রোড, ঢাকা',
+          areaEn: 'Shyampur Road, Dhaka',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'ঢাকা ও সারা দেশে জরুরি অ্যাম্বুলেন্স সেবা',
+          notesEn: '24/7 emergency ambulance across Dhaka & Bangladesh',
+          createdAt: 1735600004000
+        },
+        {
+          id: 'sys-shikder-amb',
+          name: 'শিকদার অ্যাম্বুলেন্স সার্ভিস',
+          nameEn: 'Shikder Ambulance Service',
+          category: 'ambulance',
+          phone: '01713-260042',
+          altPhone: '',
+          area: 'মগবাজার রোড, ঢাকা',
+          areaEn: 'Mogbazar Rd, Dhaka',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: '২৪ ঘণ্টা জরুরি ও ফ্রিজিং অ্যাম্বুলেন্স',
+          notesEn: '24/7 emergency & freezing ambulance',
+          createdAt: 1735600003500
+        },
+        {
+          id: 'sys-24-amb',
+          name: '২৪ অ্যাম্বুলেন্স সার্ভিস',
+          nameEn: '24 Ambulance Service',
+          category: 'ambulance',
+          phone: '01911-125156',
+          altPhone: '',
+          area: '২৫০ মগবাজার রোড, ঢাকা',
+          areaEn: '250 Mogbazar Rd, Dhaka',
+          hours24: true,
+          hoursText: '',
+          verified: true,
+          pinned: false,
+          notes: 'সার্বক্ষণিক জরুরি অ্যাম্বুলেন্স সেবা',
+          notesEn: 'Round-the-clock emergency ambulance service',
+          createdAt: 1735600003000
+        }
+      ];
+
+      const CATEGORIES = [
+        { id: 'all', bn: 'সব সার্ভিস', en: 'All', icon: 'layers', color: 'blue' },
+        { id: 'ambulance', bn: 'অ্যাম্বুলেন্স', en: 'Ambulance', icon: 'ambulance', color: 'rose' },
+        { id: 'hospital', bn: 'হাসপাতাল', en: 'Hospital', icon: 'hospital', color: 'emerald' },
+        { id: 'electrician', bn: 'ইলেকট্রিশিয়ান', en: 'Electrician', icon: 'zap', color: 'amber' },
+        { id: 'plumber', bn: 'প্লাম্বার', en: 'Plumber', icon: 'wrench', color: 'cyan' },
+        { id: 'pharmacy', bn: 'ফার্মেসি', en: 'Pharmacy', icon: 'pill', color: 'violet' },
+        { id: 'police_fire', bn: 'ফায়ার ও পুলিশ', en: 'Fire & Police', icon: 'shield-alert', color: 'red' },
+        { id: 'utility', bn: 'গ্যাস ও ইউটিলিটি', en: 'Gas & Utility', icon: 'flame', color: 'indigo' }
+      ];
+
+      const CATEGORY_STYLES = {
+        ambulance: { badge: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25', iconBg: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' },
+        hospital: { badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25', iconBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
+        electrician: { badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25', iconBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' },
+        plumber: { badge: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/25', iconBg: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400' },
+        pharmacy: { badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/25', iconBg: 'bg-violet-500/15 text-violet-600 dark:text-violet-400' },
+        police_fire: { badge: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/25', iconBg: 'bg-red-500/15 text-red-600 dark:text-red-400' },
+        utility: { badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/25', iconBg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' }
+      };
+
+      const I18N = {
+        bn: {
+          heroBadge: 'এলাকাভিত্তিক জরুরি সার্ভিস হাব',
+          heroTitle: 'সেবা ওয়ান',
+          heroSubtitle: 'নিজ এলাকার নির্ভরযোগ্য অ্যাম্বুলেন্স, হাসপাতাল, ইলেকট্রিশিয়ান, প্লাম্বার ও ফার্মেসির নম্বর এক জায়গায়।',
+          sosBtnLabel: 'SOS 999',
+          addBtnLabel: 'নতুন নম্বর',
+          statTotal: 'মোট সার্ভিস',
+          statVerified: 'যাচাইকৃত',
+          stat24: '২৪/৭ খোলা',
+          statPinned: 'পিন করা',
+          searchPlaceholder: 'নাম, ফোন নম্বর, ক্যাটাগরি বা এলাকা খুঁজুন...',
+          filterVerified: 'যাচাইকৃত',
+          resultsSuffix: 'টি সার্ভিস পাওয়া গেছে',
+          resetFilters: 'ফিল্টার রিসেট',
+          emptyAddBtn: 'এই ক্যাটাগরিতে নম্বর যোগ করুন',
+          emptyTitle: 'কোনো সার্ভিস পাওয়া যায়নি',
+          emptyDesc: 'এই ক্যাটাগরিতে এখন কোনো নম্বর সংরক্ষিত নেই। আপনার এলাকার বিশ্বস্ত সার্ভিস নম্বর এখনই যোগ করুন।',
+          favTitle: 'পিন করা জরুরি নম্বর',
+          favDesc: 'দ্রুত কল করার জন্য আপনার বিশ্বস্ত ও পছন্দের সার্ভিসগুলো এখানে থাকবে।',
+          favEmptyTitle: 'এখনও কোনো নম্বর পিন করা হয়নি',
+          favEmptyDesc: 'ডিরেক্টরি থেকে যেকোনো কার্ডের স্টার আইকনে ট্যাপ করে এখানে পিন করুন।',
+          sosViewTitle: 'জরুরি স্পিড ডায়াল',
+          sosViewDesc: 'তাৎক্ষণিক সাহায্যের জন্য নিচের যেকোনো সরকারি হটলাইন বা জরুরি টাইল ট্যাপ করুন।',
+          settingsTitle: 'সেটিংস ও ডেটা ম্যানেজমেন্ট',
+          settingsDesc: 'আপনার এলাকার নাম, থিম এবং সংরক্ষিত নম্বরের ব্যাকআপ নিয়ন্ত্রণ করুন।',
+          areaSettingLabel: 'আপনার এলাকার নাম',
+          saveBtn: 'সংরক্ষণ',
+          darkModeLabel: 'ডার্ক ফিউচারিস্টিক মোড',
+          darkModeSub: 'One UI নাইট থিম',
+          langSettingLabel: 'ভাষা পরিবর্তন',
+          backupTitle: 'ব্যাকআপ ও রিস্টোর',
+          backupDesc: 'সব নম্বর আপনার ব্রাউজারে নিরাপদে সংরক্ষিত থাকে। চাইলে JSON ফাইল হিসেবে এক্সপোর্ট বা ইমপোর্ট করুন।',
+          exportBtn: 'ব্যাকআপ ডাউনলোড',
+          importBtn: 'ব্যাকআপ ইমপোর্ট',
+          resetBtn: 'ডিফল্ট রিসেট',
+          dataNotice: 'প্রি-লোডেড সরকারি ও জরুরি নম্বরসমূহ বাংলাদেশ সরকারের ও প্রকাশিত সূত্র থেকে যাচাইকৃত। স্থানীয় ইলেকট্রিশিয়ান, প্লাম্বার ও ফার্মেসির নম্বর আপনি নিজে যোগ করতে পারবেন।',
+          navDirectory: 'ডিরেক্টরি',
+          navFavorites: 'পিন',
+          navSettings: 'সেটিংস',
+          callBtn: 'কল করুন',
+          copyBtn: 'কপি',
+          verifiedBadge: 'যাচাইকৃত',
+          personalBadge: 'ব্যক্তিগত',
+          formAddTitle: 'নতুন সার্ভিস যোগ করুন',
+          formEditTitle: 'সার্ভিস তথ্য সম্পাদনা',
+          formNameLabel: 'প্রতিষ্ঠান বা ব্যক্তির নাম *',
+          formCatLabel: 'ক্যাটাগরি *',
+          formPhoneLabel: 'প্রধান ফোন নম্বর *',
+          formAltPhoneLabel: 'বিকল্প নম্বর (ঐচ্ছিক)',
+          formAreaLabel: 'এলাকা / ঠিকানা',
+          formNotesLabel: 'সংক্ষিপ্ত নোট (ঐচ্ছিক)',
+          form24Label: '২৪/৭ খোলা',
+          formVerifiedLabel: 'বিশ্বস্ত/যাচাইকৃত',
+          formPinnedLabel: 'পিন করে রাখুন',
+          formHoursTextLabel: 'কাজের সময়',
+          cancelBtn: 'বাতিল',
+          submitSave: 'সংরক্ষণ করুন',
+          submitUpdate: 'আপডেট করুন',
+          copiedToast: 'নম্বর কপি করা হয়েছে',
+          addedToast: 'নতুন সার্ভিস সংরক্ষিত হয়েছে',
+          updatedToast: 'সার্ভিস তথ্য আপডেট হয়েছে',
+          deletedToast: 'সার্ভিস মুছে ফেলা হয়েছে',
+          areaSavedToast: 'এলাকার নাম আপডেট হয়েছে',
+          exportedToast: 'ব্যাকআপ ডাউনলোড হয়েছে',
+          importedToast: 'ব্যাকআপ সফলভাবে ইমপোর্ট হয়েছে',
+          importErrToast: 'সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন',
+          resetToast: 'ডিফল্ট যাচাইকৃত নম্বর ফিরিয়ে আনা হয়েছে',
+          confirmDeleteTitle: 'নম্বরটি মুছে ফেলবেন?',
+          confirmDeleteMsg: 'মুছে ফেলার পর এটি পুনরুদ্ধার করতে ব্যাকআপ প্রয়োজন হবে।',
+          confirmResetTitle: 'ডিফল্ট অবস্থায় ফিরবেন?',
+          confirmResetMsg: 'আপনার ব্যক্তিগতভাবে যোগ করা নম্বর মুছে গিয়ে শুধু যাচাইকৃত ডিফল্ট নম্বর থাকবে।',
+          errNameRequired: 'অনুগ্রহ করে নাম লিখুন',
+          errPhoneRequired: 'সঠিক ফোন নম্বর লিখুন',
+          sortPinned: 'পিন করা আগে',
+          sortName: 'নাম অনুযায়ী',
+          sortCategory: 'ক্যাটাগরি অনুযায়ী',
+          sortRecent: 'সর্বশেষ যোগ করা',
+          altLabel: 'বিকল্প:'
+        },
+        en: {
+          heroBadge: 'Local Emergency Service Hub',
+          heroTitle: 'Seba One',
+          heroSubtitle: 'Keep trusted local ambulance, hospital, electrician, plumber, and pharmacy numbers in one place.',
+          sosBtnLabel: 'SOS 999',
+          addBtnLabel: 'Add Number',
+          statTotal: 'Total Services',
+          statVerified: 'Verified',
+          stat24: '24/7 Open',
+          statPinned: 'Pinned',
+          searchPlaceholder: 'Search name, phone, category, or area...',
+          filterVerified: 'Verified',
+          resultsSuffix: 'services found',
+          resetFilters: 'Reset filters',
+          emptyAddBtn: 'Add to this category',
+          emptyTitle: 'No services found',
+          emptyDesc: 'No numbers are saved in this category yet. Add your trusted local contact now.',
+          favTitle: 'Pinned Emergency Numbers',
+          favDesc: 'Your pinned and trusted quick-dial contacts stay ready here.',
+          favEmptyTitle: 'No pinned numbers yet',
+          favEmptyDesc: 'Tap the star icon on any service card in the directory to pin it here.',
+          sosViewTitle: 'Emergency Speed Dial',
+          sosViewDesc: 'Tap any official hotline or emergency tile below for immediate help.',
+          settingsTitle: 'Settings & Data Management',
+          settingsDesc: 'Manage your area name, theme, language, and local JSON backup.',
+          areaSettingLabel: 'Your Area Name',
+          saveBtn: 'Save',
+          darkModeLabel: 'Dark Futuristic Mode',
+          darkModeSub: 'One UI Night Theme',
+          langSettingLabel: 'Language',
+          backupTitle: 'Backup & Restore',
+          backupDesc: 'Contacts stay saved in your browser. Export or import a JSON backup anytime.',
+          exportBtn: 'Export Backup',
+          importBtn: 'Import Backup',
+          resetBtn: 'Reset Defaults',
+          dataNotice: 'Pre-loaded government and emergency numbers come from verified Bangladesh official and published sources. Add your trusted local electrician, plumber, and pharmacy contacts anytime.',
+          navDirectory: 'Directory',
+          navFavorites: 'Pinned',
+          navSettings: 'Settings',
+          callBtn: 'Call',
+          copyBtn: 'Copy',
+          verifiedBadge: 'Verified',
+          personalBadge: 'Personal',
+          formAddTitle: 'Add New Service',
+          formEditTitle: 'Edit Service Details',
+          formNameLabel: 'Name or Business *',
+          formCatLabel: 'Category *',
+          formPhoneLabel: 'Primary Phone *',
+          formAltPhoneLabel: 'Alternate Phone (Optional)',
+          formAreaLabel: 'Area / Address',
+          formNotesLabel: 'Short Note (Optional)',
+          form24Label: 'Open 24/7',
+          formVerifiedLabel: 'Trusted / Verified',
+          formPinnedLabel: 'Pin to Quick Access',
+          formHoursTextLabel: 'Working Hours',
+          cancelBtn: 'Cancel',
+          submitSave: 'Save Contact',
+          submitUpdate: 'Update Contact',
+          copiedToast: 'Phone number copied',
+          addedToast: 'New service saved',
+          updatedToast: 'Service updated',
+          deletedToast: 'Service deleted',
+          areaSavedToast: 'Area name updated',
+          exportedToast: 'Backup downloaded',
+          importedToast: 'Backup imported successfully',
+          importErrToast: 'Please select a valid JSON backup file',
+          resetToast: 'Default verified numbers restored',
+          confirmDeleteTitle: 'Delete this contact?',
+          confirmDeleteMsg: 'This removes the contact from your local directory.',
+          confirmResetTitle: 'Reset to defaults?',
+          confirmResetMsg: 'Your custom contacts will be replaced with the default verified directory.',
+          errNameRequired: 'Please enter a name',
+          errPhoneRequired: 'Please enter a valid phone number',
+          sortPinned: 'Pinned First',
+          sortName: 'By Name',
+          sortCategory: 'By Category',
+          sortRecent: 'Recently Added',
+          altLabel: 'Alt:'
+        }
+      };
+
+      // App State
+      let state = {
+        contacts: [],
+        activeTab: 'directory',
+        activeCategory: 'all',
+        searchQuery: '',
+        filter24Only: false,
+        filterVerifiedOnly: false,
+        sortBy: 'pinned',
+        areaName: 'শ্যামপুর, ঢাকা',
+        theme: 'dark',
+        lang: 'bn'
+      };
+
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      function t(key) {
+        return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key;
+      }
+
+      function safeReadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeWriteStorage() {
+        try {
+          const payload = {
+            contacts: state.contacts,
+            areaName: state.areaName,
+            theme: state.theme,
+            lang: state.lang
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          // Storage unavailable inside restricted preview
+        }
+      }
+
+      function loadState() {
+        const saved = safeReadStorage();
+        if (saved && Array.isArray(saved.contacts) && saved.contacts.length > 0) {
+          state.contacts = saved.contacts;
+          state.areaName = saved.areaName || 'শ্যামপুর, ঢাকা';
+          state.theme = saved.theme === 'light' ? 'light' : 'dark';
+          state.lang = saved.lang === 'en' ? 'en' : 'bn';
+          return;
+        }
+        let merged = JSON.parse(JSON.stringify(DEFAULT_CONTACTS));
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && Array.isArray(legacy.contacts)) {
+              const userItems = legacy.contacts.filter(function (c) { return c.id && String(c.id).indexOf('sys-') !== 0; });
+              merged = userItems.concat(merged);
+            }
+            if (legacy && legacy.areaName) state.areaName = legacy.areaName;
+            if (legacy && legacy.theme) state.theme = legacy.theme === 'light' ? 'light' : 'dark';
+            if (legacy && legacy.lang) state.lang = legacy.lang === 'en' ? 'en' : 'bn';
+          }
+        } catch (err) {}
+        state.contacts = merged;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeTel(num) {
+        return String(num || '').replace(/[^\d+]/g, '');
+      }
+
+      function getCategoryMeta(catId) {
+        return CATEGORIES.find(function (c) { return c.id === catId; }) || CATEGORIES[0];
+      }
+
+      function displayField(item, field) {
+        if (state.lang === 'en' && item[field + 'En']) return item[field + 'En'];
+        return item[field] || '';
+      }
+
+      function showToast(message, iconName) {
+        const toast = document.getElementById('toast');
+        const textEl = document.getElementById('toastText');
+        const iconEl = document.getElementById('toastIcon');
+        textEl.textContent = message;
+        iconEl.setAttribute('data-lucide', iconName || 'check-circle-2');
+        toast.classList.remove('hidden');
+        renderIcons();
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 2500);
+      }
+
+      function copyToClipboard(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(clean).then(function () {
+            showToast(t('copiedToast') + ': ' + clean, 'copy-check');
+          }).catch(function () {
+            fallbackCopy(clean);
+          });
+        } else {
+          fallbackCopy(clean);
+        }
+      }
+
+      function fallbackCopy(clean) {
+        const ta = document.createElement('textarea');
+        ta.value = clean;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(t('copiedToast') + ': ' + clean, 'copy-check');
+        } catch (err) {
+          showToast(clean, 'copy');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirmModal').classList.add('hidden');
+      }
+
+      function renderIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        const themeIcon = document.getElementById('themeIcon');
+        const sw = document.getElementById('settingsThemeSwitch');
+        if (state.theme === 'dark') {
+          root.classList.add('dark');
+          if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+          if (sw) {
+            sw.setAttribute('aria-checked', 'true');
+            sw.classList.remove('bg-slate-400');
+            sw.classList.add('bg-blue-600');
+          }
+        } else {
+          root.classList.remove('dark');
+          if (themeIcon) themeIcon.setAttribute('data-lucide', 'moon');
+          if (sw) {
+            sw.setAttribute('aria-checked', 'false');
+            sw.classList.remove('bg-blue-600');
+            sw.classList.add('bg-slate-400');
+          }
+        }
+        renderIcons();
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.getElementById('langBadge').textContent = state.lang === 'bn' ? 'EN' : 'বাংলা';
+        document.getElementById('langSettingValue').textContent = state.lang === 'bn' ? 'বাংলা' : 'English';
+        document.getElementById('heroTitle').textContent = t('heroTitle');
+        document.getElementById('heroSubtitle').textContent = t('heroSubtitle');
+        document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+        document.getElementById('emptyTitle').textContent = t('emptyTitle');
+        document.getElementById('emptyDesc').textContent = t('emptyDesc');
+
+        const nodes = document.querySelectorAll('[data-i18n]');
+        nodes.forEach(function (el) {
+          const key = el.getAttribute('data-i18n');
+          if (key) el.textContent = t(key);
+        });
+
+        // Sort select labels
+        const sortSelect = document.getElementById('sortSelect');
+        sortSelect.options[0].textContent = t('sortPinned');
+        sortSelect.options[1].textContent = t('sortName');
+        sortSelect.options[2].textContent = t('sortCategory');
+        sortSelect.options[3].textContent = t('sortRecent');
+
+        // Form category labels
+        const formCat = document.getElementById('formCategory');
+        for (let i = 0; i < formCat.options.length; i++) {
+          const opt = formCat.options[i];
+          const meta = getCategoryMeta(opt.value);
+          opt.textContent = state.lang === 'en' ? meta.en : meta.bn;
+        }
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const opts = { hour: '2-digit', minute: '2-digit', hour12: true };
+        try {
+          document.getElementById('liveClock').textContent = now.toLocaleTimeString('en-US', opts);
+        } catch (err) {
+          document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 5);
+        }
+      }
+
+      function renderStats() {
+        const total = state.contacts.length;
+        const verified = state.contacts.filter(function (c) { return c.verified; }).length;
+        const open24 = state.contacts.filter(function (c) { return c.hours24; }).length;
+        const pinned = state.contacts.filter(function (c) { return c.pinned; }).length;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statVerified').textContent = verified;
+        document.getElementById('stat24').textContent = open24;
+        document.getElementById('statPinned').textContent = pinned;
+      }
+
+      function renderCategoryChips() {
+        const container = document.getElementById('categoryChips');
+        const html = CATEGORIES.map(function (cat) {
+          const count = cat.id === 'all'
+            ? state.contacts.length
+            : state.contacts.filter(function (c) { return c.category === cat.id; }).length;
+          const active = state.activeCategory === cat.id;
+          const activeClass = active
+            ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white border-transparent shadow-md shadow-blue-500/25'
+            : 'bg-slate-100/80 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-blue-500/40';
+          const countClass = active
+            ? 'bg-white/25 text-white'
+            : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+
+          return '<button type="button" data-cat="' + escapeHtml(cat.id) + '" class="cat-chip shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs sm:text-sm font-semibold transition-all ' + activeClass + '">' +
+            '<i data-lucide="' + escapeHtml(cat.icon) + '" class="w-4 h-4"></i>' +
+            '<span>' + escapeHtml(state.lang === 'en' ? cat.en : cat.bn) + '</span>' +
+            '<span class="px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ' + countClass + '">' + count + '</span>' +
+            '</button>';
+        }).join('');
+        container.innerHTML = html;
+      }
+
+      function getFilteredContacts() {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.contacts.filter(function (c) {
+          if (state.activeCategory !== 'all' && c.category !== state.activeCategory) return false;
+          if (state.filter24Only && !c.hours24) return false;
+          if (state.filterVerifiedOnly && !c.verified) return false;
+          if (!q) return true;
+          const catMeta = getCategoryMeta(c.category);
+          const haystack = [
+            c.name, c.nameEn, c.phone, c.altPhone, c.area, c.areaEn, c.notes, c.notesEn,
+            catMeta.bn, catMeta.en
+          ].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+
+        filtered.sort(function (a, b) {
+          if (state.sortBy === 'pinned') {
+            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+            if (a.verified !== b.verified) return a.verified ? -1 : 1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          }
+          if (state.sortBy === 'name') {
+            return displayField(a, 'name').localeCompare(displayField(b, 'name'));
+          }
+          if (state.sortBy === 'category') {
+            if (a.category !== b.category) return a.category.localeCompare(b.category);
+            return displayField(a, 'name').localeCompare(displayField(b, 'name'));
+          }
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        return filtered;
+      }
+
+      function buildContactCardHtml(item) {
+        const meta = getCategoryMeta(item.category);
+        const styles = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.utility;
+        const telHref = 'tel:' + sanitizeTel(item.phone);
+        const name = displayField(item, 'name');
+        const area = displayField(item, 'area');
+        const notes = displayField(item, 'notes');
+
+        return '<article class="squircle-card oneui-glass p-4 sm:p-5 flex flex-col justify-between gap-4">' +
+          '<div class="space-y-3">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="flex items-start gap-3 min-w-0">' +
+                '<div class="w-11 h-11 rounded-[16px] flex items-center justify-center shrink-0 ' + styles.iconBg + '">' +
+                  '<i data-lucide="' + escapeHtml(meta.icon) + '" class="w-5 h-5"></i>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<h3 class="text-base sm:text-[17px] font-bold leading-snug break-words">' + escapeHtml(name) + '</h3>' +
+                  '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' +
+                    '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ' + styles.badge + '">' +
+                      escapeHtml(state.lang === 'en' ? meta.en : meta.bn) +
+                    '</span>' +
+                    (item.hours24
+                      ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/12 text-cyan-600 dark:text-cyan-300 border border-cyan-500/20">24/7</span>'
+                      : (item.hoursText ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-500/12 text-slate-600 dark:text-slate-300">' + escapeHtml(item.hoursText) + '</span>' : '')) +
+                    (item.verified
+                      ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"><i data-lucide="badge-check" class="w-3 h-3"></i>' + escapeHtml(t('verifiedBadge')) + '</span>'
+                      : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">' + escapeHtml(t('personalBadge')) + '</span>') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-action="pin" data-id="' + escapeHtml(item.id) + '" class="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 transition-all ' + (item.pinned ? 'bg-amber-500/18 text-amber-500 dark:text-amber-400' : 'bg-slate-200/60 dark:bg-slate-800/60 text-slate-400 hover:text-amber-400') + '" aria-label="Pin contact">' +
+                '<i data-lucide="star" class="w-4 h-4 ' + (item.pinned ? 'fill-current' : '') + '"></i>' +
+              '</button>' +
+            '</div>' +
+
+            '<div class="rounded-[18px] bg-slate-100/80 dark:bg-slate-950/55 border border-slate-200/80 dark:border-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="font-mono text-lg sm:text-xl font-bold tracking-tight tabular-nums text-slate-900 dark:text-white truncate">' + escapeHtml(item.phone) + '</div>' +
+                (item.altPhone ? '<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">' + escapeHtml(t('altLabel')) + ' ' + escapeHtml(item.altPhone) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" data-action="copy" data-phone="' + escapeHtml(item.phone) + '" class="px-3 py-1.5 rounded-[12px] bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500/40 inline-flex items-center gap-1.5 shrink-0 transition-all">' +
+                '<i data-lucide="copy" class="w-3.5 h-3.5"></i>' +
+                '<span>' + escapeHtml(t('copyBtn')) + '</span>' +
+              '</button>' +
+            '</div>' +
+
+            ((area || notes)
+              ? '<div class="space-y-1 text-xs text-slate-500 dark:text-slate-400">' +
+                  (area ? '<div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyan-500 shrink-0"></i><span class="truncate">' + escapeHtml(area) + '</span></div>' : '') +
+                  (notes ? '<div class="flex items-start gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5"></i><span>' + escapeHtml(notes) + '</span></div>' : '') +
+                '</div>'
+              : '') +
+          '</div>' +
+
+          '<div class="flex items-center gap-2 pt-1">' +
+            '<a href="' + escapeHtml(telHref) + '" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[16px] bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold shadow-md shadow-blue-600/20 hover:brightness-110 active:scale-[0.98] transition-all">' +
+              '<i data-lucide="phone-call" class="w-4 h-4"></i>' +
+              '<span>' + escapeHtml(t('callBtn')) + '</span>' +
+            '</a>' +
+            '<button type="button" data-action="edit" data-id="' + escapeHtml(item.id) + '" class="w-10 h-10 rounded-[14px] bg-slate-200/70 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300 hover:text-blue-500 inline-flex items-center justify-center transition-colors" aria-label="Edit">' +
+              '<i data-lucide="pencil" class="w-4 h-4"></i>' +
+            '</button>' +
+            '<button type="button" data-action="delete" data-id="' + escapeHtml(item.id) + '" class="w-10 h-10 rounded-[14px] bg-slate-200/70 dark:bg-slate-800/75 text-slate-600 dark:text-slate-300 hover:text-red-500 inline-flex items-center justify-center transition-colors" aria-label="Delete">' +
+              '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+            '</button>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderDirectory() {
+        const list = getFilteredContacts();
+        document.getElementById('resultsCount').textContent = list.length;
+
+        const hasFilters = state.activeCategory !== 'all' || state.searchQuery.trim() !== '' || state.filter24Only || state.filterVerifiedOnly;
+        const resetBtn = document.getElementById('resetFiltersBtn');
+        if (hasFilters) resetBtn.classList.remove('hidden');
+        else resetBtn.classList.add('hidden');
+
+        // Filter toggle visual states
+        const f24 = document.getElementById('filter24Btn');
+        f24.className = state.filter24Only
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-cyan-500/40 bg-cyan-500/15 text-xs font-semibold text-cyan-600 dark:text-cyan-300 transition-all whitespace-nowrap'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-slate-900/60 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap';
+
+        const fv = document.getElementById('filterVerifiedBtn');
+        fv.className = state.filterVerifiedOnly
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-600 dark:text-emerald-300 transition-all whitespace-nowrap'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-3 rounded-[20px] border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-slate-900/60 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-all whitespace-nowrap';
+
+        const grid = document.getElementById('cardsGrid');
+        const empty = document.getElementById('emptyState');
+
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+        } else {
+          empty.classList.add('hidden');
+          grid.innerHTML = list.map(buildContactCardHtml).join('');
+        }
+      }
+
+      function renderFavorites() {
+        const pinned = state.contacts.filter(function (c) { return c.pinned; });
+        const grid = document.getElementById('favoritesGrid');
+        const empty = document.getElementById('favoritesEmpty');
+        if (pinned.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.remove('hidden');
+        } else {
+          empty.classList.add('hidden');
+          grid.innerHTML = pinned.map(buildContactCardHtml).join('');
+        }
+      }
+
+      function renderSos() {
+        const sosIds = ['sys-999', 'sys-102', 'sys-16263', 'sys-109', 'sys-1098', 'sys-1090', 'sys-16162', 'sys-dpdc', 'sys-titas', 'sys-16430', 'sys-106', 'sys-333'];
+        const items = [];
+        sosIds.forEach(function (id) {
+          const found = state.contacts.find(function (c) { return c.id === id; });
+          if (found) items.push(found);
+        });
+        state.contacts.forEach(function (c) {
+          if (c.pinned && sosIds.indexOf(c.id) === -1) items.push(c);
+        });
+
+        const grid = document.getElementById('sosGrid');
+        grid.innerHTML = items.map(function (item) {
+          const meta = getCategoryMeta(item.category);
+          const styles = CATEGORY_STYLES[item.category] || CATEGORY_STYLES.police_fire;
+          const isNational = item.phone.length <= 5;
+          return '<div class="squircle-card oneui-glass p-5 flex flex-col justify-between gap-4 ' + (isNational ? 'border-red-500/20' : '') + '">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="w-12 h-12 rounded-[18px] flex items-center justify-center ' + styles.iconBg + '">' +
+                '<i data-lucide="' + escapeHtml(meta.icon) + '" class="w-6 h-6"></i>' +
+              '</div>' +
+              '<button type="button" data-action="copy" data-phone="' + escapeHtml(item.phone) + '" class="w-9 h-9 rounded-full bg-slate-200/70 dark:bg-slate-800/70 text-slate-500 hover:text-blue-400 inline-flex items-center justify-center" aria-label="Copy">' +
+                '<i data-lucide="copy" class="w-4 h-4"></i>' +
+              '</button>' +
+            '</div>' +
+            '<div>' +
+              '<div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-0.5">' + escapeHtml(state.lang === 'en' ? meta.en : meta.bn) + '</div>' +
+              '<div class="font-bold text-base leading-snug">' + escapeHtml(displayField(item, 'name')) + '</div>' +
+              '<div class="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums mt-2 text-slate-900 dark:text-white">' + escapeHtml(item.phone) + '</div>' +
+            '</div>' +
+            '<a href="tel:' + escapeHtml(sanitizeTel(item.phone)) + '" class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-[16px] ' + (item.phone === '999' ? 'bg-red-600 hover:bg-red-500 shadow-red-600/30' : 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/25') + ' text-white text-sm font-bold shadow-lg transition-all">' +
+              '<i data-lucide="phone-outgoing" class="w-4 h-4"></i>' +
+              '<span>' + escapeHtml(t('callBtn')) + '</span>' +
+            '</a>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderTabs() {
+        const tabs = {
+          directory: document.getElementById('viewDirectory'),
+          favorites: document.getElementById('viewFavorites'),
+          sos: document.getElementById('viewSos'),
+          settings: document.getElementById('viewSettings')
+        };
+        Object.keys(tabs).forEach(function (k) {
+          if (k === state.activeTab) tabs[k].classList.remove('hidden');
+          else tabs[k].classList.add('hidden');
+        });
+
+        const navBtns = document.querySelectorAll('.nav-btn');
+        navBtns.forEach(function (btn) {
+          const isAct = btn.getAttribute('data-nav') === state.activeTab;
+          if (isAct) {
+            btn.className = 'nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all ' +
+              (state.activeTab === 'sos'
+                ? 'bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-md shadow-red-600/30'
+                : 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-600/30');
+          } else {
+            btn.className = 'nav-btn flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs sm:text-sm font-semibold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          }
+        });
+      }
+
+      function renderAll() {
+        document.getElementById('areaDisplay').textContent = state.areaName;
+        document.getElementById('areaNameInput').value = state.areaName;
+        applyLanguage();
+        renderStats();
+        renderCategoryChips();
+        renderDirectory();
+        renderFavorites();
+        renderSos();
+        renderTabs();
+        renderIcons();
+      }
+
+      function openContactModal(editItem, presetCategory) {
+        const modal = document.getElementById('contactModal');
+        document.getElementById('errName').classList.add('hidden');
+        document.getElementById('errPhone').classList.add('hidden');
+
+        if (editItem) {
+          document.getElementById('modalTitle').textContent = t('formEditTitle');
+          document.getElementById('submitBtnText').textContent = t('submitUpdate');
+          document.getElementById('formId').value = editItem.id;
+          document.getElementById('formName').value = editItem.name || '';
+          document.getElementById('formCategory').value = editItem.category || 'ambulance';
+          document.getElementById('formPhone').value = editItem.phone || '';
+          document.getElementById('formAltPhone').value = editItem.altPhone || '';
+          document.getElementById('formArea').value = editItem.area || '';
+          document.getElementById('formNotes').value = editItem.notes || '';
+          document.getElementById('formHours24').checked = Boolean(editItem.hours24);
+          document.getElementById('formHoursText').value = editItem.hoursText || '';
+          document.getElementById('formVerified').checked = Boolean(editItem.verified);
+          document.getElementById('formPinned').checked = Boolean(editItem.pinned);
+        } else {
+          document.getElementById('modalTitle').textContent = t('formAddTitle');
+          document.getElementById('submitBtnText').textContent = t('submitSave');
+          document.getElementById('contactForm').reset();
+          document.getElementById('formId').value = '';
+          document.getElementById('formCategory').value = (presetCategory && presetCategory !== 'all') ? presetCategory : 'ambulance';
+          document.getElementById('formArea').value = state.areaName;
+          document.getElementById('formHours24').checked = true;
+          document.getElementById('formVerified').checked = false;
+          document.getElementById('formPinned').checked = false;
+        }
+
+        const hw = document.getElementById('hoursTextWrap');
+        if (document.getElementById('formHours24').checked) hw.classList.add('hidden');
+        else hw.classList.remove('hidden');
+
+        modal.classList.remove('hidden');
+        renderIcons();
+      }
+
+      function closeContactModal() {
+        document.getElementById('contactModal').classList.add('hidden');
+      }
+
+      function handleCardClick(e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+
+        if (action === 'copy') {
+          copyToClipboard(btn.getAttribute('data-phone'));
+          return;
+        }
+        if (action === 'pin') {
+          const item = state.contacts.find(function (c) { return c.id === id; });
+          if (item) {
+            item.pinned = !item.pinned;
+            safeWriteStorage();
+            renderAll();
+          }
+          return;
+        }
+        if (action === 'edit') {
+          const item = state.contacts.find(function (c) { return c.id === id; });
+          if (item) openContactModal(item);
+          return;
+        }
+        if (action === 'delete') {
+          openConfirm(t('confirmDeleteTitle'), t('confirmDeleteMsg'), function () {
+            state.contacts = state.contacts.filter(function (c) { return c.id !== id; });
+            safeWriteStorage();
+            renderAll();
+            showToast(t('deletedToast'), 'trash-2');
+          });
+        }
+      }
+
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = btn.getAttribute('data-nav');
+            renderTabs();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // Header triggers
+        document.getElementById('heroSosBtn').addEventListener('click', function () {
+          state.activeTab = 'sos';
+          renderTabs();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        document.getElementById('heroAddBtn').addEventListener('click', function () {
+          openContactModal(null, state.activeCategory);
+        });
+        document.getElementById('emptyAddBtn').addEventListener('click', function () {
+          openContactModal(null, state.activeCategory);
+        });
+        document.getElementById('areaHeaderBtn').addEventListener('click', function () {
+          state.activeTab = 'settings';
+          renderTabs();
+          setTimeout(function () {
+            document.getElementById('areaNameInput').focus();
+          }, 150);
+        });
+
+        // Theme & Language
+        function toggleTheme() {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          safeWriteStorage();
+        }
+        document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+        document.getElementById('settingsThemeSwitch').addEventListener('click', toggleTheme);
+
+        function toggleLang() {
+          state.lang = state.lang === 'bn' ? 'en' : 'bn';
+          safeWriteStorage();
+          renderAll();
+          updateClock();
+        }
+        document.getElementById('langToggleBtn').addEventListener('click', toggleLang);
+        document.getElementById('settingsLangBtn').addEventListener('click', toggleLang);
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', function () {
+          state.searchQuery = searchInput.value;
+          if (state.searchQuery) clearBtn.classList.remove('hidden');
+          else clearBtn.classList.add('hidden');
+          renderDirectory();
+          renderIcons();
+        });
+        clearBtn.addEventListener('click', function () {
+          state.searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderDirectory();
+          renderIcons();
+        });
+
+        // Sort & Filter Toggles
+        document.getElementById('sortSelect').addEventListener('change', function (e) {
+          state.sortBy = e.target.value;
+          renderDirectory();
+          renderIcons();
+        });
+        document.getElementById('filter24Btn').addEventListener('click', function () {
+          state.filter24Only = !state.filter24Only;
+          renderDirectory();
+          renderIcons();
+        });
+        document.getElementById('filterVerifiedBtn').addEventListener('click', function () {
+          state.filterVerifiedOnly = !state.filterVerifiedOnly;
+          renderDirectory();
+          renderIcons();
+        });
+        document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+          state.activeCategory = 'all';
+          state.searchQuery = '';
+          state.filter24Only = false;
+          state.filterVerifiedOnly = false;
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderCategoryChips();
+          renderDirectory();
+          renderIcons();
+        });
+
+        // Category Chips delegation
+        document.getElementById('categoryChips').addEventListener('click', function (e) {
+          const chip = e.target.closest('button[data-cat]');
+          if (!chip) return;
+          state.activeCategory = chip.getAttribute('data-cat');
+          renderCategoryChips();
+          renderDirectory();
+          renderIcons();
+        });
+
+        // Card actions delegation
+        document.getElementById('cardsGrid').addEventListener('click', handleCardClick);
+        document.getElementById('favoritesGrid').addEventListener('click', handleCardClick);
+        document.getElementById('sosGrid').addEventListener('click', handleCardClick);
+
+        // Modal controls
+        document.getElementById('closeModalBtn').addEventListener('click', closeContactModal);
+        document.getElementById('cancelModalBtn').addEventListener('click', closeContactModal);
+        document.getElementById('contactModal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeContactModal();
+        });
+        document.getElementById('formHours24').addEventListener('change', function (e) {
+          const hw = document.getElementById('hoursTextWrap');
+          if (e.target.checked) hw.classList.add('hidden');
+          else hw.classList.remove('hidden');
+        });
+
+        document.getElementById('contactForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('formId').value;
+          const name = document.getElementById('formName').value.trim();
+          const category = document.getElementById('formCategory').value;
+          const phone = document.getElementById('formPhone').value.trim();
+          const altPhone = document.getElementById('formAltPhone').value.trim();
+          const area = document.getElementById('formArea').value.trim();
+          const notes = document.getElementById('formNotes').value.trim();
+          const hours24 = document.getElementById('formHours24').checked;
+          const hoursText = document.getElementById('formHoursText').value.trim();
+          const verified = document.getElementById('formVerified').checked;
+          const pinned = document.getElementById('formPinned').checked;
+
+          let valid = true;
+          const errName = document.getElementById('errName');
+          const errPhone = document.getElementById('errPhone');
+          if (!name) {
+            errName.textContent = t('errNameRequired');
+            errName.classList.remove('hidden');
+            valid = false;
+          } else {
+            errName.classList.add('hidden');
+          }
+          if (!phone || sanitizeTel(phone).length < 3) {
+            errPhone.textContent = t('errPhoneRequired');
+            errPhone.classList.remove('hidden');
+            valid = false;
+          } else {
+            errPhone.classList.add('hidden');
+          }
+          if (!valid) return;
+
+          if (id) {
+            const idx = state.contacts.findIndex(function (c) { return c.id === id; });
+            if (idx !== -1) {
+              state.contacts[idx] = Object.assign({}, state.contacts[idx], {
+                name: name, nameEn: name, category: category, phone: phone, altPhone: altPhone,
+                area: area, areaEn: area, notes: notes, notesEn: notes,
+                hours24: hours24, hoursText: hoursText, verified: verified, pinned: pinned
+              });
+              showToast(t('updatedToast'), 'check-circle-2');
+            }
+          } else {
+            state.contacts.unshift({
+              id: 'usr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              name: name, nameEn: name, category: category, phone: phone, altPhone: altPhone,
+              area: area, areaEn: area, notes: notes, notesEn: notes,
+              hours24: hours24, hoursText: hoursText, verified: verified, pinned: pinned,
+              createdAt: Date.now()
+            });
+            showToast(t('addedToast'), 'plus-circle');
+          }
+
+          safeWriteStorage();
+          closeContactModal();
+          renderAll();
+        });
+
+        // Confirm Modal
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+        document.getElementById('confirmModal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) closeConfirm();
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', function () {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Settings actions
+        document.getElementById('saveAreaBtn').addEventListener('click', function () {
+          const val = document.getElementById('areaNameInput').value.trim();
+          if (val) {
+            state.areaName = val;
+            safeWriteStorage();
+            document.getElementById('areaDisplay').textContent = state.areaName;
+            showToast(t('areaSavedToast'), 'map-pin');
+          }
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          const dataStr = JSON.stringify({
+            app: 'SebaOne',
+            exportedAt: new Date().toISOString(),
+            areaName: state.areaName,
+            contacts: state.contacts
+          }, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'seba-one-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(t('exportedToast'), 'download');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(String(ev.target.result));
+              const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.contacts) ? parsed.contacts : null);
+              if (!list || list.length === 0) throw new Error('Invalid');
+              state.contacts = list.map(function (c, i) {
+                return {
+                  id: c.id || ('imp-' + Date.now() + '-' + i),
+                  name: String(c.name || 'Service'),
+                  nameEn: String(c.nameEn || c.name || 'Service'),
+                  category: CATEGORY_STYLES[c.category] ? c.category : 'utility',
+                  phone: String(c.phone || ''),
+                  altPhone: String(c.altPhone || ''),
+                  area: String(c.area || ''),
+                  areaEn: String(c.areaEn || c.area || ''),
+                  hours24: Boolean(c.hours24),
+                  hoursText: String(c.hoursText || ''),
+                  verified: Boolean(c.verified),
+                  pinned: Boolean(c.pinned),
+                  notes: String(c.notes || ''),
+                  notesEn: String(c.notesEn || c.notes || ''),
+                  createdAt: c.createdAt || Date.now()
+                };
+              });
+              if (parsed.areaName) state.areaName = String(parsed.areaName);
+              safeWriteStorage();
+              renderAll();
+              showToast(t('importedToast'), 'upload');
+            } catch (err) {
+              showToast(t('importErrToast'), 'alert-circle');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('resetDefaultBtn').addEventListener('click', function () {
+          openConfirm(t('confirmResetTitle'), t('confirmResetMsg'), function () {
+            state.contacts = JSON.parse(JSON.stringify(DEFAULT_CONTACTS));
+            state.areaName = 'শ্যামপুর, ঢাকা';
+            state.activeCategory = 'all';
+            state.searchQuery = '';
+            state.filter24Only = false;
+            state.filterVerifiedOnly = false;
+            safeWriteStorage();
+            renderAll();
+            showToast(t('resetToast'), 'rotate-ccw');
+          });
+        });
+
+        // Keyboard Escape closes modals
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeContactModal();
+            closeConfirm();
+          }
+        });
+      }
+
+      // Boot
+      loadState();
+      applyTheme();
+      bindEvents();
+      renderAll();
+      updateClock();
+      setInterval(updateClock, 30000);
+    })();
+  </script>
+</body>
+</html>
