@@ -869,25 +869,14 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 14px 24px;
-    border-radius: 34px;
-    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), rgba(255,255,255,0.06));
-    border: 1px solid rgba(255,255,255,0.18);
-    box-shadow: 0 20px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.28);
-    backdrop-filter: blur(24px);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     position: relative;
-    overflow: hidden;
-  }
-  [data-theme="light"] .glass-pill-box {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12), rgba(255,255,255,0.75));
-    border-color: rgba(var(--accent-rgb), 0.25);
   }
   .glass-pill-box::before {
-    content: "";
-    position: absolute;
-    top: -40%; left: -10%; width: 70%; height: 90%;
-    background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
-    pointer-events: none;
+    display: none;
   }
   .glass-digit {
     font-size: clamp(46px, 8.8vw, 76px);
@@ -905,19 +894,13 @@
   /* Style 4: LED Cyber Matrix */
   .matrix-box {
     position: relative;
-    padding: 14px 22px;
-    border-radius: 18px;
-    background: #05080f;
-    border: 1px solid rgba(var(--accent-rgb), 0.42);
-    box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.22), inset 0 0 18px rgba(var(--accent-rgb), 0.1);
-    overflow: hidden;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .matrix-box::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px);
-    pointer-events: none;
+    display: none;
   }
   .matrix-digits {
     font-family: var(--font-mono);
@@ -997,11 +980,11 @@
   /* Style 7: Cyberpunk Skew */
   .cyberpunk-box {
     position: relative;
-    padding: 14px 26px;
-    background: linear-gradient(135deg, rgba(244,63,94,0.12), rgba(6,182,212,0.12) 60%, rgba(5,8,15,0.92));
-    border: 1.5px solid #22d3ee;
-    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
-    box-shadow: 0 0 28px rgba(34,211,238,0.25);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    clip-path: none;
+    box-shadow: none;
   }
   .cyberpunk-digits {
     font-family: var(--font-mono);
@@ -1028,26 +1011,25 @@
 
   /* Style 8: Terminal Hex */
   .terminal-box {
-    min-width: 268px;
-    border-radius: 14px;
-    background: #050a08;
-    border: 1px solid rgba(16,185,129,0.45);
-    box-shadow: 0 0 28px rgba(16,185,129,0.16);
-    overflow: hidden;
+    min-width: 240px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     text-align: left;
   }
   .terminal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 12px;
-    background: rgba(16,185,129,0.12);
-    border-bottom: 1px solid rgba(16,185,129,0.22);
+    padding: 4px 10px;
+    background: transparent;
+    border-bottom: none;
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 700;
     color: #6ee7b7;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
+    opacity: 0.82;
   }
   .terminal-dots { display: inline-flex; gap: 4px; }
   .terminal-dots i { width: 6px; height: 6px; border-radius: 50%; background: #10b981; opacity: 0.8; display: inline-block; }
@@ -1067,19 +1049,14 @@
   /* Style 9: Holo Split */
   .holo-box {
     position: relative;
-    padding: 14px 26px;
-    border: 1px solid rgba(var(--accent-rgb), 0.25);
-    background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.18), transparent 72%);
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
   }
   .holo-box::before, .holo-box::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+    display: none;
   }
-  .holo-box::before { top: 0; }
-  .holo-box::after { bottom: 0; }
   .holo-digits {
     font-family: var(--font-sans);
     font-size: clamp(50px, 9.5vw, 82px);
@@ -1090,7 +1067,7 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0 16px rgba(var(--accent-rgb), 0.45));
+    filter: drop-shadow(0 0 26px rgba(var(--accent-rgb), 0.55));
   }
   .holo-digits.fs-big { font-size: clamp(64px, 14.5vw, 144px); }
   .holo-digits.bn-font { font-family: var(--font-bn); }
@@ -1099,12 +1076,11 @@
   .reactor-box {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
-    padding: 12px 20px;
-    border-radius: 22px;
-    background: linear-gradient(180deg, rgba(16,22,34,0.92), rgba(7,10,16,0.96));
-    border: 1px solid rgba(var(--accent-rgb), 0.45);
-    box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.22), inset 0 0 18px rgba(var(--accent-rgb), 0.1);
+    gap: 16px;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .reactor-bar {
     width: 6px;
@@ -1140,11 +1116,11 @@
   .stacked-box {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
-    padding: 10px 22px;
-    border-radius: 26px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(var(--accent-rgb),0.08));
-    border: 1px solid var(--border-strong);
+    gap: 16px;
+    padding: 8px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .stacked-col { display: flex; flex-direction: column; line-height: 0.86; font-weight: 800; letter-spacing: -0.05em; }
   .stacked-hh { font-size: clamp(46px, 8.8vw, 72px); color: var(--text); }
@@ -1163,12 +1139,10 @@
   /* Style 12: Nothing Dot Matrix */
   .dotmat-box {
     position: relative;
-    padding: 16px 24px;
-    border-radius: 20px;
-    background-color: #09090b;
-    background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
-    background-size: 7px 7px;
-    border: 1px solid rgba(255,255,255,0.18);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .dotmat-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -1189,12 +1163,10 @@
   /* Style 13: Liquid Glass */
   .lglass-box {
     position: relative;
-    padding: 14px 28px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(var(--accent-rgb),0.1) 55%, rgba(255,255,255,0.05));
-    border: 1px solid rgba(255,255,255,0.28);
-    box-shadow: 0 20px 48px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -1px 1px rgba(var(--accent-rgb),0.3);
-    backdrop-filter: blur(26px);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .lglass-digits {
     font-size: clamp(46px, 8.6vw, 76px);
@@ -1212,10 +1184,10 @@
   /* Style 14: Cinema Wide */
   .cinema-box {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
-    padding: 14px 32px;
-    border-top: 1px solid rgba(234,179,8,0.55);
-    border-bottom: 1px solid rgba(234,179,8,0.55);
-    background: linear-gradient(90deg, transparent, rgba(234,179,8,0.07), transparent);
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
   }
   .cinema-digits {
     font-family: var(--font-sans);
@@ -1241,11 +1213,10 @@
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    padding: 16px 28px;
-    border-radius: 26px;
-    background: #000000;
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .olednight-digits {
     font-family: var(--font-sans);
@@ -1279,11 +1250,10 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    padding: 14px 24px;
-    border-radius: 28px;
-    background: #000000;
-    border: 1.5px solid rgba(255,255,255,0.14);
-    box-shadow: 0 20px 44px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.08);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .appleultra-top {
     width: 100%;
@@ -1330,11 +1300,10 @@
     display: inline-flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 24px;
-    border-radius: 999px;
-    background: #000000;
-    border: 1px solid rgba(56,189,248,0.28);
-    box-shadow: 0 18px 44px rgba(0,0,0,0.85), inset 0 0 24px rgba(56,189,248,0.08);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .galaxyone-digits {
     font-family: var(--font-sans);
@@ -1367,11 +1336,10 @@
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    padding: 16px 28px;
-    border-radius: 26px;
-    background: #000000;
-    border: 1px solid rgba(255,59,48,0.22);
-    box-shadow: 0 20px 44px rgba(0,0,0,0.9), 0 0 28px rgba(255,59,48,0.08);
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
   .standby-digits {
     font-family: var(--font-sans);
@@ -1399,6 +1367,375 @@
   @keyframes slowSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
   .pulse-spin-cw { transform-origin: 120px 120px; animation: slowSpinCW 18s linear infinite; }
   .pulse-spin-ccw { transform-origin: 120px 120px; animation: slowSpinCCW 12s linear infinite; }
+
+  /* Hourglass Sand Flow Animation */
+  @keyframes sandFall {
+    from { stroke-dashoffset: 10; }
+    to { stroke-dashoffset: 0; }
+  }
+  .sand-stream-anim {
+    animation: sandFall 0.42s linear infinite;
+  }
+  .sand-stream-paused {
+    opacity: 0 !important;
+  }
+  /* Digital Style: Sand Glass (Photorealistic Blown-Glass Hourglass + Crisp Time) */
+  @keyframes hgGrainDrop {
+    0%   { transform: translateY(0px); opacity: 0; }
+    12%  { opacity: 0.9; }
+    88%  { opacity: 0.7; }
+    100% { transform: translateY(72px); opacity: 0; }
+  }
+  @keyframes hgStreamPulse {
+    0%, 100% { opacity: 0.88; }
+    50%      { opacity: 0.56; }
+  }
+  .hg-grain {
+    animation: hgGrainDrop 0.95s cubic-bezier(0.32, 0, 0.67, 0.4) infinite;
+  }
+  .hg-grain.g2 { animation-delay: 0.32s; animation-duration: 0.9s; }
+  .hg-grain.g3 { animation-delay: 0.61s; animation-duration: 1.05s; }
+  .hg-grain.g4 { animation-delay: 0.15s; animation-duration: 0.85s; }
+  .hg-stream-core {
+    animation: hgStreamPulse 1.6s ease-in-out infinite;
+  }
+  .sandglass-dig-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 2.6vw, 26px);
+    padding: 10px 14px;
+    max-width: 100%;
+    position: relative;
+  }
+  .sandglass-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 4.8vw, 52px);
+    max-width: 100%;
+  }
+  .sandglass-svg-wrap {
+    width: clamp(120px, 20vw, 166px);
+    height: clamp(168px, 29vw, 238px);
+    flex-shrink: 0;
+    position: relative;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.62)) drop-shadow(0 0 28px var(--hg-glow, rgba(220, 38, 38, 0.24)));
+    transition: filter 0.35s ease;
+  }
+  .hg-flip-group {
+    will-change: transform;
+  }
+  .sandglass-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    max-width: 100%;
+    margin-top: 2px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .fs-overlay .sandglass-controls {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+  }
+  .fs-overlay.show-controls .sandglass-controls,
+  .fs-overlay .sandglass-dig-box:hover .sandglass-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .hg-color-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  [data-theme="light"] .hg-color-dots {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .hg-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .hg-dot:hover { transform: scale(1.16); }
+  .hg-dot.active {
+    border-color: #ffffff;
+    transform: scale(1.18);
+    box-shadow: 0 0 10px currentColor;
+  }
+  [data-theme="light"] .hg-dot.active { border-color: #0f172a; }
+  .hg-design-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  [data-theme="light"] .hg-design-pills {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .hg-dpill {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .fs-overlay .hg-dpill { color: rgba(226, 232, 240, 0.72); }
+  .hg-dpill.active {
+    background: var(--hg-pill-bg, rgba(220, 38, 38, 0.22));
+    color: var(--hg-accent-soft, #fecaca);
+    box-shadow: 0 0 0 1px var(--hg-pill-bd, rgba(248, 113, 113, 0.35)) inset;
+  }
+  .hg-dur-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  [data-theme="light"] .hg-dur-row {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.12);
+  }
+  .hg-dur-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .hg-dur-select {
+    background: transparent;
+    border: none;
+    color: var(--hg-accent-soft, #fecaca);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    padding: 2px 2px;
+  }
+  .hg-dur-select option {
+    background: #141821;
+    color: #f8fafc;
+  }
+  .hg-custom-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hg-custom-wrap.hidden { display: none !important; }
+  .hg-custom-num {
+    width: 44px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    padding: 2px 4px;
+    outline: none;
+  }
+  .fs-overlay .hg-custom-num { color: #ffffff; }
+  .hg-custom-unit {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+  .hg-custom-unit option { background: #141821; color: #f8fafc; }
+  .hg-dur-btn {
+    border: none;
+    background: var(--hg-pill-bg, rgba(220, 38, 38, 0.22));
+    color: var(--hg-accent-soft, #fecaca);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: transform 0.14s ease, filter 0.18s ease;
+  }
+  .hg-dur-btn:hover { filter: brightness(1.15); }
+  .hg-dur-btn:active { transform: scale(0.94); }
+  .hg-rem-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--hg-accent, #f87171);
+    padding-left: 4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    font-variant-numeric: tabular-nums;
+  }
+  .sandglass-svg-wrap.fs-big {
+    width: clamp(172px, 26vw, 264px);
+    height: clamp(246px, 38vw, 380px);
+  }
+  .sandglass-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .sandglass-time-col {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(10px, 1.8vw, 16px);
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .sandglass-hm {
+    font-family: var(--font-sans);
+    font-size: clamp(54px, 10.8vw, 96px);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #ffffff 18%, #cbd5e1 115%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+  [data-theme="light"] .sandglass-hm {
+    background: linear-gradient(180deg, #0f172a 20%, #334155 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .fs-overlay .sandglass-hm {
+    background: linear-gradient(180deg, #ffffff 22%, #dbe4f0 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sandglass-hm.fs-big {
+    font-size: clamp(78px, 16vw, 166px);
+  }
+  .sandglass-hm.bn-font {
+    font-family: var(--font-bn);
+    letter-spacing: -0.01em;
+    line-height: 0.96;
+  }
+  .sandglass-meta-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 1px;
+  }
+  .sandglass-sec {
+    font-family: var(--font-mono);
+    font-size: clamp(22px, 3.2vw, 30px);
+    font-weight: 600;
+    color: var(--hg-accent, #f87171);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 18px var(--hg-glow, rgba(239, 68, 68, 0.42));
+    transition: color 0.35s ease, text-shadow 0.35s ease;
+  }
+  .sandglass-sec.fs-big {
+    font-size: clamp(28px, 4.4vw, 46px);
+  }
+  .sandglass-sec.bn-font {
+    font-family: var(--font-bn);
+  }
+  .sandglass-period {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--hg-accent-soft, #fecaca);
+    background: var(--hg-pill-bg, rgba(220, 38, 38, 0.14));
+    border: 1px solid var(--hg-pill-bd, rgba(248, 113, 113, 0.28));
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: var(--font-bn);
+    backdrop-filter: blur(8px);
+    transition: color 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+  }
+  .sandglass-progress-track {
+    width: 100%;
+    min-width: 140px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  [data-theme="light"] .sandglass-progress-track {
+    background: rgba(15, 23, 42, 0.1);
+  }
+  .fs-overlay .sandglass-progress-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .sandglass-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--hg-bar, linear-gradient(90deg, #991b1b, #ef4444, #fca5a5));
+    box-shadow: 0 0 12px var(--hg-glow, rgba(239, 68, 68, 0.65));
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  @media (max-width: 600px) {
+    .sandglass-dig-box { gap: 12px; padding: 6px 4px; }
+    .sandglass-row { gap: 16px; }
+    .sandglass-svg-wrap { width: 84px; height: 134px; }
+    .sandglass-hm { font-size: clamp(42px, 12.6vw, 58px); }
+    .sandglass-sec { font-size: 19px; }
+    .sandglass-period { font-size: 10px; padding: 3px 8px; }
+    .sandglass-progress-track { min-width: 110px; }
+  }
+  .hg-timer-overlay {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(8, 10, 14, 0.78);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    pointer-events: none;
+    z-index: 4;
+  }
 
   /* Quick Summary Bento Row on Home */
   .bento-row {
@@ -2520,10 +2857,12 @@
   .fs-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
   .fs-glow {
     position: absolute;
-    width: 560px; height: 560px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.24), transparent 68%);
-    filter: blur(85px);
+    inset: -18%;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: radial-gradient(ellipse 68% 58% at 50% 50%, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.06) 45%, transparent 78%);
+    filter: blur(48px);
     pointer-events: none;
   }
   .fs-top-bar {
@@ -3128,8 +3467,8 @@
             Watch Face Studio
           </span>
           <div class="studio-tabs" role="group" aria-label="Face category">
-            <button type="button" class="studio-tab active" data-studiotab="analog">26 Analog & Hybrid</button>
-            <button type="button" class="studio-tab" data-studiotab="digital">18 Digital Styles</button>
+            <button type="button" class="studio-tab active" data-studiotab="analog">29 Analog & Hybrid</button>
+            <button type="button" class="studio-tab" data-studiotab="digital">19 Digital Styles</button>
           </div>
         </div>
         <div class="face-scroll" id="analogFaceGallery"></div>
@@ -3383,7 +3722,7 @@
             <svg viewBox="0 0 24 24"><line x1="10" y1="2" x2="14" y2="2"/><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 1.5"/></svg>
             Timer Design Studio
           </span>
-          <span style="font-size:11px;color:var(--text-3);font-weight:600;">10 Premium Designs</span>
+          <span style="font-size:11px;color:var(--text-3);font-weight:600;">11 Premium Designs</span>
         </div>
         <div class="face-scroll" id="timerStyleGallery"></div>
       </div>
@@ -3668,6 +4007,17 @@
 
     <div class="setting-row">
       <div class="setting-info">
+        <strong>Keep Screen Awake</strong>
+        <span id="wakeLockStatus">Prevent screen sleep in fullscreen mode</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setKeepAwake" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
         <strong>Hijri Date Adjustment</strong>
         <span>Adjust for local moon sighting (BD)</span>
       </div>
@@ -3782,10 +4132,14 @@
     { id: 'galaxydark',name: 'Galaxy OLED',  sub: 'Samsung Dark' },
     { id: 'california',name: 'California',   sub: 'Apple Dark' },
     { id: 'wayfinder', name: 'Wayfinder Red',sub: 'Night OLED' },
-    { id: 'infograph', name: 'InfoGraph',    sub: 'AMOLED Pro' }
+    { id: 'infograph', name: 'InfoGraph',    sub: 'AMOLED Pro' },
+    { id: 'hourglass', name: 'Crimson Sand', sub: 'Red Hourglass' },
+    { id: 'sandgold',  name: 'Royal Amber',  sub: 'Gold Hourglass' },
+    { id: 'sandcyan',  name: 'Cyber Sands',  sub: 'Neon Hourglass' }
   ];
 
   const DIGITAL_STYLES = [
+    { id: 'sandglass', name: 'Sand Glass',   sub: 'Hourglass' },
     { id: 'glow',      name: 'One UI Glow',  sub: 'Gradient' },
     { id: 'flip',      name: 'Flip Retro',   sub: 'Split Flap' },
     { id: 'glass',     name: 'Glass Pill',   sub: 'Frosted' },
@@ -3816,7 +4170,8 @@
     { id: 'pulse',    name: 'Neon Pulse',   sub: 'Dual Orbit' },
     { id: 'dotring',  name: 'Dot Matrix',   sub: '48-Dot Dial' },
     { id: 'twinarc',  name: 'Twin Helix',   sub: 'Dual Symmet' },
-    { id: 'gauge',    name: 'Cockpit Gauge',sub: '240° Arc' }
+    { id: 'gauge',    name: 'Cockpit Gauge',sub: '240° Arc' },
+    { id: 'hourglass',name: 'Sand Glass',   sub: 'Crimson Flow' }
   ];
 
   function toBnNum(val) {
@@ -3921,11 +4276,14 @@
 
   const defaultState = {
     tab: 'clock',
-    clockMode: 'dual',      // dual | digital | analog
+    clockMode: 'digital',   // dual | digital | analog
     watchFace: 'classic',   // classic | diver | skeleton | minimal | chrono | celestial | cyber | heritage
-    digitalStyle: 'glow',   // glow | flip | glass | matrix | editorial | outline
+    digitalStyle: 'sandglass', // sandglass | glow | flip | glass | matrix | editorial | outline
+    hgColor: 'crimson',     // crimson | amber | emerald | cyan | violet | rose
+    hgDesign: 'crystal',    // crystal | vintage | hexa | neon
+    hgDurationSec: 60,      // custom hourglass pour duration in seconds
     timerStyle: 'ring',     // ring | bezel | flip | orb | segments | horizon
-    studioTab: 'analog',    // analog | digital
+    studioTab: 'digital',   // analog | digital
     script: 'en',           // en | bn
     timerScript: 'en',      // en | bn
     calScript: 'en',        // en | bn
@@ -3935,6 +4293,7 @@
     is24h: false,
     showSeconds: true,
     showFsDates: true,
+    keepAwake: true,
     sweepHand: true,
     hijriOffset: 0,
     weatherCity: 'dhaka',
@@ -3963,6 +4322,8 @@
   }
 
   const state = loadState();
+  let hgCycleStartMs = null;
+  let hgCustomOpen = false;
   let editingAlarmId = null;
   let lastTriggeredMinuteKey = '';
   let activeAlert = null;
@@ -4992,6 +5353,112 @@
         <g id="${prefix}-sec"><line x1="120" y1="142" x2="120" y2="26" stroke="#ff6961" stroke-width="1.6" stroke-linecap="round"/><circle cx="120" cy="26" r="2.5" fill="#ff3b30"/></g>`;
       center = `<circle cx="120" cy="120" r="6" fill="#000000" stroke="#ff3b30" stroke-width="2.2"/><circle cx="120" cy="120" r="2" fill="#ff453a"/>`;
 
+    } else if (faceId === 'hourglass' || faceId === 'sandgold' || faceId === 'sandcyan') {
+      // HOURGLASS WATCH FACES (Crimson Sand, Royal Amber, Cyber Sands)
+      const hgCfg = {
+        hourglass: {
+          bg0: '#1f0b0e', bg1: '#070406', rim: 'rgba(239,68,68,0.52)',
+          sandTop: '#ef4444', sandBot: '#991b1b', sandHi: '#fca5a5',
+          glassStroke: 'rgba(255,255,255,0.42)', cap: '#27272a',
+          handHr: '#f8fafc', handMin: '#fecaca', handSec: '#ef4444',
+          label: 'CRIMSON SAND', accent: '#f87171', tickCol: 'rgba(248,113,113,0.48)',
+          dotFill: '#ef4444'
+        },
+        sandgold: {
+          bg0: '#241a08', bg1: '#080603', rim: 'rgba(234,179,8,0.56)',
+          sandTop: '#f59e0b', sandBot: '#92400e', sandHi: '#fde68a',
+          glassStroke: 'rgba(254,243,199,0.44)', cap: '#451a03',
+          handHr: '#fef3c7', handMin: '#fde68a', handSec: '#f59e0b',
+          label: 'ROYAL AMBER', accent: '#fbbf24', tickCol: 'rgba(251,191,36,0.48)',
+          dotFill: '#f59e0b'
+        },
+        sandcyan: {
+          bg0: '#08202c', bg1: '#03070d', rim: 'rgba(34,211,238,0.56)',
+          sandTop: '#22d3ee', sandBot: '#0284c7', sandHi: '#cffafe',
+          glassStroke: 'rgba(186,230,253,0.46)', cap: '#082f49',
+          handHr: '#f8fafc', handMin: '#bae6fd', handSec: '#22d3ee',
+          label: 'CYBER SANDS', accent: '#22d3ee', tickCol: 'rgba(34,211,238,0.5)',
+          dotFill: '#22d3ee'
+        }
+      }[faceId];
+
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = i * 6;
+        const maj = i % 5 === 0;
+        ticks += `<line x1="120" y1="${maj ? 14 : 18}" x2="120" y2="${maj ? 25 : 22}" stroke="${maj ? hgCfg.sandHi : hgCfg.tickCol}" stroke-width="${maj ? 2.2 : 0.9}" stroke-linecap="round" transform="rotate(${ang} 120 120)"/>`;
+      }
+      // Curved crystal hourglass bulbs
+      const topBulbD = 'M86,44 C86,32 154,32 154,44 C154,79 126,105 122.6,118 L117.4,118 C114,105 86,79 86,44 Z';
+      const botBulbD = 'M117.4,122 L122.6,122 C126,135 154,161 154,196 C154,208 86,208 86,196 C86,161 114,135 117.4,122 Z';
+
+      defs = `
+        <radialGradient id="${prefix}-hg-bg" cx="50%" cy="42%" r="70%">
+          <stop offset="0%" stop-color="${hgCfg.bg0}"/>
+          <stop offset="100%" stop-color="${hgCfg.bg1}"/>
+        </radialGradient>
+        <linearGradient id="${prefix}-hg-sand" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${hgCfg.sandBot}"/>
+          <stop offset="35%" stop-color="${hgCfg.sandTop}"/>
+          <stop offset="58%" stop-color="${hgCfg.sandHi}"/>
+          <stop offset="100%" stop-color="${hgCfg.sandBot}"/>
+        </linearGradient>
+        <linearGradient id="${prefix}-hg-glass" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+          <stop offset="22%" stop-color="rgba(255,255,255,0.03)"/>
+          <stop offset="78%" stop-color="rgba(255,255,255,0.02)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0.16)"/>
+        </linearGradient>
+        <clipPath id="${prefix}-hg-top-clip"><path d="${topBulbD}"/></clipPath>
+        <clipPath id="${prefix}-hg-bot-clip"><path d="${botBulbD}"/></clipPath>`;
+      back = `
+        <circle cx="120" cy="120" r="115" fill="url(#${prefix}-hg-bg)" stroke="${hgCfg.rim}" stroke-width="2"/>
+        <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        ${ticks}
+        <!-- Subtle ambient inner glow behind glass -->
+        <ellipse cx="120" cy="120" rx="44" ry="86" fill="${hgCfg.sandTop}" opacity="0.06"/>
+
+        <!-- Hourglass Top & Bottom Glass Bulbs -->
+        <path d="${topBulbD}" fill="url(#${prefix}-hg-glass)" stroke="${hgCfg.glassStroke}" stroke-width="1.5"/>
+        <path d="${botBulbD}" fill="url(#${prefix}-hg-glass)" stroke="${hgCfg.glassStroke}" stroke-width="1.5"/>
+
+        <!-- Top Sand (drains over the minute) -->
+        <g clip-path="url(#${prefix}-hg-top-clip)">
+          <rect id="${prefix}-hg-top" x="80" y="64" width="80" height="58" fill="url(#${prefix}-hg-sand)"/>
+          <ellipse id="${prefix}-hg-top-cap" cx="120" cy="64" rx="33" ry="3.2" fill="${hgCfg.sandHi}" opacity="0.55"/>
+        </g>
+
+        <!-- Bottom Sand Mound (grows over the minute) -->
+        <g clip-path="url(#${prefix}-hg-bot-clip)">
+          <path id="${prefix}-hg-bot" d="M84,210 L84,200 Q120,174 156,200 L156,210 Z" fill="url(#${prefix}-hg-sand)"/>
+        </g>
+
+        <!-- Falling Sand Stream -->
+        <line id="${prefix}-hg-stream" x1="120" y1="117" x2="120" y2="202" stroke="${hgCfg.sandHi}" stroke-width="1.9" stroke-dasharray="3 2" stroke-linecap="round" class="sand-stream-anim"/>
+        <!-- Tiny waist ring -->
+        <ellipse cx="120" cy="120" rx="4.2" ry="1.8" fill="none" stroke="${hgCfg.glassStroke}" stroke-width="1"/>
+
+        <!-- Realistic Crystal Specular Highlights -->
+        <path d="M94,48 C94,72 108,94 114,109" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M146,52 C146,70 136,88 130,101" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M94,192 C94,172 105,150 113,134" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M146,190 C146,174 136,154 130,140" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- Top & Bottom Glass Lip Rims -->
+        <ellipse cx="120" cy="36" rx="34" ry="4.5" fill="none" stroke="${hgCfg.glassStroke}" stroke-width="1.2"/>
+        <ellipse cx="120" cy="204" rx="34" ry="4.5" fill="none" stroke="${hgCfg.glassStroke}" stroke-width="1.2"/>
+
+        <!-- Side Minimal Readouts -->
+        <text x="51" y="114" fill="rgba(255,255,255,0.45)" font-size="6.2" font-weight="700" letter-spacing="0.14em" text-anchor="middle">${hgCfg.label.split(' ')[0]}</text>
+        <text id="${prefix}-digi-date" x="51" y="128" fill="${hgCfg.accent}" font-size="8.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono, monospace">THU</text>
+        <text x="189" y="114" fill="rgba(255,255,255,0.45)" font-size="6.2" font-weight="700" letter-spacing="0.14em" text-anchor="middle">TIME</text>
+        <text id="${prefix}-digi-hm" x="189" y="128" fill="#f8fafc" font-size="9.5" font-weight="800" text-anchor="middle" font-family="JetBrains Mono, monospace">10:10</text>
+        <text class="dial-period" id="${prefix}-period" x="120" y="218" style="fill:${hgCfg.accent};font-size:8px;letter-spacing:0.12em">AM</text>`;
+      hands = `
+        <g id="${prefix}-hour"><line x1="120" y1="126" x2="120" y2="70" stroke="${hgCfg.handHr}" stroke-width="5.2" stroke-linecap="round"/><line x1="120" y1="112" x2="120" y2="75" stroke="${hgCfg.bg1}" stroke-width="1.4" stroke-linecap="round"/></g>
+        <g id="${prefix}-min"><line x1="120" y1="130" x2="120" y2="44" stroke="${hgCfg.handMin}" stroke-width="3.2" stroke-linecap="round"/></g>
+        <g id="${prefix}-sec"><line x1="120" y1="138" x2="120" y2="30" stroke="${hgCfg.handSec}" stroke-width="1.6" stroke-linecap="round"/><circle cx="120" cy="30" r="2.6" fill="${hgCfg.sandHi}"/></g>`;
+      center = `<circle cx="120" cy="120" r="5" fill="${hgCfg.bg1}" stroke="${hgCfg.sandHi}" stroke-width="2"/><circle cx="120" cy="120" r="2" fill="${hgCfg.dotFill}"/>`;
+
     } else if (faceId === 'infograph') {
       // INFOGRAPH DARK (Pure AMOLED Smart Complications Dial)
       let ticks = '';
@@ -5078,10 +5545,32 @@
     if (aS) aS.setAttribute('d', polarArcPath(120, 120, 103, 0, 210));
     if (aM) aM.setAttribute('d', polarArcPath(120, 120, 90, 0, 150));
     if (aH) aH.setAttribute('d', polarArcPath(120, 120, 77, 0, 260));
+    const hgTop = svg.querySelector(`[id^="th-${faceId}-hg-top"]`);
+    const hgCap = svg.querySelector(`[id^="th-${faceId}-hg-top-cap"]`);
+    if (hgTop) { hgTop.setAttribute('y', '66'); hgTop.setAttribute('height', '54'); }
+    if (hgCap) hgCap.setAttribute('cy', '66');
+    const hgBot = svg.querySelector(`[id^="th-${faceId}-hg-bot"]`);
+    if (hgBot) hgBot.setAttribute('d', 'M84,210 L84,198 Q120,170 156,198 L156,210 Z');
     return tmp.innerHTML;
   }
 
   function renderDigitalThumb(styleId) {
+    if (styleId === 'sandglass') {
+      return `<div style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;padding:0 6px;border-radius:11px;background:#080608;border:1px solid rgba(239,68,68,0.42);">
+        <svg viewBox="0 0 36 56" style="width:18px;height:28px;flex-shrink:0;">
+          <defs>
+            <clipPath id="dth-t"><path d="M7,6 C7,2 29,2 29,6 C29,18 20,25 19,27 L17,27 C16,25 7,18 7,6 Z"/></clipPath>
+            <clipPath id="dth-b"><path d="M17,29 L19,29 C20,31 29,38 29,50 C29,54 7,54 7,50 C7,38 16,31 17,29 Z"/></clipPath>
+          </defs>
+          <path d="M7,6 C7,2 29,2 29,6 C29,18 20,25 19,27 L17,27 C16,25 7,18 7,6 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+          <path d="M17,29 L19,29 C20,31 29,38 29,50 C29,54 7,54 7,50 C7,38 16,31 17,29 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+          <rect x="6" y="13" width="24" height="16" fill="#ef4444" clip-path="url(#dth-t)"/>
+          <path d="M6,55 L6,48 Q18,38 30,48 L30,55 Z" fill="#ef4444" clip-path="url(#dth-b)"/>
+          <line x1="18" y1="27" x2="18" y2="50" stroke="#fca5a5" stroke-width="1.2"/>
+        </svg>
+        <span style="font-weight:700;font-size:12px;color:#ffffff;letter-spacing:-0.02em;">10:24</span>
+      </div>`;
+    }
     if (styleId === 'flip') {
       return `<div style="display:flex;gap:3px;align-items:center;justify-content:center;width:100%;height:100%;background:#0c111b;border:1px solid rgba(255,255,255,0.12);border-radius:11px;font-weight:700;font-size:13px;color:#fff;">
         <span style="padding:3px 4px;background:#1e2638;border-radius:5px;border-bottom:1px solid #000">10</span>
@@ -5185,6 +5674,9 @@
     }
     if (styleId === 'gauge') {
       return `<svg viewBox="0 0 60 60"><path d="${polarArcPath(30,30,22,240,480)}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4.5" stroke-linecap="round"/><path d="${polarArcPath(30,30,22,240,400)}" fill="none" stroke="var(--accent-2)" stroke-width="4.5" stroke-linecap="round"/><text x="30" y="33" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">05:00</text></svg>`;
+    }
+    if (styleId === 'hourglass') {
+      return `<svg viewBox="0 0 60 60"><defs><clipPath id="tb-hg-t"><path d="M19,12 C19,8 41,8 41,12 C41,22 32,27 31,30 L29,30 C28,27 19,22 19,12 Z"/></clipPath><clipPath id="tb-hg-b"><path d="M29,30 L31,30 C32,33 41,38 41,48 C41,52 19,52 19,48 C19,38 28,33 29,30 Z"/></clipPath></defs><path d="M19,12 C19,8 41,8 41,12 C41,22 32,27 31,30 L29,30 C28,27 19,22 19,12 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/><path d="M29,30 L31,30 C32,33 41,38 41,48 C41,52 19,52 19,48 C19,38 28,33 29,30 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/><rect x="17" y="18" width="26" height="14" fill="#ef4444" clip-path="url(#tb-hg-t)"/><path d="M18,52 L18,46 Q30,38 42,46 L42,52 Z" fill="#ef4444" clip-path="url(#tb-hg-b)"/><line x1="30" y1="29" x2="30" y2="48" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg>`;
     }
     return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5"/><path d="${polarArcPath(30, 30, 22, 0, 250)}" fill="none" stroke="var(--accent-2)" stroke-width="4.5" stroke-linecap="round"/><text x="30" y="33" fill="#fff" font-size="8.5" font-weight="700" text-anchor="middle">05:00</text></svg>`;
   }
@@ -5390,6 +5882,50 @@
             <div class="${digitClass}" id="${prefix}-digits">00:05:00</div>
           </div>
         </div>`;
+    } else if (st === 'hourglass') {
+      const topB = 'M72,34 C72,18 168,18 168,34 C168,78 128,108 123,118 L117,118 C112,108 72,78 72,34 Z';
+      const botB = 'M117,122 L123,122 C128,132 168,162 168,206 C168,222 72,222 72,206 C72,162 112,132 117,122 Z';
+      container.innerHTML = `
+        <div class="${wrapClass}">
+          <svg class="timer-svg no-rot" viewBox="0 0 240 240">
+            <defs>
+              <linearGradient id="${prefix}-thg-sand" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#991b1b"/>
+                <stop offset="38%" stop-color="#ef4444"/>
+                <stop offset="60%" stop-color="#fca5a5"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+              <linearGradient id="${prefix}-thg-glass" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+                <stop offset="25%" stop-color="rgba(255,255,255,0.03)"/>
+                <stop offset="78%" stop-color="rgba(255,255,255,0.02)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.16)"/>
+              </linearGradient>
+              <clipPath id="${prefix}-thg-top-clip"><path d="${topB}"/></clipPath>
+              <clipPath id="${prefix}-thg-bot-clip"><path d="${botB}"/></clipPath>
+            </defs>
+            <ellipse cx="120" cy="120" rx="54" ry="98" fill="#ef4444" opacity="0.06"/>
+            <path d="${topB}" fill="url(#${prefix}-thg-glass)" stroke="rgba(255,255,255,0.44)" stroke-width="1.8"/>
+            <path d="${botB}" fill="url(#${prefix}-thg-glass)" stroke="rgba(255,255,255,0.44)" stroke-width="1.8"/>
+            <g clip-path="url(#${prefix}-thg-top-clip)">
+              <rect id="${prefix}-thg-top" x="66" y="34" width="108" height="86" fill="url(#${prefix}-thg-sand)"/>
+              <ellipse id="${prefix}-thg-top-cap" cx="120" cy="34" rx="45" ry="4" fill="#fecaca" opacity="0.55"/>
+            </g>
+            <g clip-path="url(#${prefix}-thg-bot-clip)">
+              <path id="${prefix}-thg-bot" d="M68,224 L68,220 Q120,214 172,220 L172,224 Z" fill="url(#${prefix}-thg-sand)"/>
+            </g>
+            <line id="${prefix}-thg-stream" x1="120" y1="118" x2="120" y2="216" stroke="#fca5a5" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round" class="sand-stream-anim sand-stream-paused"/>
+            <path d="M84,42 C84,72 102,94 112,110" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M156,46 C156,68 142,88 134,102" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M84,198 C84,174 100,150 112,132" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="2.1" stroke-linecap="round"/>
+            <ellipse cx="120" cy="24" rx="46" ry="5.5" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.4"/>
+            <ellipse cx="120" cy="216" rx="46" ry="5.5" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.4"/>
+          </svg>
+          <div class="hg-timer-overlay">
+            <span class="timer-status-lbl" id="${prefix}-status" style="color:#fca5a5;font-size:9px">Ready</span>
+            <div class="${digitClass}" id="${prefix}-digits" style="font-size:${isFs ? 'clamp(24px,5.2vw,36px)' : '22px'};color:#ffffff">00:05:00</div>
+          </div>
+        </div>`;
     } else {
       // Aurora Ring (Default upgraded with outer halo ticks)
       container.innerHTML = `
@@ -5429,7 +5965,243 @@
     const secHtml = state.showSeconds ? primary.sec : '';
     const bnCls = isBn ? 'bn-font' : '';
 
-    if (st === 'flip') {
+    if (st === 'sandglass') {
+      const HG_COLORS = {
+        crimson: { name: 'Crimson', swatch: '#ef4444', s0: '#6f1111', s1: '#b91c1c', s2: '#dc2626', s3: '#ef4444', s4: '#7f1d1d', hi: '#fca5a5', hiSoft: '#fecaca', glow: 'rgba(220,38,38,0.32)', pillBg: 'rgba(220,38,38,0.16)', pillBd: 'rgba(248,113,113,0.34)', bar: 'linear-gradient(90deg,#991b1b,#ef4444,#fca5a5)', accent: '#f87171', sh: 'rgba(185,28,28,0.42)' },
+        amber:   { name: 'Amber',   swatch: '#f59e0b', s0: '#78350f', s1: '#b45309', s2: '#d97706', s3: '#f59e0b', s4: '#451a03', hi: '#fde68a', hiSoft: '#fef3c7', glow: 'rgba(245,158,11,0.32)', pillBg: 'rgba(245,158,11,0.16)', pillBd: 'rgba(251,191,36,0.36)', bar: 'linear-gradient(90deg,#92400e,#f59e0b,#fde68a)', accent: '#fbbf24', sh: 'rgba(180,83,9,0.42)' },
+        emerald: { name: 'Emerald', swatch: '#10b981', s0: '#064e3b', s1: '#047857', s2: '#059669', s3: '#10b981', s4: '#022c22', hi: '#6ee7b7', hiSoft: '#d1fae5', glow: 'rgba(16,185,129,0.32)', pillBg: 'rgba(16,185,129,0.16)', pillBd: 'rgba(52,211,153,0.36)', bar: 'linear-gradient(90deg,#065f46,#10b981,#6ee7b7)', accent: '#34d399', sh: 'rgba(4,120,87,0.42)' },
+        cyan:    { name: 'Cyan',    swatch: '#22d3ee', s0: '#0c4a6e', s1: '#0369a1', s2: '#0284c7', s3: '#22d3ee', s4: '#082f49', hi: '#a5f3fc', hiSoft: '#cffafe', glow: 'rgba(34,211,238,0.34)', pillBg: 'rgba(34,211,238,0.16)', pillBd: 'rgba(56,189,248,0.36)', bar: 'linear-gradient(90deg,#075985,#06b6d4,#a5f3fc)', accent: '#38bdf8', sh: 'rgba(2,132,199,0.42)' },
+        violet:  { name: 'Violet',  swatch: '#a78bfa', s0: '#3b0764', s1: '#6d28d9', s2: '#7c3aed', s3: '#a78bfa', s4: '#2e1065', hi: '#ddd6fe', hiSoft: '#ede9fe', glow: 'rgba(139,92,246,0.36)', pillBg: 'rgba(139,92,246,0.18)', pillBd: 'rgba(167,139,250,0.38)', bar: 'linear-gradient(90deg,#5b21b6,#8b5cf6,#ddd6fe)', accent: '#c4b5fd', sh: 'rgba(109,40,217,0.45)' },
+        rose:    { name: 'Rose',    swatch: '#fb7185', s0: '#881337', s1: '#be123c', s2: '#e11d48', s3: '#fb7185', s4: '#4c0519', hi: '#fecdd3', hiSoft: '#ffe4e6', glow: 'rgba(244,63,94,0.34)', pillBg: 'rgba(244,63,94,0.16)', pillBd: 'rgba(251,113,133,0.36)', bar: 'linear-gradient(90deg,#9f1239,#f43f5e,#fecdd3)', accent: '#fda4af', sh: 'rgba(190,18,60,0.42)' }
+      };
+      const HG_DESIGNS = [
+        { id: 'crystal', label: 'Crystal' },
+        { id: 'vintage', label: 'Vintage' },
+        { id: 'hexa',    label: 'Hexa' },
+        { id: 'neon',    label: 'Neon' }
+      ];
+      const curColorKey = HG_COLORS[state.hgColor] ? state.hgColor : 'crimson';
+      const curDesign = HG_DESIGNS.some(d => d.id === state.hgDesign) ? state.hgDesign : 'crystal';
+      const curDurSec = Math.max(5, Number(state.hgDurationSec) || 60);
+      const HG_PRESETS = [10, 30, 60, 120, 300, 600, 900, 1800, 3600];
+      const isPreset = HG_PRESETS.includes(curDurSec);
+      const pal = HG_COLORS[curColorKey];
+      const pfx = isFs ? 'fshg' : 'mnhg';
+      const sig = `${curColorKey}|${curDesign}|${curDurSec}|${hgCustomOpen ? 1 : 0}`;
+      const existingBox = el.querySelector(`#${pfx}-box`);
+      if (existingBox && existingBox.dataset.sig === sig) {
+        // Zero-flicker in-place text updates so glass flip & sand animations never reset
+        const hmEl = document.getElementById(`${pfx}-hm`);
+        const secEl = document.getElementById(`${pfx}-sec`);
+        const perEl = document.getElementById(`${pfx}-per`);
+        if (hmEl) {
+          if (hmEl.textContent !== primary.hm) hmEl.textContent = primary.hm;
+          hmEl.className = `sandglass-hm ${isFs ? 'fs-big' : ''} ${bnCls}`;
+        }
+        if (secEl) {
+          secEl.style.display = state.showSeconds ? 'inline' : 'none';
+          if (state.showSeconds && secEl.textContent !== secHtml) secEl.textContent = secHtml;
+          secEl.className = `sandglass-sec ${isFs ? 'fs-big' : ''} ${bnCls}`;
+        }
+        if (perEl && perEl.textContent !== primary.period) perEl.textContent = primary.period;
+        return;
+      }
+
+      // Centered around x=70, y=100 inside viewBox="0 0 140 202" for generous clearance during flip
+      const topBulbD = curDesign === 'hexa'
+        ? 'M42,22 L98,22 L106,48 L72.8,96 C72.2,97 71.8,97.8 71.8,98.6 L68.2,98.6 C68.2,97.8 67.8,97 67.2,96 L34,48 Z'
+        : 'M70,15 C46,15 34,30 34,48 C34,69 57,85 66.8,95.4 C67.9,96.6 68.2,97.5 68.2,98.6 L71.8,98.6 C71.8,97.5 72.1,96.6 73.2,95.4 C83,85 106,69 106,48 C106,30 94,15 70,15 Z';
+      const botBulbD = curDesign === 'hexa'
+        ? 'M68.2,101.4 C68.2,102.2 67.8,103 67.2,104 L34,152 L42,178 L98,178 L106,152 L72.8,104 C72.2,103 71.8,102.2 71.8,101.4 Z'
+        : 'M68.2,101.4 C68.2,102.5 67.9,103.4 66.8,104.6 C57,115 34,131 34,152 C34,170 46,185 70,185 C94,185 106,170 106,152 C106,131 83,115 73.2,104.6 C72.1,103.4 71.8,102.5 71.8,101.4 Z';
+
+      // Design-matched interior glass reflections (100% inside each glass wall!)
+      let glassHighlights = '';
+      if (curDesign === 'hexa') {
+        glassHighlights = `
+          <line x1="45" y1="27" x2="39.5" y2="46" stroke="rgba(255,255,255,0.42)" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="40.5" y1="49" x2="62" y2="83" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="45" y1="173" x2="39.5" y2="154" stroke="rgba(255,255,255,0.34)" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="96" y1="28" x2="100.5" y2="45" stroke="rgba(255,255,255,0.14)" stroke-width="1.1" stroke-linecap="round"/>`;
+      } else {
+        glassHighlights = `
+          <path d="M46,31 C40,42 42,58 53,74" fill="none" stroke="rgba(255,255,255,0.46)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M51,26 C56,22 62,20 68,20" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M45,169 C39,157 42,140 54,124" fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M95,34 C100,45 98,59 89,73" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M95,166 C100,154 97,139 87,125" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="1.1" stroke-linecap="round"/>`;
+      }
+
+      // Tailored frame hardware per design
+      let frameBack = '';
+      let frameFront = '';
+      if (curDesign === 'vintage') {
+        frameBack = `
+          <rect x="29" y="18" width="3.2" height="164" rx="1.6" fill="url(#${pfx}-brass)"/>
+          <rect x="107.8" y="18" width="3.2" height="164" rx="1.6" fill="url(#${pfx}-brass)"/>`;
+        frameFront = `
+          <rect x="24" y="12" width="92" height="7" rx="3.5" fill="url(#${pfx}-brass)" stroke="rgba(255,255,255,0.24)" stroke-width="0.6"/>
+          <rect x="24" y="181" width="92" height="7" rx="3.5" fill="url(#${pfx}-brass)" stroke="rgba(255,255,255,0.24)" stroke-width="0.6"/>
+          <rect x="63" y="98.2" width="14" height="3.6" rx="1.8" fill="url(#${pfx}-brass)"/>`;
+      } else if (curDesign === 'hexa') {
+        frameFront = `
+          <rect x="33" y="16.5" width="74" height="5.5" rx="2.75" fill="url(#${pfx}-steel)" stroke="rgba(255,255,255,0.28)" stroke-width="0.6"/>
+          <rect x="33" y="178" width="74" height="5.5" rx="2.75" fill="url(#${pfx}-steel)" stroke="rgba(255,255,255,0.28)" stroke-width="0.6"/>
+          <rect x="64" y="98.4" width="12" height="3.2" rx="1.6" fill="url(#${pfx}-steel)"/>`;
+      } else if (curDesign === 'neon') {
+        frameFront = `
+          <path d="${topBulbD}" fill="none" stroke="${pal.accent}" stroke-width="1.6" opacity="0.82"/>
+          <path d="${botBulbD}" fill="none" stroke="${pal.accent}" stroke-width="1.6" opacity="0.82"/>
+          <ellipse cx="70" cy="100" rx="6.5" ry="2.2" fill="none" stroke="${pal.hi}" stroke-width="1.2" opacity="0.9"/>`;
+      }
+
+      const colorDotsHtml = Object.entries(HG_COLORS).map(([k, v]) =>
+        `<button type="button" class="hg-dot ${curColorKey === k ? 'active' : ''}" data-hgcolor="${k}" title="${v.name}" aria-label="${v.name}" style="background:${v.swatch};color:${v.swatch}"></button>`
+      ).join('');
+      const designPillsHtml = HG_DESIGNS.map(d =>
+        `<button type="button" class="hg-dpill ${curDesign === d.id ? 'active' : ''}" data-hgdesign="${d.id}">${d.label}</button>`
+      ).join('');
+
+      el.innerHTML = `
+        <div class="sandglass-dig-box" id="${pfx}-box" data-sig="${sig}" style="--hg-accent:${pal.accent};--hg-accent-soft:${pal.hiSoft};--hg-glow:${pal.glow};--hg-pill-bg:${pal.pillBg};--hg-pill-bd:${pal.pillBd};--hg-bar:${pal.bar};">
+          <div class="sandglass-row">
+          <div class="sandglass-svg-wrap ${isFs ? 'fs-big' : ''}">
+            <svg viewBox="0 0 140 202" aria-hidden="true">
+              <defs>
+                <radialGradient id="${pfx}-aura" cx="50%" cy="54%" r="52%">
+                  <stop offset="0%" stop-color="${pal.glow}"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+                <radialGradient id="${pfx}-shadow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="${pal.sh}"/>
+                  <stop offset="65%" stop-color="${pal.s0}" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+                <linearGradient id="${pfx}-sand" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="${pal.s0}"/>
+                  <stop offset="28%" stop-color="${pal.s1}"/>
+                  <stop offset="52%" stop-color="${pal.s2}"/>
+                  <stop offset="72%" stop-color="${pal.s3}"/>
+                  <stop offset="100%" stop-color="${pal.s4}"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-glass" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.24)"/>
+                  <stop offset="18%" stop-color="rgba(255,255,255,0.05)"/>
+                  <stop offset="52%" stop-color="rgba(255,255,255,0.015)"/>
+                  <stop offset="84%" stop-color="rgba(255,255,255,0.05)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.20)"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-stream" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="${pal.hi}"/>
+                  <stop offset="35%" stop-color="${pal.s3}"/>
+                  <stop offset="100%" stop-color="${pal.s2}" stop-opacity="0.72"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.56)"/>
+                  <stop offset="50%" stop-color="rgba(255,255,255,0.22)"/>
+                  <stop offset="100%" stop-color="rgba(255,255,255,0.48)"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-brass" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#78350f"/>
+                  <stop offset="30%" stop-color="#d97706"/>
+                  <stop offset="55%" stop-color="#fde68a"/>
+                  <stop offset="80%" stop-color="#b45309"/>
+                  <stop offset="100%" stop-color="#451a03"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-steel" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#334155"/>
+                  <stop offset="35%" stop-color="#cbd5e1"/>
+                  <stop offset="60%" stop-color="#f8fafc"/>
+                  <stop offset="85%" stop-color="#64748b"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <clipPath id="${pfx}-tclip"><path d="${topBulbD}"/></clipPath>
+                <clipPath id="${pfx}-bclip"><path d="${botBulbD}"/></clipPath>
+              </defs>
+
+              <!-- Soft Ambient Glow & Base Reflection -->
+              <ellipse cx="70" cy="108" rx="48" ry="78" fill="url(#${pfx}-aura)"/>
+              <ellipse cx="70" cy="193" rx="38" ry="6" fill="url(#${pfx}-shadow)"/>
+
+              <!-- Centered Smooth Flipping Hourglass Group -->
+              <g id="${pfx}-flip" class="hg-flip-group">
+                ${frameBack}
+                <!-- Glass Bulbs Body -->
+                <path d="${topBulbD}" fill="url(#${pfx}-glass)"/>
+                <path d="${botBulbD}" fill="url(#${pfx}-glass)"/>
+
+                <!-- Top Sand with Gentle Concave Funnel -->
+                <g clip-path="url(#${pfx}-tclip)">
+                  <path id="${pfx}-top" d="M28,46 Q70,51 112,46 L112,102 L28,102 Z" fill="url(#${pfx}-sand)"/>
+                  <path id="${pfx}-cap" d="M32,46 Q70,51 108,46" fill="none" stroke="${pal.hi}" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+
+                <!-- Bottom Conical Sand Mound -->
+                <g clip-path="url(#${pfx}-bclip)">
+                  <path id="${pfx}-bot" d="M28,190 L28,182 L66,164 Q70,161.5 74,164 L112,182 L112,190 Z" fill="url(#${pfx}-sand)"/>
+                  <circle id="${pfx}-impact" cx="70" cy="162" r="2.2" fill="${pal.hi}" opacity="0.65"/>
+                </g>
+
+                <!-- Fine Continuous Sand Stream + Micro Falling Grains -->
+                <g id="${pfx}-stream-grp">
+                  <line id="${pfx}-stream-line" x1="70" y1="97" x2="70" y2="176" stroke="url(#${pfx}-stream)" stroke-width="1.25" stroke-linecap="round" class="hg-stream-core"/>
+                  <circle class="hg-grain" cx="69.4" cy="99" r="0.85" fill="${pal.hiSoft}"/>
+                  <circle class="hg-grain g2" cx="70.6" cy="99" r="0.7" fill="${pal.hi}"/>
+                  <circle class="hg-grain g3" cx="69.8" cy="99" r="0.65" fill="${pal.s3}"/>
+                  <circle class="hg-grain g4" cx="70.3" cy="99" r="0.75" fill="${pal.hiSoft}"/>
+                </g>
+
+                <!-- Crisp Outer Glass Contour & Design-Matched Reflections -->
+                <path d="${topBulbD}" fill="none" stroke="url(#${pfx}-rim)" stroke-width="1.2"/>
+                <path d="${botBulbD}" fill="none" stroke="url(#${pfx}-rim)" stroke-width="1.2"/>
+                ${glassHighlights}
+                ${frameFront}
+              </g>
+            </svg>
+          </div>
+          <div class="sandglass-time-col">
+            <div class="sandglass-hm ${isFs ? 'fs-big' : ''} ${bnCls}" id="${pfx}-hm">${primary.hm}</div>
+            <div class="sandglass-meta-row">
+              <span class="sandglass-sec ${isFs ? 'fs-big' : ''} ${bnCls}" id="${pfx}-sec" style="${state.showSeconds ? '' : 'display:none'}">${secHtml}</span>
+              <span class="sandglass-period" id="${pfx}-per">${primary.period}</span>
+            </div>
+            <div class="sandglass-progress-track">
+              <div class="sandglass-progress-fill" id="${pfx}-pbar"></div>
+            </div>
+          </div>
+          </div>
+          <div class="sandglass-controls" aria-label="Hourglass theme">
+              <div class="hg-color-dots">${colorDotsHtml}</div>
+              <div class="hg-design-pills">${designPillsHtml}</div>
+              <div class="hg-dur-row" title="Set how long the top sand takes to empty">
+                <span class="hg-dur-lbl">Flow</span>
+                <select class="hg-dur-select" data-hgdurselect aria-label="Hourglass duration">
+                  <option value="10" ${!hgCustomOpen && curDurSec === 10 ? 'selected' : ''}>10s</option>
+                  <option value="30" ${!hgCustomOpen && curDurSec === 30 ? 'selected' : ''}>30s</option>
+                  <option value="60" ${!hgCustomOpen && curDurSec === 60 ? 'selected' : ''}>1m</option>
+                  <option value="120" ${!hgCustomOpen && curDurSec === 120 ? 'selected' : ''}>2m</option>
+                  <option value="300" ${!hgCustomOpen && curDurSec === 300 ? 'selected' : ''}>5m</option>
+                  <option value="600" ${!hgCustomOpen && curDurSec === 600 ? 'selected' : ''}>10m</option>
+                  <option value="900" ${!hgCustomOpen && curDurSec === 900 ? 'selected' : ''}>15m</option>
+                  <option value="1800" ${!hgCustomOpen && curDurSec === 1800 ? 'selected' : ''}>30m</option>
+                  <option value="3600" ${!hgCustomOpen && curDurSec === 3600 ? 'selected' : ''}>1h</option>
+                  <option value="custom" ${hgCustomOpen || !isPreset ? 'selected' : ''}>Custom</option>
+                </select>
+                <span class="hg-custom-wrap ${hgCustomOpen || !isPreset ? '' : 'hidden'}">
+                  <input type="number" min="1" max="999" class="hg-custom-num" id="${pfx}-cnum" value="${curDurSec >= 3600 && curDurSec % 3600 === 0 ? curDurSec / 3600 : (curDurSec >= 60 && curDurSec % 60 === 0 ? curDurSec / 60 : curDurSec)}" aria-label="Custom duration value" />
+                  <select class="hg-custom-unit" id="${pfx}-cunit" aria-label="Custom duration unit">
+                    <option value="1" ${curDurSec % 60 !== 0 ? 'selected' : ''}>sec</option>
+                    <option value="60" ${curDurSec >= 60 && curDurSec % 60 === 0 && curDurSec % 3600 !== 0 ? 'selected' : ''}>min</option>
+                    <option value="3600" ${curDurSec >= 3600 && curDurSec % 3600 === 0 ? 'selected' : ''}>hr</option>
+                  </select>
+                  <button type="button" class="hg-dur-btn" data-hgdurapply="${pfx}">Set</button>
+                </span>
+                <button type="button" class="hg-dur-btn" data-hgrestart title="Restart hourglass" aria-label="Restart hourglass">↺</button>
+                <span class="hg-rem-chip" id="${pfx}-rem">--:--</span>
+              </div>
+          </div>
+        </div>`;
+    } else if (st === 'flip') {
       el.innerHTML = `
         <div class="dig-custom-box">
           <div class="flip-card ${isFs ? 'fs-size' : ''} ${bnCls}">${hh}<span class="flip-tag">${primary.period}</span></div>
@@ -5599,6 +6371,8 @@
     document.getElementById('set24h').checked = state.is24h;
     document.getElementById('setSeconds').checked = state.showSeconds;
     document.getElementById('setSweep').checked = state.sweepHand;
+    const awakeChk = document.getElementById('setKeepAwake');
+    if (awakeChk) awakeChk.checked = state.keepAwake !== false;
     applyFsDatesVisibility();
     document.getElementById('setHijriOffset').value = String(state.hijriOffset);
   }
@@ -5766,6 +6540,92 @@
       const bEl = document.getElementById(bid);
       if (bEl) bEl.style.width = `${Math.max(4, pct).toFixed(1)}%`;
     });
+    // Silky 60fps sand flow with customizable pour duration & smooth flip transition
+    const totalCycleSec = Math.max(5, Number(state.hgDurationSec) || 60);
+    let dSecVal;
+    if (totalCycleSec === 60 && hgCycleStartMs === null) {
+      dSecVal = now.getSeconds() + (now.getMilliseconds() / 1000);
+    } else {
+      if (hgCycleStartMs === null) hgCycleStartMs = now.getTime();
+      const elapsedSec = Math.max(0, (now.getTime() - hgCycleStartMs) / 1000);
+      dSecVal = elapsedSec % totalCycleSec;
+    }
+    const flipLen = Math.min(1.8, Math.max(1.0, totalCycleSec * 0.14));
+    const drainDuration = Math.max(1, totalCycleSec - flipLen - 0.2);
+    const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    let flipAngle = 0;
+    let flipScale = 1;
+    let streamOpacity = 1;
+    let sandOpacity = 1;
+    let displayUsed = Math.max(0, Math.min(1, dSecVal / drainDuration));
+
+    if (dSecVal >= drainDuration) {
+      const ft = Math.max(0, Math.min(1, (dSecVal - drainDuration) / flipLen));
+      flipAngle = easeInOut(ft) * 180;
+      flipScale = 1 - Math.sin(ft * Math.PI) * 0.1;
+      streamOpacity = Math.max(0, 1 - (dSecVal - drainDuration) * 3.0);
+      if (ft > 0.72) {
+        sandOpacity = Math.max(0, 1 - ((ft - 0.72) / 0.28));
+      }
+      displayUsed = 1;
+    } else if (dSecVal < 0.85) {
+      sandOpacity = Math.min(1, dSecVal / 0.45);
+      streamOpacity = Math.max(0, Math.min(1, (dSecVal - 0.22) / 0.5));
+      displayUsed = 0;
+    }
+
+    const dRemFrac = Math.max(0.0, 1 - displayUsed);
+    const dTopY = 97 - (dRemFrac * 62);
+    const dFunnelDip = dTopY + Math.min(6.2, 2.0 + displayUsed * 5.0) * Math.min(1, dRemFrac * 4);
+    const dBaseEdgeY = 183 - (displayUsed * 20);
+    const dApexY = dBaseEdgeY - Math.min(26, 3.0 + displayUsed * 24);
+    const dSpread = Math.min(34, 9 + displayUsed * 26);
+    const pBarPct = Math.max(0, Math.min(100, (dSecVal / totalCycleSec) * 100));
+    const remSecInt = Math.ceil(Math.max(0, totalCycleSec - dSecVal));
+    const remHr = Math.floor(remSecInt / 3600);
+    const remMin = Math.floor((remSecInt % 3600) / 60);
+    const remSec = remSecInt % 60;
+    const remLabel = remHr > 0
+      ? `${remHr}:${pad2(remMin)}:${pad2(remSec)}`
+      : `${pad2(remMin)}:${pad2(remSec)}`;
+
+    ['mnhg', 'fshg'].forEach(pfx => {
+      const fGrp = document.getElementById(`${pfx}-flip`);
+      const t = document.getElementById(`${pfx}-top`);
+      const c = document.getElementById(`${pfx}-cap`);
+      const b = document.getElementById(`${pfx}-bot`);
+      const imp = document.getElementById(`${pfx}-impact`);
+      const stG = document.getElementById(`${pfx}-stream-grp`);
+      const stL = document.getElementById(`${pfx}-stream-line`);
+      const pBar = document.getElementById(`${pfx}-pbar`);
+      const remEl = document.getElementById(`${pfx}-rem`);
+      if (remEl && remEl.textContent !== remLabel) remEl.textContent = remLabel;
+      if (fGrp) {
+        fGrp.setAttribute('transform', `translate(70 100) scale(${flipScale.toFixed(4)}) rotate(${flipAngle.toFixed(2)}) translate(-70 -100)`);
+      }
+      if (t) {
+        t.setAttribute('d', `M28,${dTopY.toFixed(2)} Q70,${dFunnelDip.toFixed(2)} 112,${dTopY.toFixed(2)} L112,102 L28,102 Z`);
+        t.style.opacity = sandOpacity.toFixed(2);
+      }
+      if (c) {
+        c.setAttribute('d', `M32,${dTopY.toFixed(2)} Q70,${dFunnelDip.toFixed(2)} 108,${dTopY.toFixed(2)}`);
+        c.style.opacity = (dRemFrac < 0.04 ? 0 : sandOpacity * 0.48).toFixed(2);
+      }
+      if (b) {
+        const lx = (70 - dSpread).toFixed(2);
+        const rx = (70 + dSpread).toFixed(2);
+        b.setAttribute('d', `M28,192 L28,${dBaseEdgeY.toFixed(2)} L${lx},${dBaseEdgeY.toFixed(2)} L66.8,${(dApexY + 2.2).toFixed(2)} Q70,${dApexY.toFixed(2)} 73.2,${(dApexY + 2.2).toFixed(2)} L${rx},${dBaseEdgeY.toFixed(2)} L112,${dBaseEdgeY.toFixed(2)} L112,192 Z`);
+        b.style.opacity = sandOpacity.toFixed(2);
+      }
+      if (imp) {
+        imp.setAttribute('cy', (dApexY + 0.6).toFixed(2));
+        imp.style.opacity = (streamOpacity * sandOpacity * 0.65).toFixed(2);
+      }
+      if (stG) stG.style.opacity = (streamOpacity * sandOpacity).toFixed(2);
+      if (stL) stL.setAttribute('y2', Math.min(182, dApexY + 2).toFixed(2));
+      if (pBar) pBar.style.width = `${pBarPct.toFixed(2)}%`;
+    });
 
     // Analog hands & dynamic watch-face complications
     const ms = state.sweepHand ? now.getMilliseconds() : 0;
@@ -5832,6 +6692,28 @@
       // Orbital Radar sweep beam
       const rsw = document.getElementById(`${prefix}-radar-sweep`);
       if (rsw) rsw.setAttribute('transform', `rotate(${secDeg.toFixed(1)} 120 120)`);
+
+      // Hourglass live sand drain (60-second cycle)
+      const hgTop = document.getElementById(`${prefix}-hg-top`);
+      const hgCap = document.getElementById(`${prefix}-hg-top-cap`);
+      const hgBot = document.getElementById(`${prefix}-hg-bot`);
+      if (hgTop && hgBot) {
+        const remFrac = Math.max(0.02, 1 - (secVal / 60));
+        const usedFrac = 1 - remFrac;
+        const topMaxH = 82;
+        const curH = remFrac * topMaxH;
+        const topY = 118 - curH;
+        hgTop.setAttribute('y', topY.toFixed(1));
+        hgTop.setAttribute('height', (curH + 2).toFixed(1));
+        if (hgCap) {
+          hgCap.setAttribute('cy', topY.toFixed(1));
+          const capRx = Math.max(3, 33 * Math.pow(remFrac, 0.45));
+          hgCap.setAttribute('rx', capRx.toFixed(1));
+        }
+        const sideY = 207 - usedFrac * 32;
+        const peakY = sideY - Math.min(24, 4 + usedFrac * 24);
+        hgBot.setAttribute('d', `M84,212 L84,${sideY.toFixed(1)} Q120,${peakY.toFixed(1)} 156,${sideY.toFixed(1)} L156,212 Z`);
+      }
 
       // Cyber HUD dynamic LED arcs
       const aSec = document.getElementById(`${prefix}-arc-sec`);
@@ -6193,6 +7075,28 @@
       } else if (st === 'gauge') {
         const gg = document.getElementById(`${p}-gg-fg`);
         if (gg) gg.setAttribute('d', polarArcPath(120, 120, 104, 240, 240 + Math.max(0.5, frac * 240)));
+      } else if (st === 'hourglass') {
+        const hgTop = document.getElementById(`${p}-thg-top`);
+        const hgCap = document.getElementById(`${p}-thg-top-cap`);
+        const hgBot = document.getElementById(`${p}-thg-bot`);
+        const hgStr = document.getElementById(`${p}-thg-stream`);
+        if (hgTop && hgBot) {
+          const used = 1 - frac;
+          const topH = frac * 84;
+          const topY = 118 - topH;
+          hgTop.setAttribute('y', topY.toFixed(1));
+          hgTop.setAttribute('height', (topH + 2).toFixed(1));
+          if (hgCap) {
+            hgCap.setAttribute('cy', topY.toFixed(1));
+            hgCap.setAttribute('rx', Math.max(2, 44 * Math.pow(Math.max(0.01, frac), 0.48)).toFixed(1));
+          }
+          const sideY = 220 - used * 44;
+          const peakY = sideY - Math.min(28, 3 + used * 26);
+          hgBot.setAttribute('d', `M68,224 L68,${sideY.toFixed(1)} Q120,${peakY.toFixed(1)} 172,${sideY.toFixed(1)} L172,224 Z`);
+        }
+        if (hgStr) {
+          hgStr.classList.toggle('sand-stream-paused', !(timer.running && frac > 0.001));
+        }
       } else if (st === 'horizon') {
         const hbar = document.getElementById(`${p}-hbar`);
         const pctEl = document.getElementById(`${p}-pct`);
@@ -6352,6 +7256,71 @@
     } catch (_) {}
   }
 
+  /* Screen Wake Lock (prevents laptop/phone screen sleep in fullscreen) */
+  let wakeLockSentinel = null;
+  let wakeLockWanted = false;
+
+  function isFullscreenOpen() {
+    return Boolean(
+      document.getElementById('fsClockOverlay')?.classList.contains('open') ||
+      document.getElementById('fsTimerOverlay')?.classList.contains('open')
+    );
+  }
+
+  function updateWakeLockUi() {
+    const el = document.getElementById('wakeLockStatus');
+    if (!el) return;
+    if (!('wakeLock' in navigator)) {
+      el.textContent = 'Unsupported by this browser';
+    } else if (state.keepAwake === false) {
+      el.textContent = 'Off — screen may sleep in fullscreen';
+    } else if (wakeLockSentinel && !wakeLockSentinel.released) {
+      el.textContent = 'Active — screen will stay on in fullscreen';
+    } else {
+      el.textContent = 'Prevent screen sleep in fullscreen mode';
+    }
+  }
+
+  async function acquireWakeLock() {
+    if (!('wakeLock' in navigator) || document.hidden) return;
+    if (wakeLockSentinel && !wakeLockSentinel.released) return;
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      if (!wakeLockWanted || !isFullscreenOpen() || state.keepAwake === false) {
+        await sentinel.release().catch(() => {});
+        return;
+      }
+      wakeLockSentinel = sentinel;
+      wakeLockSentinel.addEventListener('release', () => {
+        if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+        updateWakeLockUi();
+      });
+      updateWakeLockUi();
+    } catch (_) {
+      wakeLockSentinel = null;
+      updateWakeLockUi();
+    }
+  }
+
+  async function releaseWakeLock() {
+    wakeLockWanted = false;
+    if (wakeLockSentinel) {
+      const s = wakeLockSentinel;
+      wakeLockSentinel = null;
+      try { await s.release(); } catch (_) {}
+    }
+    updateWakeLockUi();
+  }
+
+  function syncWakeLock() {
+    if (state.keepAwake !== false && isFullscreenOpen()) {
+      wakeLockWanted = true;
+      acquireWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+  }
+
   function openFsClock() {
     applyClockControls();
     applyFsDatesVisibility();
@@ -6362,6 +7331,7 @@
     lastDigitalRenderKey = '';
     updateClocks(new Date());
     tryEnterNativeFs(ov);
+    syncWakeLock();
   }
   function closeFsClock() {
     const ov = document.getElementById('fsClockOverlay');
@@ -6369,6 +7339,7 @@
     clearTimeout(fsRevealTimer);
     syncBodyScrollLock();
     tryExitNativeFs();
+    syncWakeLock();
   }
   function openFsTimer() {
     rebuildTimerStages();
@@ -6377,6 +7348,7 @@
     ov.classList.remove('show-controls');
     syncBodyScrollLock();
     tryEnterNativeFs(ov);
+    syncWakeLock();
   }
   function closeFsTimer() {
     const ov = document.getElementById('fsTimerOverlay');
@@ -6384,6 +7356,7 @@
     clearTimeout(fsRevealTimer);
     syncBodyScrollLock();
     tryExitNativeFs();
+    syncWakeLock();
   }
 
   /* =========================
@@ -6439,6 +7412,71 @@
     updateClocks(new Date());
     const found = ANALOG_FACES.find(f => f.id === state.watchFace);
     if (found) showToast(`${found.name} watch face`);
+  });
+
+  // Sand Glass color & design inline switcher (works in both main view & fullscreen)
+  document.addEventListener('click', e => {
+    const cBtn = e.target.closest('[data-hgcolor]');
+    if (cBtn) {
+      e.stopPropagation();
+      state.hgColor = cBtn.dataset.hgcolor;
+      lastDigitalRenderKey = '';
+      saveState();
+      updateClocks(new Date());
+      return;
+    }
+    const dBtn = e.target.closest('[data-hgdesign]');
+    if (dBtn) {
+      e.stopPropagation();
+      state.hgDesign = dBtn.dataset.hgdesign;
+      lastDigitalRenderKey = '';
+      saveState();
+      updateClocks(new Date());
+      return;
+    }
+    const applyBtn = e.target.closest('[data-hgdurapply]');
+    if (applyBtn) {
+      e.stopPropagation();
+      const pfx = applyBtn.dataset.hgdurapply;
+      const numEl = document.getElementById(`${pfx}-cnum`);
+      const unitEl = document.getElementById(`${pfx}-cunit`);
+      const val = Math.max(1, parseInt(numEl?.value, 10) || 1);
+      const unit = parseInt(unitEl?.value, 10) || 60;
+      const sec = Math.max(5, Math.min(86400, val * unit));
+      state.hgDurationSec = sec;
+      hgCycleStartMs = Date.now();
+      hgCustomOpen = false;
+      lastDigitalRenderKey = '';
+      saveState();
+      updateClocks(new Date());
+      showToast(`Hourglass set to ${val} ${unit === 3600 ? 'hr' : unit === 60 ? 'min' : 'sec'}`);
+      return;
+    }
+    const rstBtn = e.target.closest('[data-hgrestart]');
+    if (rstBtn) {
+      e.stopPropagation();
+      hgCycleStartMs = Date.now();
+      updateClocks(new Date());
+      showToast('Hourglass restarted');
+    }
+  });
+  document.addEventListener('change', e => {
+    const sel = e.target.closest('[data-hgdurselect]');
+    if (!sel) return;
+    if (sel.value === 'custom') {
+      hgCustomOpen = true;
+      lastDigitalRenderKey = '';
+      updateClocks(new Date());
+      return;
+    }
+    const sec = Math.max(5, parseInt(sel.value, 10) || 60);
+    state.hgDurationSec = sec;
+    hgCycleStartMs = sec === 60 ? null : Date.now();
+    hgCustomOpen = false;
+    lastDigitalRenderKey = '';
+    saveState();
+    updateClocks(new Date());
+    showToast(`Hourglass set to ${sel.options[sel.selectedIndex].text}`);
   });
 
   document.getElementById('digitalStyleGallery').addEventListener('click', e => {
@@ -6551,6 +7589,12 @@
   });
   document.getElementById('setFsDates').addEventListener('change', e => {
     state.showFsDates = e.target.checked; saveState(); applyFsDatesVisibility();
+  });
+  document.getElementById('setKeepAwake').addEventListener('change', e => {
+    state.keepAwake = e.target.checked;
+    saveState();
+    syncWakeLock();
+    showToast(state.keepAwake ? 'Screen wake lock enabled' : 'Screen wake lock disabled');
   });
   document.getElementById('toggleFsDatesBtn').addEventListener('click', () => {
     state.showFsDates = state.showFsDates === false ? true : false;
@@ -6819,6 +7863,7 @@
         document.getElementById('fsTimerOverlay').classList.remove('open', 'show-controls');
         clearTimeout(fsRevealTimer);
         syncBodyScrollLock();
+        syncWakeLock();
       }
     });
   });
@@ -6884,6 +7929,9 @@
       if (!document.hidden) {
         backgroundHeartbeat();
         updateClocks(new Date());
+        if (wakeLockWanted && state.keepAwake !== false && isFullscreenOpen()) {
+          acquireWakeLock();
+        }
       }
     });
   }
@@ -6990,6 +8038,7 @@
      INIT
      ========================= */
   applyThemeAndAccent();
+  updateWakeLockUi();
   applyClockControls();
   rebuildTimerStages();
   switchTab(state.tab || 'clock');
