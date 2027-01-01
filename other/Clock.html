@@ -710,7 +710,9 @@
     font-size: clamp(54px, 10vw, 88px);
     font-weight: 700;
     letter-spacing: -0.04em;
-    line-height: 0.96;
+    line-height: 1.04;
+    padding: 0.06em 0.1em 0.06em 0.04em;
+    margin: -0.06em -0.1em -0.06em -0.04em;
     background: linear-gradient(180deg, var(--text) 35%, rgba(var(--accent-rgb), 0.88) 125%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -995,6 +997,7 @@
     line-height: 1;
     color: #f8fafc;
     text-shadow: -3px 0 #f43f5e, 3px 0 #22d3ee, 0 0 20px rgba(34,211,238,0.45);
+    padding: 0.04em 0.12em 0.04em 0.04em;
   }
   .cyberpunk-digits.fs-big { font-size: clamp(54px, 12.5vw, 124px); }
   .cyberpunk-digits.bn-font { font-family: var(--font-bn); font-style: normal; }
@@ -1062,7 +1065,9 @@
     font-size: clamp(50px, 9.5vw, 82px);
     font-weight: 800;
     letter-spacing: 0.04em;
-    line-height: 0.96;
+    line-height: 1.05;
+    padding: 0.06em 0.12em 0.06em 0.06em;
+    margin: -0.06em -0.12em -0.06em -0.06em;
     background: linear-gradient(180deg, #ffffff 0%, var(--accent-2) 48%, rgba(var(--accent-rgb),0.15) 52%, #ffffff 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1310,7 +1315,9 @@
     font-size: clamp(46px, 9.2vw, 76px);
     font-weight: 700;
     letter-spacing: -0.04em;
-    line-height: 0.94;
+    line-height: 1.04;
+    padding: 0.06em 0.1em 0.06em 0.04em;
+    margin: -0.06em -0.1em -0.06em -0.04em;
     background: linear-gradient(135deg, #ffffff 10%, #bae6fd 58%, #38bdf8 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1360,6 +1367,251 @@
     letter-spacing: 0.22em;
     color: rgba(255,69,58,0.72);
     text-transform: uppercase;
+  }
+
+  /* === Enhancements Studio CSS === */
+  :root {
+    --digit-scale: 1;
+    --dyn-glow-1: rgba(var(--accent-rgb), 0.22);
+    --dyn-glow-2: rgba(var(--accent-rgb), 0.06);
+  }
+  body.dyn-ambient .fs-glow {
+    background: radial-gradient(ellipse 72% 62% at 50% 48%, var(--dyn-glow-1), var(--dyn-glow-2) 45%, transparent 78%);
+    transition: background 1.8s ease;
+  }
+  body.dyn-ambient .clock-hero::before {
+    background: radial-gradient(circle at 50% 0%, var(--dyn-glow-1), transparent 68%);
+    transition: background 1.8s ease;
+  }
+
+  /* Digit Font Styles (single override applied via body[data-digit-font]) */
+  body[data-digit-font="thin"] .digital-hm,
+  body[data-digit-font="thin"] .sandglass-hm,
+  body[data-digit-font="thin"] .fs-digital-hm,
+  body[data-digit-font="thin"] .glass-digit,
+  body[data-digit-font="thin"] .holo-digits,
+  body[data-digit-font="thin"] .galaxyone-digits,
+  body[data-digit-font="thin"] .olednight-digits,
+  body[data-digit-font="thin"] .standby-digits,
+  body[data-digit-font="thin"] .appleultra-digits,
+  body[data-digit-font="thin"] .lglass-digits {
+    font-weight: 200 !important;
+    letter-spacing: -0.03em !important;
+  }
+  body[data-digit-font="rounded"] .digital-hm,
+  body[data-digit-font="rounded"] .sandglass-hm,
+  body[data-digit-font="rounded"] .fs-digital-hm,
+  body[data-digit-font="rounded"] .glass-digit,
+  body[data-digit-font="rounded"] .holo-digits,
+  body[data-digit-font="rounded"] .galaxyone-digits,
+  body[data-digit-font="rounded"] .olednight-digits,
+  body[data-digit-font="rounded"] .standby-digits,
+  body[data-digit-font="rounded"] .appleultra-digits,
+  body[data-digit-font="rounded"] .lglass-digits {
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', var(--font-sans) !important;
+    font-weight: 700 !important;
+  }
+  body[data-digit-font="serif"] .digital-hm,
+  body[data-digit-font="serif"] .sandglass-hm,
+  body[data-digit-font="serif"] .fs-digital-hm,
+  body[data-digit-font="serif"] .glass-digit,
+  body[data-digit-font="serif"] .holo-digits,
+  body[data-digit-font="serif"] .galaxyone-digits,
+  body[data-digit-font="serif"] .olednight-digits,
+  body[data-digit-font="serif"] .standby-digits,
+  body[data-digit-font="serif"] .appleultra-digits,
+  body[data-digit-font="serif"] .lglass-digits {
+    font-family: var(--font-serif) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em !important;
+  }
+  body[data-digit-font="mono"] .digital-hm,
+  body[data-digit-font="mono"] .sandglass-hm,
+  body[data-digit-font="mono"] .fs-digital-hm,
+  body[data-digit-font="mono"] .glass-digit,
+  body[data-digit-font="mono"] .holo-digits,
+  body[data-digit-font="mono"] .galaxyone-digits,
+  body[data-digit-font="mono"] .olednight-digits,
+  body[data-digit-font="mono"] .standby-digits,
+  body[data-digit-font="mono"] .appleultra-digits,
+  body[data-digit-font="mono"] .lglass-digits {
+    font-family: var(--font-mono) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+  }
+
+  /* Digit Scale applied cleanly via transform on the stage wrappers */
+  #fsDigitalDisplay,
+  #digitalDisplay {
+    transform: scale(var(--digit-scale, 1));
+    transform-origin: center center;
+    transition: transform 0.22s ease;
+  }
+
+  /* Cinematic Gentle Animation (subtle soft glass sheen + minute pulse) */
+  @keyframes gentleDigitPulse {
+    0%   { opacity: 0.78; transform: translateY(3px); }
+    100% { opacity: 1;    transform: translateY(0); }
+  }
+  body.gentle-anim .digit-pulse {
+    animation: gentleDigitPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes glassSheenSweep {
+    0%, 76%, 100% { filter: drop-shadow(0 18px 34px rgba(0,0,0,0.62)) drop-shadow(0 0 28px var(--hg-glow, rgba(220,38,38,0.24))); }
+    88%           { filter: drop-shadow(0 18px 36px rgba(0,0,0,0.62)) drop-shadow(0 0 42px var(--hg-glow, rgba(220,38,38,0.46))); }
+  }
+  body.gentle-anim .sandglass-svg-wrap {
+    animation: glassSheenSweep 7s ease-in-out infinite;
+  }
+
+  /* OLED Pixel Shift transition */
+  #fsClockStage {
+    transition: transform 1.4s ease-in-out;
+    will-change: transform;
+  }
+
+  /* Fullscreen Mini Weather, Quote & Pomodoro Strip (borderless, airy) */
+  .fs-extras-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    max-width: min(92vw, 680px);
+    text-align: center;
+  }
+  .fs-extras-strip.hidden { display: none !important; }
+  .fs-weather-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(226, 232, 240, 0.72);
+  }
+  .fs-weather-line.hidden { display: none !important; }
+  .fs-weather-line svg {
+    width: 16px; height: 16px;
+    stroke: var(--accent-2); fill: none; stroke-width: 1.8;
+  }
+  .fs-quote-line {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(13px, 1.8vw, 15px);
+    line-height: 1.4;
+    color: rgba(203, 213, 225, 0.62);
+    max-width: 520px;
+  }
+  .fs-quote-line.bn-font { font-family: var(--font-bn); font-style: normal; font-size: 13.5px; }
+  .fs-quote-line.hidden { display: none !important; }
+
+  .fs-pomo-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    transition: opacity 0.28s ease;
+  }
+  .fs-pomo-bar.hidden { display: none !important; }
+  .fs-overlay:not(.show-controls) .fs-pomo-bar:not(.pomo-running) {
+    opacity: 0.42;
+  }
+  .fs-overlay.show-controls .fs-pomo-bar,
+  .fs-pomo-bar:hover,
+  .fs-pomo-bar.pomo-running {
+    opacity: 1;
+  }
+  .fs-pomo-btn {
+    border: none;
+    background: transparent;
+    color: rgba(226, 232, 240, 0.78);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .fs-pomo-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .fs-pomo-btn.active {
+    background: rgba(var(--accent-rgb), 0.26);
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.42) inset;
+  }
+  .fs-pomo-live {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-2);
+    padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fs-pomo-live.hidden { display: none !important; }
+
+  /* Settings Enhancements Studio Block */
+  .enh-studio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .enh-studio-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+  }
+  .enh-master-btns {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .enh-pill-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .enh-pill-btn:hover {
+    border-color: rgba(var(--accent-rgb), 0.5);
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+  .enh-pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .enh-range {
+    width: 116px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .enh-sub-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .enh-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-2);
+    min-width: 34px;
+    text-align: right;
   }
 
   /* Slow spin for Neon Pulse timer */
@@ -1601,6 +1853,31 @@
     width: clamp(172px, 26vw, 264px);
     height: clamp(246px, 38vw, 380px);
   }
+  .sandglass-dig-box.pure-mode .sandglass-svg-wrap {
+    width: clamp(150px, 24vw, 210px);
+    height: clamp(216px, 34vw, 302px);
+  }
+  .sandglass-dig-box.pure-mode .sandglass-svg-wrap.fs-big {
+    width: clamp(220px, 34vw, 340px);
+    height: clamp(316px, 49vw, 490px);
+  }
+  .sandglass-dig-box.pure-mode .sandglass-time-col,
+  .fs-overlay.pure-only-mode .fs-dates,
+  .fs-overlay.pure-only-mode .fs-extras-strip {
+    display: none !important;
+  }
+  .sandglass-dig-box.pure-mode .sandglass-controls {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+  }
+  .sandglass-dig-box.pure-mode:hover .sandglass-controls,
+  .sandglass-dig-box.pure-mode:focus-within .sandglass-controls,
+  .fs-overlay.pure-only-mode.show-controls .sandglass-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
   .sandglass-svg-wrap svg {
     width: 100%;
     height: 100%;
@@ -1622,7 +1899,9 @@
     font-size: clamp(54px, 10.8vw, 96px);
     font-weight: 700;
     letter-spacing: -0.045em;
-    line-height: 0.9;
+    line-height: 1.02;
+    padding: 0.06em 0.12em 0.06em 0.04em;
+    margin: -0.06em -0.12em -0.06em -0.04em;
     font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #ffffff 18%, #cbd5e1 115%);
     -webkit-background-clip: text;
@@ -2390,7 +2669,9 @@
     font-size: clamp(50px, 12vw, 84px);
     font-weight: 700;
     letter-spacing: -0.04em;
-    line-height: 0.95;
+    line-height: 1.04;
+    padding: 0.06em 0.1em 0.06em 0.04em;
+    margin: -0.06em -0.1em -0.06em -0.04em;
     font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, var(--text) 30%, rgba(var(--accent-rgb), 0.9) 130%);
     -webkit-background-clip: text;
@@ -2927,7 +3208,9 @@
     font-size: clamp(68px, 16vw, 164px);
     font-weight: 700;
     letter-spacing: -0.04em;
-    line-height: 0.94;
+    line-height: 1.04;
+    padding: 0.06em 0.12em 0.06em 0.04em;
+    margin: -0.06em -0.12em -0.06em -0.04em;
     font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #ffffff 30%, rgba(var(--accent-rgb), 0.92) 130%);
     -webkit-background-clip: text;
@@ -3468,7 +3751,7 @@
           </span>
           <div class="studio-tabs" role="group" aria-label="Face category">
             <button type="button" class="studio-tab active" data-studiotab="analog">29 Analog & Hybrid</button>
-            <button type="button" class="studio-tab" data-studiotab="digital">19 Digital Styles</button>
+            <button type="button" class="studio-tab" data-studiotab="digital">20 Digital Styles</button>
           </div>
         </div>
         <div class="face-scroll" id="analogFaceGallery"></div>
@@ -3764,6 +4047,9 @@
 <div class="fs-overlay" id="fsClockOverlay" role="dialog" aria-label="Fullscreen clock">
   <div class="fs-glow"></div>
   <div class="fs-top-bar" style="justify-content:flex-end;">
+    <button class="icon-btn" id="fsSoundCycleBtn" title="Ambient Sound" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;" aria-label="Toggle ambient sound">
+      <svg id="fsSoundIcon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
     <button class="icon-btn" id="toggleFsDatesBtn" title="Show/Hide Dates" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;" aria-label="Toggle fullscreen dates">
       <svg id="fsDatesIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
@@ -3784,6 +4070,21 @@
       <span class="fs-date-pill" id="fsBnDate">--</span>
       <span class="fs-date-pill" id="fsEnDate">--</span>
       <span class="fs-date-pill" id="fsArDate">--</span>
+    </div>
+
+    <div class="fs-extras-strip" id="fsExtrasStrip">
+      <div class="fs-weather-line" id="fsWeatherLine">
+        <svg id="fsWeatherSvg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+        <span id="fsWeatherText">--°C • Dhaka</span>
+      </div>
+      <div class="fs-quote-line" id="fsQuoteLine">Time flows gently — stay present.</div>
+      <div class="fs-pomo-bar" id="fsPomoBar" aria-label="Quick Focus Pomodoro">
+        <button type="button" class="fs-pomo-btn" data-pomo="25">Focus 25m</button>
+        <button type="button" class="fs-pomo-btn" data-pomo="5">Break 5m</button>
+        <button type="button" class="fs-pomo-btn" data-pomo="15">Long 15m</button>
+        <span class="fs-pomo-live hidden" id="fsPomoLive">25:00</span>
+        <button type="button" class="fs-pomo-btn hidden" id="fsPomoStopBtn" title="Stop focus timer">Stop</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4044,6 +4345,131 @@
       </div>
     </div>
 
+    <div class="enh-studio-head">
+      <span class="enh-studio-title">Visual & Focus Extras</span>
+      <div class="enh-master-btns">
+        <button type="button" class="enh-pill-btn" id="enhAllOnBtn">All On</button>
+        <button type="button" class="enh-pill-btn" id="enhAllOffBtn">Hide All</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Dynamic Day/Night Glow</strong>
+        <span>Auto-shift ambient colors (dawn, day, dusk, night)</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setDynamicAmbient" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Ambient Sound</strong>
+        <span>Soft built-in focus audio (no internet needed)</span>
+      </div>
+      <div class="enh-sub-row">
+        <select class="select" id="setAmbientSound" style="width:118px;padding:6px 8px;">
+          <option value="off">Off</option>
+          <option value="sand">Sand Whisper</option>
+          <option value="rain">Soft Rain</option>
+          <option value="tick">Clock Tick</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting-row" id="ambientVolRow">
+      <div class="setting-info">
+        <strong>Sound Volume</strong>
+        <span>Adjust ambient audio loudness</span>
+      </div>
+      <div class="enh-sub-row">
+        <input type="range" class="enh-range" id="setAmbientVol" min="5" max="100" value="35" />
+        <span class="enh-val" id="ambientVolVal">35%</span>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Fullscreen Live Weather</strong>
+        <span>Show subtle temperature & city line</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setShowFsWeather" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Fullscreen Daily Quote</strong>
+        <span>Show a minimal calm line below time</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setShowFsQuote" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Quick Focus (Pomodoro)</strong>
+        <span>Show 25m / 5m / 15m pills in fullscreen</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setShowPomodoro" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>OLED Pixel Shift</strong>
+        <span>Gently nudge fullscreen clock every 2 min</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setPixelShift" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Gentle Motion & Sheen</strong>
+        <span>Smooth minute pulse & hourglass light sheen</span>
+      </div>
+      <label class="oneui-switch">
+        <input type="checkbox" id="setGentleAnim" checked />
+        <span class="switch-track"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Digit Font Style</strong>
+        <span>Customize digital clock typography</span>
+      </div>
+      <select class="select" id="setDigitFont" style="width:118px;padding:6px 8px;">
+        <option value="default">Default</option>
+        <option value="thin">Thin</option>
+        <option value="rounded">Rounded</option>
+        <option value="serif">Serif</option>
+        <option value="mono">Mono</option>
+      </select>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <strong>Digit Size</strong>
+        <span>Scale digital clock readout (70% – 125%)</span>
+      </div>
+      <div class="enh-sub-row">
+        <input type="range" class="enh-range" id="setDigitScale" min="70" max="125" value="100" />
+        <span class="enh-val" id="digitScaleVal">100%</span>
+      </div>
+    </div>
+
     <div class="sheet-actions">
       <button class="btn-primary" data-close="settingsModal">Done</button>
     </div>
@@ -4140,6 +4566,7 @@
 
   const DIGITAL_STYLES = [
     { id: 'sandglass', name: 'Sand Glass',   sub: 'Hourglass' },
+    { id: 'pureglass', name: 'Pure Glass',   sub: 'Only Hourglass' },
     { id: 'glow',      name: 'One UI Glow',  sub: 'Gradient' },
     { id: 'flip',      name: 'Flip Retro',   sub: 'Split Flap' },
     { id: 'glass',     name: 'Glass Pill',   sub: 'Frosted' },
@@ -4295,6 +4722,16 @@
     showFsDates: true,
     keepAwake: true,
     sweepHand: true,
+    dynamicAmbient: true,
+    ambientSound: 'off',
+    ambientVol: 35,
+    showFsWeather: true,
+    showFsQuote: true,
+    showPomodoro: true,
+    pixelShift: true,
+    gentleAnim: true,
+    digitFont: 'default',
+    digitScale: 100,
     hijriOffset: 0,
     weatherCity: 'dhaka',
     alarms: [
@@ -5555,6 +5992,21 @@
   }
 
   function renderDigitalThumb(styleId) {
+    if (styleId === 'pureglass') {
+      return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:11px;background:#080608;border:1px solid rgba(239,68,68,0.42);">
+        <svg viewBox="0 0 36 56" style="width:22px;height:34px;flex-shrink:0;">
+          <defs>
+            <clipPath id="pth-t"><path d="M7,6 C7,2 29,2 29,6 C29,18 20,25 19,27 L17,27 C16,25 7,18 7,6 Z"/></clipPath>
+            <clipPath id="pth-b"><path d="M17,29 L19,29 C20,31 29,38 29,50 C29,54 7,54 7,50 C7,38 16,31 17,29 Z"/></clipPath>
+          </defs>
+          <path d="M7,6 C7,2 29,2 29,6 C29,18 20,25 19,27 L17,27 C16,25 7,18 7,6 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+          <path d="M17,29 L19,29 C20,31 29,38 29,50 C29,54 7,54 7,50 C7,38 16,31 17,29 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+          <rect x="6" y="13" width="24" height="16" fill="#ef4444" clip-path="url(#pth-t)"/>
+          <path d="M6,55 L6,48 Q18,38 30,48 L30,55 Z" fill="#ef4444" clip-path="url(#pth-b)"/>
+          <line x1="18" y1="27" x2="18" y2="50" stroke="#fca5a5" stroke-width="1.2"/>
+        </svg>
+      </div>`;
+    }
     if (styleId === 'sandglass') {
       return `<div style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;padding:0 6px;border-radius:11px;background:#080608;border:1px solid rgba(239,68,68,0.42);">
         <svg viewBox="0 0 36 56" style="width:18px;height:28px;flex-shrink:0;">
@@ -5965,7 +6417,10 @@
     const secHtml = state.showSeconds ? primary.sec : '';
     const bnCls = isBn ? 'bn-font' : '';
 
-    if (st === 'sandglass') {
+    const fsOvEl = document.getElementById('fsClockOverlay');
+    if (isFs && fsOvEl) fsOvEl.classList.toggle('pure-only-mode', st === 'pureglass');
+    if (st === 'sandglass' || st === 'pureglass') {
+      const isPure = st === 'pureglass';
       const HG_COLORS = {
         crimson: { name: 'Crimson', swatch: '#ef4444', s0: '#6f1111', s1: '#b91c1c', s2: '#dc2626', s3: '#ef4444', s4: '#7f1d1d', hi: '#fca5a5', hiSoft: '#fecaca', glow: 'rgba(220,38,38,0.32)', pillBg: 'rgba(220,38,38,0.16)', pillBd: 'rgba(248,113,113,0.34)', bar: 'linear-gradient(90deg,#991b1b,#ef4444,#fca5a5)', accent: '#f87171', sh: 'rgba(185,28,28,0.42)' },
         amber:   { name: 'Amber',   swatch: '#f59e0b', s0: '#78350f', s1: '#b45309', s2: '#d97706', s3: '#f59e0b', s4: '#451a03', hi: '#fde68a', hiSoft: '#fef3c7', glow: 'rgba(245,158,11,0.32)', pillBg: 'rgba(245,158,11,0.16)', pillBd: 'rgba(251,191,36,0.36)', bar: 'linear-gradient(90deg,#92400e,#f59e0b,#fde68a)', accent: '#fbbf24', sh: 'rgba(180,83,9,0.42)' },
@@ -5975,10 +6430,13 @@
         rose:    { name: 'Rose',    swatch: '#fb7185', s0: '#881337', s1: '#be123c', s2: '#e11d48', s3: '#fb7185', s4: '#4c0519', hi: '#fecdd3', hiSoft: '#ffe4e6', glow: 'rgba(244,63,94,0.34)', pillBg: 'rgba(244,63,94,0.16)', pillBd: 'rgba(251,113,133,0.36)', bar: 'linear-gradient(90deg,#9f1239,#f43f5e,#fecdd3)', accent: '#fda4af', sh: 'rgba(190,18,60,0.42)' }
       };
       const HG_DESIGNS = [
-        { id: 'crystal', label: 'Crystal' },
-        { id: 'vintage', label: 'Vintage' },
-        { id: 'hexa',    label: 'Hexa' },
-        { id: 'neon',    label: 'Neon' }
+        { id: 'crystal',  label: 'Crystal' },
+        { id: 'vintage',  label: 'Vintage' },
+        { id: 'antique',  label: 'Old Wood' },
+        { id: 'gold',     label: 'Gold' },
+        { id: 'hexa',     label: 'Hexa' },
+        { id: 'neon',     label: 'Neon' },
+        { id: 'obsidian', label: 'Obsidian' }
       ];
       const curColorKey = HG_COLORS[state.hgColor] ? state.hgColor : 'crimson';
       const curDesign = HG_DESIGNS.some(d => d.id === state.hgDesign) ? state.hgDesign : 'crystal';
@@ -5987,7 +6445,7 @@
       const isPreset = HG_PRESETS.includes(curDurSec);
       const pal = HG_COLORS[curColorKey];
       const pfx = isFs ? 'fshg' : 'mnhg';
-      const sig = `${curColorKey}|${curDesign}|${curDurSec}|${hgCustomOpen ? 1 : 0}`;
+      const sig = `${st}|${curColorKey}|${curDesign}|${curDurSec}|${hgCustomOpen ? 1 : 0}`;
       const existingBox = el.querySelector(`#${pfx}-box`);
       if (existingBox && existingBox.dataset.sig === sig) {
         // Zero-flicker in-place text updates so glass flip & sand animations never reset
@@ -6053,6 +6511,39 @@
           <path d="${topBulbD}" fill="none" stroke="${pal.accent}" stroke-width="1.6" opacity="0.82"/>
           <path d="${botBulbD}" fill="none" stroke="${pal.accent}" stroke-width="1.6" opacity="0.82"/>
           <ellipse cx="70" cy="100" rx="6.5" ry="2.2" fill="none" stroke="${pal.hi}" stroke-width="1.2" opacity="0.9"/>`;
+      } else if (curDesign === 'antique') {
+        frameBack = `
+          <rect x="27" y="18" width="5" height="164" rx="2.5" fill="url(#${pfx}-wood)" stroke="#1e0d04" stroke-width="0.6"/>
+          <rect x="108" y="18" width="5" height="164" rx="2.5" fill="url(#${pfx}-wood)" stroke="#1e0d04" stroke-width="0.6"/>
+          <circle cx="29.5" cy="100" r="4.2" fill="url(#${pfx}-wood)" stroke="rgba(217,119,6,0.35)" stroke-width="0.7"/>
+          <circle cx="110.5" cy="100" r="4.2" fill="url(#${pfx}-wood)" stroke="rgba(217,119,6,0.35)" stroke-width="0.7"/>`;
+        frameFront = `
+          <rect x="19" y="10" width="102" height="9" rx="4.5" fill="url(#${pfx}-wood)" stroke="rgba(255,215,150,0.22)" stroke-width="0.6"/>
+          <rect x="23" y="6" width="94" height="4.5" rx="2.2" fill="url(#${pfx}-wood)" stroke="rgba(255,215,150,0.18)" stroke-width="0.5"/>
+          <rect x="19" y="181" width="102" height="9" rx="4.5" fill="url(#${pfx}-wood)" stroke="rgba(255,215,150,0.22)" stroke-width="0.6"/>
+          <rect x="23" y="189.5" width="94" height="4.5" rx="2.2" fill="url(#${pfx}-wood)" stroke="rgba(255,215,150,0.18)" stroke-width="0.5"/>
+          <rect x="61.5" y="97.8" width="17" height="4.4" rx="2.2" fill="url(#${pfx}-brass)" stroke="rgba(255,255,255,0.22)" stroke-width="0.5"/>`;
+      } else if (curDesign === 'gold') {
+        frameBack = `
+          <rect x="26.5" y="17" width="4.4" height="166" rx="2.2" fill="url(#${pfx}-gold)"/>
+          <rect x="109.1" y="17" width="4.4" height="166" rx="2.2" fill="url(#${pfx}-gold)"/>
+          <rect x="24" y="96" width="9.4" height="8" rx="3" fill="url(#${pfx}-gold)" stroke="rgba(255,250,205,0.5)" stroke-width="0.6"/>
+          <rect x="106.6" y="96" width="9.4" height="8" rx="3" fill="url(#${pfx}-gold)" stroke="rgba(255,250,205,0.5)" stroke-width="0.6"/>`;
+        frameFront = `
+          <rect x="18" y="10.5" width="104" height="8" rx="4" fill="url(#${pfx}-gold)" stroke="rgba(255,250,210,0.55)" stroke-width="0.7"/>
+          <rect x="26" y="6.5" width="88" height="4" rx="2" fill="url(#${pfx}-gold)" stroke="rgba(255,250,210,0.4)" stroke-width="0.5"/>
+          <circle cx="70" cy="4.2" r="2.2" fill="#fff0a6"/>
+          <rect x="18" y="181.5" width="104" height="8" rx="4" fill="url(#${pfx}-gold)" stroke="rgba(255,250,210,0.55)" stroke-width="0.7"/>
+          <rect x="26" y="189.5" width="88" height="4" rx="2" fill="url(#${pfx}-gold)" stroke="rgba(255,250,210,0.4)" stroke-width="0.5"/>
+          <rect x="61" y="97.8" width="18" height="4.4" rx="2.2" fill="url(#${pfx}-gold)" stroke="rgba(255,250,210,0.5)" stroke-width="0.6"/>`;
+      } else if (curDesign === 'obsidian') {
+        frameBack = `
+          <rect x="28" y="18" width="3.8" height="164" rx="1.9" fill="url(#${pfx}-obsidian)" stroke="rgba(255,255,255,0.16)" stroke-width="0.5"/>
+          <rect x="108.2" y="18" width="3.8" height="164" rx="1.9" fill="url(#${pfx}-obsidian)" stroke="rgba(255,255,255,0.16)" stroke-width="0.5"/>`;
+        frameFront = `
+          <rect x="21" y="11" width="98" height="7" rx="3.5" fill="url(#${pfx}-obsidian)" stroke="rgba(255,255,255,0.22)" stroke-width="0.6"/>
+          <rect x="21" y="182" width="98" height="7" rx="3.5" fill="url(#${pfx}-obsidian)" stroke="rgba(255,255,255,0.22)" stroke-width="0.6"/>
+          <rect x="62.5" y="98.2" width="15" height="3.6" rx="1.8" fill="url(#${pfx}-obsidian)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>`;
       }
 
       const colorDotsHtml = Object.entries(HG_COLORS).map(([k, v]) =>
@@ -6063,7 +6554,7 @@
       ).join('');
 
       el.innerHTML = `
-        <div class="sandglass-dig-box" id="${pfx}-box" data-sig="${sig}" style="--hg-accent:${pal.accent};--hg-accent-soft:${pal.hiSoft};--hg-glow:${pal.glow};--hg-pill-bg:${pal.pillBg};--hg-pill-bd:${pal.pillBd};--hg-bar:${pal.bar};">
+        <div class="sandglass-dig-box ${isPure ? 'pure-mode' : ''}" id="${pfx}-box" data-sig="${sig}" style="--hg-accent:${pal.accent};--hg-accent-soft:${pal.hiSoft};--hg-glow:${pal.glow};--hg-pill-bg:${pal.pillBg};--hg-pill-bd:${pal.pillBd};--hg-bar:${pal.bar};">
           <div class="sandglass-row">
           <div class="sandglass-svg-wrap ${isFs ? 'fs-big' : ''}">
             <svg viewBox="0 0 140 202" aria-hidden="true">
@@ -6114,6 +6605,27 @@
                   <stop offset="60%" stop-color="#f8fafc"/>
                   <stop offset="85%" stop-color="#64748b"/>
                   <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-wood" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2c1608"/>
+                  <stop offset="22%" stop-color="#6b3410"/>
+                  <stop offset="48%" stop-color="#8b4513"/>
+                  <stop offset="76%" stop-color="#5c2a0e"/>
+                  <stop offset="100%" stop-color="#221006"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6e4b00"/>
+                  <stop offset="24%" stop-color="#d4af37"/>
+                  <stop offset="50%" stop-color="#fff0a6"/>
+                  <stop offset="76%" stop-color="#c59b27"/>
+                  <stop offset="100%" stop-color="#573900"/>
+                </linearGradient>
+                <linearGradient id="${pfx}-obsidian" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#090b10"/>
+                  <stop offset="32%" stop-color="#2a3140"/>
+                  <stop offset="52%" stop-color="#525d73"/>
+                  <stop offset="78%" stop-color="#1a1f29"/>
+                  <stop offset="100%" stop-color="#050608"/>
                 </linearGradient>
                 <clipPath id="${pfx}-tclip"><path d="${topBulbD}"/></clipPath>
                 <clipPath id="${pfx}-bclip"><path d="${botBulbD}"/></clipPath>
@@ -8008,6 +8520,10 @@
       if (hwt) hwt.textContent = `${temp}°C`;
       if (hwc) hwc.textContent = city.name;
       if (hwi) hwi.innerHTML = meta.icon;
+      const fsWt = document.getElementById('fsWeatherText');
+      const fsWs = document.getElementById('fsWeatherSvg');
+      if (fsWt) fsWt.textContent = `${temp}°C • ${meta.label} • ${city.name}`;
+      if (fsWs) fsWs.innerHTML = meta.icon;
 
       const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: !state.is24h });
       statusEl.textContent = `${city.name}, Bangladesh`;
@@ -8035,11 +8551,409 @@
   });
 
   /* =========================
+     ENHANCEMENTS STUDIO
+     (Dynamic Glow, Ambient Sound, Weather/Quote, Pixel Shift, Gentle Motion, Pomodoro, Font/Scale)
+     ========================= */
+  const DAILY_QUOTES = {
+    en: [
+      'Small quiet focus builds great days.',
+      'Time flows gently — stay present.',
+      'Calm mind, steady progress.',
+      'One minute at a time is always enough.',
+      'Rest is part of the rhythm.',
+      'Make today simple and meaningful.',
+      'Deep focus turns hours into art.'
+    ],
+    bn: [
+      'নীরব মনোযোগই বড় সাফল্যের শুরু।',
+      'সময় শান্তভাবে বয়ে চলে — বর্তমানকে উপভোগ করুন।',
+      'শান্ত মন, স্থির অগ্রগতি।',
+      'প্রতিটি মিনিটই নতুন একটি সুযোগ।',
+      'বিশ্রামও কাজেরই একটি সুন্দর অংশ।',
+      'আজকের দিনটাকে সহজ আর অর্থবহ করে তুলুন।',
+      'গভীর মনোযোগ সময়কে সুন্দর করে তোলে।'
+    ]
+  };
+
+  function getTimeOfDayGlow() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 8) {
+      return { g1: 'rgba(251, 146, 60, 0.24)', g2: 'rgba(244, 114, 182, 0.08)' }; // Dawn rose-gold
+    } else if (h >= 8 && h < 16) {
+      return { g1: 'rgba(56, 189, 248, 0.20)', g2: 'rgba(99, 102, 241, 0.06)' }; // Crisp day sky
+    } else if (h >= 16 && h < 19) {
+      return { g1: 'rgba(245, 158, 11, 0.24)', g2: 'rgba(168, 85, 247, 0.09)' }; // Dusk amber-violet
+    }
+    return { g1: 'rgba(79, 70, 229, 0.18)', g2: 'rgba(15, 23, 42, 0.06)' }; // Deep night indigo
+  }
+
+  function applyDynamicAmbient() {
+    const on = state.dynamicAmbient !== false;
+    document.body.classList.toggle('dyn-ambient', on);
+    if (on) {
+      const g = getTimeOfDayGlow();
+      document.documentElement.style.setProperty('--dyn-glow-1', g.g1);
+      document.documentElement.style.setProperty('--dyn-glow-2', g.g2);
+    }
+  }
+
+  function updateFsQuote() {
+    const el = document.getElementById('fsQuoteLine');
+    if (!el) return;
+    const isBn = state.script === 'bn';
+    const list = isBn ? DAILY_QUOTES.bn : DAILY_QUOTES.en;
+    const dayIdx = Math.floor(Date.now() / 86400000) % list.length;
+    el.textContent = list[dayIdx];
+    el.classList.toggle('bn-font', isBn);
+  }
+
+  // Procedural Web Audio Ambient Sound (no external audio files)
+  let ambCtx = null;
+  let ambGain = null;
+  let ambSource = null;
+  let ambTickTimer = null;
+
+  function stopAmbientAudio() {
+    if (ambTickTimer) { clearInterval(ambTickTimer); ambTickTimer = null; }
+    if (ambSource) {
+      try { ambSource.stop(); ambSource.disconnect(); } catch (_) {}
+      ambSource = null;
+    }
+  }
+
+  function playSoftTick() {
+    if (!ambCtx) return;
+    const now = ambCtx.currentTime;
+    const osc = ambCtx.createOscillator();
+    const g = ambCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1100, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.025);
+    const vol = Math.max(0.02, (Number(state.ambientVol) || 35) / 100 * 0.22);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+    osc.connect(g);
+    g.connect(ambCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  }
+
+  function startAmbientAudio(mode) {
+    stopAmbientAudio();
+    if (!mode || mode === 'off') { updateFsSoundIcon(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!ambCtx) ambCtx = new AC();
+      if (ambCtx.state === 'suspended') ambCtx.resume();
+
+      const volNorm = Math.max(0.02, (Number(state.ambientVol) || 35) / 100);
+      if (mode === 'tick') {
+        playSoftTick();
+        ambTickTimer = setInterval(playSoftTick, 1000);
+      } else {
+        const len = ambCtx.sampleRate * 2;
+        const buf = ambCtx.createBuffer(1, len, ambCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          if (mode === 'sand') {
+            lastOut = (lastOut + 0.08 * white) / 1.08;
+            data[i] = lastOut * 2.1;
+          } else {
+            // soft rain (pink-ish filtered noise)
+            lastOut = (lastOut + 0.025 * white) / 1.025;
+            data[i] = lastOut * 3.2;
+          }
+        }
+        const src = ambCtx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+
+        const filter = ambCtx.createBiquadFilter();
+        filter.type = mode === 'sand' ? 'bandpass' : 'lowpass';
+        filter.frequency.value = mode === 'sand' ? 2400 : 950;
+        filter.Q.value = mode === 'sand' ? 0.9 : 0.7;
+
+        const g = ambCtx.createGain();
+        g.gain.value = volNorm * (mode === 'sand' ? 0.18 : 0.28);
+        ambGain = g;
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ambCtx.destination);
+        src.start();
+        ambSource = src;
+      }
+    } catch (_) {}
+    updateFsSoundIcon();
+  }
+
+  function updateFsSoundIcon() {
+    const icon = document.getElementById('fsSoundIcon');
+    const btn = document.getElementById('fsSoundCycleBtn');
+    if (!icon) return;
+    const mode = state.ambientSound || 'off';
+    if (mode === 'off') {
+      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      if (btn) btn.title = 'Ambient Sound: Off (Click to enable)';
+    } else {
+      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      if (btn) btn.title = 'Ambient Sound: ' + mode.charAt(0).toUpperCase() + mode.slice(1);
+    }
+  }
+
+  // OLED Pixel Shift (subtle 2-4px nudge every 2 min)
+  let pixelShiftIdx = 0;
+  const shiftCoords = [[0,0],[3,2],[-2,3],[-3,-2],[2,-3],[0,2]];
+  function applyPixelShiftStep() {
+    const stage = document.getElementById('fsClockStage');
+    if (!stage) return;
+    if (state.pixelShift === false || !document.getElementById('fsClockOverlay')?.classList.contains('open')) {
+      stage.style.transform = 'translate3d(0,0,0)';
+      return;
+    }
+    const [dx, dy] = shiftCoords[pixelShiftIdx % shiftCoords.length];
+    pixelShiftIdx++;
+    stage.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  }
+  setInterval(applyPixelShiftStep, 120000);
+
+  // Quick Focus Pomodoro (independent subtle countdown with gentle chime)
+  let pomoEndAt = 0;
+  let pomoActiveMin = 0;
+  let pomoInterval = null;
+
+  function playGentleChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = ctx.currentTime + i * 0.16;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.9);
+      });
+    } catch (_) {}
+  }
+
+  function stopPomodoro() {
+    if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+    pomoEndAt = 0; pomoActiveMin = 0;
+    const bar = document.getElementById('fsPomoBar');
+    const live = document.getElementById('fsPomoLive');
+    const stopBtn = document.getElementById('fsPomoStopBtn');
+    if (bar) bar.classList.remove('pomo-running');
+    if (live) live.classList.add('hidden');
+    if (stopBtn) stopBtn.classList.add('hidden');
+    document.querySelectorAll('[data-pomo]').forEach(b => b.classList.remove('active'));
+  }
+
+  function updatePomodoroUi() {
+    if (!pomoEndAt) return;
+    const rem = Math.max(0, Math.ceil((pomoEndAt - Date.now()) / 1000));
+    const m = String(Math.floor(rem / 60)).padStart(2, '0');
+    const sec = String(rem % 60).padStart(2, '0');
+    const live = document.getElementById('fsPomoLive');
+    if (live) live.textContent = `${m}:${sec}`;
+    if (rem <= 0) {
+      playGentleChime();
+      showToast(`${pomoActiveMin}m session complete!`);
+      stopPomodoro();
+    }
+  }
+
+  function startPomodoro(mins) {
+    stopPomodoro();
+    pomoActiveMin = mins;
+    pomoEndAt = Date.now() + mins * 60 * 1000;
+    const bar = document.getElementById('fsPomoBar');
+    const live = document.getElementById('fsPomoLive');
+    const stopBtn = document.getElementById('fsPomoStopBtn');
+    if (bar) bar.classList.add('pomo-running');
+    if (live) live.classList.remove('hidden');
+    if (stopBtn) stopBtn.classList.remove('hidden');
+    document.querySelectorAll('[data-pomo]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.pomo) === mins);
+    });
+    updatePomodoroUi();
+    pomoInterval = setInterval(updatePomodoroUi, 1000);
+  }
+
+  function applyEnhancements() {
+    applyDynamicAmbient();
+    document.body.classList.toggle('gentle-anim', state.gentleAnim !== false);
+    const font = state.digitFont || 'default';
+    document.body.setAttribute('data-digit-font', font);
+    const scalePct = Math.min(125, Math.max(70, Number(state.digitScale) || 100));
+    document.documentElement.style.setProperty('--digit-scale', (scalePct / 100).toFixed(2));
+
+    const showW = state.showFsWeather !== false;
+    const showQ = state.showFsQuote !== false;
+    const showP = state.showPomodoro !== false;
+    document.getElementById('fsWeatherLine')?.classList.toggle('hidden', !showW);
+    document.getElementById('fsQuoteLine')?.classList.toggle('hidden', !showQ);
+    document.getElementById('fsPomoBar')?.classList.toggle('hidden', !showP);
+    document.getElementById('fsExtrasStrip')?.classList.toggle('hidden', !showW && !showQ && !showP);
+    updateFsQuote();
+    applyPixelShiftStep();
+    updateFsSoundIcon();
+
+    // Sync Settings inputs
+    const chk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+    chk('setDynamicAmbient', state.dynamicAmbient !== false);
+    chk('setShowFsWeather', showW);
+    chk('setShowFsQuote', showQ);
+    chk('setShowPomodoro', showP);
+    chk('setPixelShift', state.pixelShift !== false);
+    chk('setGentleAnim', state.gentleAnim !== false);
+
+    const sndSel = document.getElementById('setAmbientSound');
+    if (sndSel) sndSel.value = state.ambientSound || 'off';
+    const volEl = document.getElementById('setAmbientVol');
+    const volVal = document.getElementById('ambientVolVal');
+    if (volEl) volEl.value = Number(state.ambientVol) || 35;
+    if (volVal) volVal.textContent = `${Number(state.ambientVol) || 35}%`;
+
+    const fSel = document.getElementById('setDigitFont');
+    if (fSel) fSel.value = font;
+    const scEl = document.getElementById('setDigitScale');
+    const scVal = document.getElementById('digitScaleVal');
+    if (scEl) scEl.value = scalePct;
+    if (scVal) scVal.textContent = `${scalePct}%`;
+
+    const allOn = (state.dynamicAmbient !== false) && showW && showQ && showP && (state.pixelShift !== false) && (state.gentleAnim !== false);
+    const allOff = (state.dynamicAmbient === false) && !showW && !showQ && !showP && (state.pixelShift === false) && (state.gentleAnim === false) && ((state.ambientSound || 'off') === 'off');
+    document.getElementById('enhAllOnBtn')?.classList.toggle('active', allOn);
+    document.getElementById('enhAllOffBtn')?.classList.toggle('active', allOff);
+  }
+
+  // Bind Settings Controls
+  const bindEnhCheck = (id, key) => {
+    document.getElementById(id)?.addEventListener('change', e => {
+      state[key] = e.target.checked;
+      saveState();
+      applyEnhancements();
+    });
+  };
+  bindEnhCheck('setDynamicAmbient', 'dynamicAmbient');
+  bindEnhCheck('setShowFsWeather', 'showFsWeather');
+  bindEnhCheck('setShowFsQuote', 'showFsQuote');
+  bindEnhCheck('setShowPomodoro', 'showPomodoro');
+  bindEnhCheck('setPixelShift', 'pixelShift');
+  bindEnhCheck('setGentleAnim', 'gentleAnim');
+
+  document.getElementById('setAmbientSound')?.addEventListener('change', e => {
+    state.ambientSound = e.target.value;
+    saveState();
+    startAmbientAudio(state.ambientSound);
+    applyEnhancements();
+  });
+  document.getElementById('setAmbientVol')?.addEventListener('input', e => {
+    state.ambientVol = Number(e.target.value) || 35;
+    const v = document.getElementById('ambientVolVal');
+    if (v) v.textContent = `${state.ambientVol}%`;
+    if (ambGain) {
+      ambGain.gain.value = (state.ambientVol / 100) * (state.ambientSound === 'sand' ? 0.18 : 0.28);
+    }
+    saveState();
+  });
+  document.getElementById('setDigitFont')?.addEventListener('change', e => {
+    state.digitFont = e.target.value;
+    saveState();
+    applyEnhancements();
+  });
+  document.getElementById('setDigitScale')?.addEventListener('input', e => {
+    state.digitScale = Number(e.target.value) || 100;
+    const v = document.getElementById('digitScaleVal');
+    if (v) v.textContent = `${state.digitScale}%`;
+    document.documentElement.style.setProperty('--digit-scale', (state.digitScale / 100).toFixed(2));
+    saveState();
+  });
+
+  // Master All On / Hide All buttons
+  document.getElementById('enhAllOnBtn')?.addEventListener('click', () => {
+    state.dynamicAmbient = true;
+    state.showFsWeather = true;
+    state.showFsQuote = true;
+    state.showPomodoro = true;
+    state.pixelShift = true;
+    state.gentleAnim = true;
+    saveState();
+    applyEnhancements();
+    showToast('All visual extras enabled');
+  });
+  document.getElementById('enhAllOffBtn')?.addEventListener('click', () => {
+    state.dynamicAmbient = false;
+    state.showFsWeather = false;
+    state.showFsQuote = false;
+    state.showPomodoro = false;
+    state.pixelShift = false;
+    state.gentleAnim = false;
+    state.ambientSound = 'off';
+    stopAmbientAudio();
+    stopPomodoro();
+    saveState();
+    applyEnhancements();
+    showToast('All extras hidden & sound off');
+  });
+
+  // Fullscreen quick sound cycle button
+  document.getElementById('fsSoundCycleBtn')?.addEventListener('click', () => {
+    const order = ['off', 'sand', 'rain', 'tick'];
+    const curIdx = order.indexOf(state.ambientSound || 'off');
+    const next = order[(curIdx + 1) % order.length];
+    state.ambientSound = next;
+    saveState();
+    startAmbientAudio(next);
+    applyEnhancements();
+    const labelMap = { off: 'Sound Off', sand: 'Sand Whisper', rain: 'Soft Rain', tick: 'Clock Tick' };
+    showToast(labelMap[next] || next);
+  });
+
+  // Quick Focus Pomodoro buttons
+  document.querySelectorAll('[data-pomo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      startPomodoro(Number(btn.dataset.pomo) || 25);
+    });
+  });
+  document.getElementById('fsPomoStopBtn')?.addEventListener('click', stopPomodoro);
+
+  // Subtle minute-change pulse when Gentle Motion is enabled
+  let lastPulseMin = new Date().getMinutes();
+  setInterval(() => {
+    const m = new Date().getMinutes();
+    if (m !== lastPulseMin) {
+      lastPulseMin = m;
+      applyDynamicAmbient();
+      if (state.gentleAnim !== false) {
+        ['main-dig-hm', 'fs-dig-hm', 'main-sg-hm', 'fs-sg-hm'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.remove('digit-pulse');
+            void el.offsetWidth;
+            el.classList.add('digit-pulse');
+          }
+        });
+      }
+    }
+  }, 1000);
+
+    /* =========================
      INIT
      ========================= */
   applyThemeAndAccent();
   updateWakeLockUi();
   applyClockControls();
+  applyEnhancements();
   rebuildTimerStages();
   switchTab(state.tab || 'clock');
   renderCalendar();
