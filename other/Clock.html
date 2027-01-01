@@ -1457,8 +1457,8 @@
     animation: gentleDigitPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes glassSheenSweep {
-    0%, 76%, 100% { filter: drop-shadow(0 18px 34px rgba(0,0,0,0.62)) drop-shadow(0 0 28px var(--hg-glow, rgba(220,38,38,0.24))); }
-    88%           { filter: drop-shadow(0 18px 36px rgba(0,0,0,0.62)) drop-shadow(0 0 42px var(--hg-glow, rgba(220,38,38,0.46))); }
+    0%, 76%, 100% { opacity: 0.96; }
+    88%           { opacity: 1; }
   }
   body.gentle-anim .sandglass-svg-wrap {
     animation: glassSheenSweep 7s ease-in-out infinite;
@@ -1636,7 +1636,7 @@
     0%   { transform: translateY(0px); opacity: 0; }
     12%  { opacity: 0.9; }
     88%  { opacity: 0.7; }
-    100% { transform: translateY(72px); opacity: 0; }
+    100% { transform: translateY(58px); opacity: 0; }
   }
   @keyframes hgStreamPulse {
     0%, 100% { opacity: 0.88; }
@@ -1673,8 +1673,8 @@
     height: clamp(168px, 29vw, 238px);
     flex-shrink: 0;
     position: relative;
-    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.62)) drop-shadow(0 0 28px var(--hg-glow, rgba(220, 38, 38, 0.24)));
-    transition: filter 0.35s ease;
+    filter: none;
+    transition: opacity 0.35s ease;
   }
   .hg-flip-group {
     will-change: transform;
@@ -6559,14 +6559,15 @@
           <div class="sandglass-svg-wrap ${isFs ? 'fs-big' : ''}">
             <svg viewBox="0 0 140 202" aria-hidden="true">
               <defs>
-                <radialGradient id="${pfx}-aura" cx="50%" cy="54%" r="52%">
-                  <stop offset="0%" stop-color="${pal.glow}"/>
-                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                <radialGradient id="${pfx}-aura" cx="50%" cy="52%" r="50%">
+                  <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0.20"/>
+                  <stop offset="55%" stop-color="${pal.accent}" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="${pal.accent}" stop-opacity="0"/>
                 </radialGradient>
                 <radialGradient id="${pfx}-shadow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="${pal.sh}"/>
-                  <stop offset="65%" stop-color="${pal.s0}" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                  <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0.28"/>
+                  <stop offset="60%" stop-color="${pal.s0}" stop-opacity="0.10"/>
+                  <stop offset="100%" stop-color="${pal.s0}" stop-opacity="0"/>
                 </radialGradient>
                 <linearGradient id="${pfx}-sand" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stop-color="${pal.s0}"/>
@@ -6632,8 +6633,8 @@
               </defs>
 
               <!-- Soft Ambient Glow & Base Reflection -->
-              <ellipse cx="70" cy="108" rx="48" ry="78" fill="url(#${pfx}-aura)"/>
-              <ellipse cx="70" cy="193" rx="38" ry="6" fill="url(#${pfx}-shadow)"/>
+              <ellipse cx="70" cy="104" rx="68" ry="96" fill="url(#${pfx}-aura)"/>
+              <ellipse cx="70" cy="193" rx="40" ry="6" fill="url(#${pfx}-shadow)"/>
 
               <!-- Centered Smooth Flipping Hourglass Group -->
               <g id="${pfx}-flip" class="hg-flip-group">
@@ -6644,23 +6645,23 @@
 
                 <!-- Top Sand with Gentle Concave Funnel -->
                 <g clip-path="url(#${pfx}-tclip)">
-                  <path id="${pfx}-top" d="M28,46 Q70,51 112,46 L112,102 L28,102 Z" fill="url(#${pfx}-sand)"/>
-                  <path id="${pfx}-cap" d="M32,46 Q70,51 108,46" fill="none" stroke="${pal.hi}" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round"/>
+                  <path id="${pfx}-top" d="M28,46 Q70,51 112,46 L112,102 L28,102 Z" fill="url(#${pfx}-sand)" style="opacity:0"/>
+                  <path id="${pfx}-cap" d="M32,46 Q70,51 108,46" fill="none" stroke="${pal.hi}" stroke-opacity="0.48" stroke-width="1.6" stroke-linecap="round" style="opacity:0"/>
                 </g>
 
                 <!-- Bottom Conical Sand Mound -->
                 <g clip-path="url(#${pfx}-bclip)">
-                  <path id="${pfx}-bot" d="M28,190 L28,182 L66,164 Q70,161.5 74,164 L112,182 L112,190 Z" fill="url(#${pfx}-sand)"/>
-                  <circle id="${pfx}-impact" cx="70" cy="162" r="2.2" fill="${pal.hi}" opacity="0.65"/>
+                  <path id="${pfx}-bot" d="M28,190 L28,182 L66,164 Q70,161.5 74,164 L112,182 L112,190 Z" fill="url(#${pfx}-sand)" style="opacity:0"/>
+                  <circle id="${pfx}-impact" cx="70" cy="162" r="2.2" fill="${pal.hi}" style="opacity:0"/>
                 </g>
 
-                <!-- Fine Continuous Sand Stream + Micro Falling Grains -->
-                <g id="${pfx}-stream-grp">
-                  <line id="${pfx}-stream-line" x1="70" y1="97" x2="70" y2="176" stroke="url(#${pfx}-stream)" stroke-width="1.25" stroke-linecap="round" class="hg-stream-core"/>
-                  <circle class="hg-grain" cx="69.4" cy="99" r="0.85" fill="${pal.hiSoft}"/>
-                  <circle class="hg-grain g2" cx="70.6" cy="99" r="0.7" fill="${pal.hi}"/>
-                  <circle class="hg-grain g3" cx="69.8" cy="99" r="0.65" fill="${pal.s3}"/>
-                  <circle class="hg-grain g4" cx="70.3" cy="99" r="0.75" fill="${pal.hiSoft}"/>
+                <!-- Fine Continuous Sand Stream + Micro Falling Grains (clipped cleanly inside lower bulb) -->
+                <g id="${pfx}-stream-grp" clip-path="url(#${pfx}-bclip)" style="opacity:0">
+                  <line id="${pfx}-stream-line" x1="70" y1="98.6" x2="70" y2="176" stroke="url(#${pfx}-stream)" stroke-width="1.25" stroke-linecap="round" class="hg-stream-core"/>
+                  <circle class="hg-grain" cx="69.4" cy="101" r="0.8" fill="${pal.hiSoft}"/>
+                  <circle class="hg-grain g2" cx="70.6" cy="101" r="0.65" fill="${pal.hi}"/>
+                  <circle class="hg-grain g3" cx="69.8" cy="101" r="0.6" fill="${pal.s3}"/>
+                  <circle class="hg-grain g4" cx="70.3" cy="101" r="0.7" fill="${pal.hiSoft}"/>
                 </g>
 
                 <!-- Crisp Outer Glass Contour & Design-Matched Reflections -->
@@ -7055,35 +7056,38 @@
     // Silky 60fps sand flow with customizable pour duration & smooth flip transition
     const totalCycleSec = Math.max(5, Number(state.hgDurationSec) || 60);
     let dSecVal;
-    if (totalCycleSec === 60 && hgCycleStartMs === null) {
-      dSecVal = now.getSeconds() + (now.getMilliseconds() / 1000);
+    if (hgCycleStartMs === null) {
+      const localSecOfDay = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + (now.getMilliseconds() / 1000);
+      dSecVal = localSecOfDay % totalCycleSec;
     } else {
-      if (hgCycleStartMs === null) hgCycleStartMs = now.getTime();
       const elapsedSec = Math.max(0, (now.getTime() - hgCycleStartMs) / 1000);
       dSecVal = elapsedSec % totalCycleSec;
     }
-    const flipLen = Math.min(1.8, Math.max(1.0, totalCycleSec * 0.14));
-    const drainDuration = Math.max(1, totalCycleSec - flipLen - 0.2);
+    const flipLen = Math.min(1.6, Math.max(0.95, totalCycleSec * 0.12));
+    const drainDuration = Math.max(1, totalCycleSec - flipLen);
     const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     let flipAngle = 0;
     let flipScale = 1;
     let streamOpacity = 1;
     let sandOpacity = 1;
+    let moundSmooth = 1;
     let displayUsed = Math.max(0, Math.min(1, dSecVal / drainDuration));
 
     if (dSecVal >= drainDuration) {
       const ft = Math.max(0, Math.min(1, (dSecVal - drainDuration) / flipLen));
       flipAngle = easeInOut(ft) * 180;
-      flipScale = 1 - Math.sin(ft * Math.PI) * 0.1;
-      streamOpacity = Math.max(0, 1 - (dSecVal - drainDuration) * 3.0);
-      if (ft > 0.72) {
-        sandOpacity = Math.max(0, 1 - ((ft - 0.72) / 0.28));
-      }
+      flipScale = 1 - Math.sin(ft * Math.PI) * 0.08;
+      // Immediately fade stream right as flip starts
+      streamOpacity = Math.max(0, 1 - (ft / 0.14));
+      // Soften cone gently & fade sand cleanly before upside-down cap can ever appear
+      moundSmooth = Math.max(0, 1 - easeInOut(Math.min(1, ft / 0.45)));
+      sandOpacity = Math.max(0, 1 - easeInOut(Math.min(1, Math.max(0, (ft - 0.08) / 0.45))));
       displayUsed = 1;
-    } else if (dSecVal < 0.85) {
-      sandOpacity = Math.min(1, dSecVal / 0.45);
-      streamOpacity = Math.max(0, Math.min(1, (dSecVal - 0.22) / 0.5));
+    } else if (dSecVal < 0.75) {
+      // Glass is upright at 0deg — gently fade IN the full top bulb sand & stream with zero cap jump!
+      sandOpacity = easeInOut(Math.min(1, dSecVal / 0.48));
+      streamOpacity = Math.max(0, Math.min(1, (dSecVal - 0.25) / 0.45));
       displayUsed = 0;
     }
 
@@ -7091,7 +7095,9 @@
     const dTopY = 97 - (dRemFrac * 62);
     const dFunnelDip = dTopY + Math.min(6.2, 2.0 + displayUsed * 5.0) * Math.min(1, dRemFrac * 4);
     const dBaseEdgeY = 183 - (displayUsed * 20);
-    const dApexY = dBaseEdgeY - Math.min(26, 3.0 + displayUsed * 24);
+    // Smoothly level off the mound apex during the flip so it transforms cleanly into the full top surface
+    const coneHeight = Math.min(26, 3.0 + displayUsed * 24) * moundSmooth;
+    const dApexY = dBaseEdgeY - coneHeight;
     const dSpread = Math.min(34, 9 + displayUsed * 26);
     const pBarPct = Math.max(0, Math.min(100, (dSecVal / totalCycleSec) * 100));
     const remSecInt = Math.ceil(Math.max(0, totalCycleSec - dSecVal));
@@ -7983,7 +7989,7 @@
     }
     const sec = Math.max(5, parseInt(sel.value, 10) || 60);
     state.hgDurationSec = sec;
-    hgCycleStartMs = sec === 60 ? null : Date.now();
+    hgCycleStartMs = null;
     hgCustomOpen = false;
     lastDigitalRenderKey = '';
     saveState();
